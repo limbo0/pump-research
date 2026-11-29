@@ -1,4 +1,7 @@
 // RPC helpers. The RPC URL may embed an API key: never print it — use hostOf().
+import { address, createSolanaRpc } from "@solana/kit";
+import { GLOBAL_PDA, PUMP_FEE_CONFIG_PDA, PUMP_SDK } from "@pump-fun/pump-sdk";
+
 export const PUBLIC_RPC = "https://api.mainnet-beta.solana.com";
 
 /** SOLANA_RPC_URL may be given as https://… or wss://… (providers like Helius use the same URL for both). Never printed. */
@@ -16,6 +19,23 @@ export function wsUrl(): string {
 }
 export function hostOf(url: string): string { try { return new URL(url).host; } catch { return "(invalid url)"; } }
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The SDK's decoders take a web3.js AccountInfo but only read `.data`. */
+export type SdkAccountInfo = Parameters<typeof PUMP_SDK.decodeBondingCurve>[0];
+export const sdkInfo = (base64: string) => ({ data: Buffer.from(base64, "base64") }) as SdkAccountInfo;
+
+/** Pump's Global + FeeConfig accounts, fetched with @solana/kit and decoded by the SDK (retries on RPC errors). */
+export async function fetchPumpParams() {
+  const kit = createSolanaRpc(rpcUrl());
+  const keys = [address(GLOBAL_PDA.toBase58()), address(PUMP_FEE_CONFIG_PDA.toBase58())];
+  for (let i = 0; ; i++) {
+    try {
+      const { value: [ga, fa] } = await kit.getMultipleAccounts(keys, { encoding: "base64", commitment: "confirmed" }).send();
+      if (!ga || !fa) throw new Error("Pump Global or FeeConfig account not found");
+      return { g: PUMP_SDK.decodeGlobal(sdkInfo(ga.data[0])), fc: PUMP_SDK.decodeFeeConfig(sdkInfo(fa.data[0])) };
+    } catch (e) { if (i >= 5) throw e; await sleep(500 * 2 ** i); }
+  }
+}
 
 export let rpcCalls = 0;
 export async function rpc<T = any>(method: string, params: unknown[], url = rpcUrl()): Promise<T> {

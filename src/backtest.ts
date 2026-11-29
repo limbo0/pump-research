@@ -9,6 +9,7 @@ import { Curve } from "./curve";
 import { creatorFeeLowerBound, replay } from "./engine";
 import { allStrategies, FAMILIES } from "./strategies";
 import type { CoinRecord, RunFile } from "./types";
+import { type Features, computeFeatures } from "./features";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-lag": { type: "string", default: "30" },
@@ -26,12 +27,18 @@ if (!files.length) { console.error("no data files (run `npm run fetch-data`, or 
 
 interface Item { coin: CoinRecord; curve: Curve; bag0: number; run: string }
 const items: Item[] = [];
-let skipped = { lag: 0, short: 0, devSol: 0 };
+// Coin type, with the collector's precedence. Files without type fields hold only plain coins.
+const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So11111111111111111111111111111111111111112"]);
+const coinType = (c: CoinRecord) => c.mayhem ? "mayhem" : c.quoteMint && !SOL_QUOTES.has(c.quoteMint) ? "other quote"
+  : c.holderReward ? "holder reward" : "plain SOL";
+const allTypes: CoinRecord[] = [];
+let bagFrac = 0.0431; // our bag as a share of curve progress (set from the run params) // every type, after the seen-late and window filters
+let skipped = { lag: 0, short: 0, otherType: 0, devSol: 0 };
 const runs: string[] = [];
 for (const f of files) {
   const raw = readFileSync(f);
   const rf: RunFile = JSON.parse((f.endsWith(".gz") ? gunzipSync(raw) : raw).toString("utf8"));
-  if (rf.version !== 1) { console.error(`skip ${f}: unknown version`); continue; }
+  if (rf.version !== 1 || !Array.isArray(rf.coins) || !rf.run) { console.error(`skip ${f}: not a v1 run file`); continue; }
   const curve = new Curve(rf.params);
   const bag0 = Number(curve.firstBuyTokens(BigInt(Math.round(DEV_BUY * 1e9))));
   const end = rf.run.endedAt ?? Math.max(...rf.coins.map((c) => c.t0 + (c.samples.at(-1)?.[0] ?? 0)));
@@ -39,6 +46,10 @@ for (const f of files) {
   for (const coin of rf.coins) {
     if (coin.seenAt - coin.t0 > MAX_LAG) { skipped.lag++; continue; }
     if (coin.completeAt === null && end - coin.t0 < rf.run.followMin * 60 * 0.9) { skipped.short++; continue; }
+    coin.r0 ??= Number(rf.params.initialRealTokenReserves); // older files: plain coins at Global reserves
+    bagFrac = bag0 / Number(rf.params.initialRealTokenReserves);
+    allTypes.push(coin);
+    if (coinType(coin) !== "plain SOL") { skipped.otherType++; continue; } // curve math + strategies: plain SOL coins only
     if (coin.devSol0 < MIN_DEV) { skipped.devSol++; continue; }
     items.push({ coin, curve, bag0, run: f });
   }
@@ -52,9 +63,53 @@ const f3 = (x: number) => x.toFixed(3);
 log(`# Dev sell-strategy backtest — ${new Date().toISOString().slice(0, 16)}Z`);
 log();
 log(`Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL.`);
-log(`**${items.length} coins** (skipped: ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.devSol} below dev-buy filter).`);
+log(`**${items.length} coins** (skipped: ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);
 log();
 log("Runs:"); for (const r of runs) log(`- ${r}`);
+
+// ---- every coin type (learning from all deployers; strategies below use plain SOL coins only) ----
+{
+  const med = (v: number[]) => { if (!v.length) return NaN; const s = [...v].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const byType = new Map<string, CoinRecord[]>();
+  for (const c of allTypes) byType.set(coinType(c), [...(byType.get(coinType(c)) ?? []), c]);
+  log(); log("## Every coin type");
+  log("Peak = highest recorded curve progress (each coin's own starting reserves). Dev = the wallet that bought in the create tx (creator, or the deployer for holder-reward coins). Dev sold = its balance fell within 30 s.");
+  log(); log("| type | coins | dev bought | peak ≥10% | peak ≥50% | completed | min to complete (median) | dev sold ≤30 s |"); log("|---|---|---|---|---|---|---|---|");
+  for (const [type, cs] of [...byType].sort((a, b) => b[1].length - a[1].length)) {
+    const bought = cs.filter((c) => c.devTokens0 > 0), comp = cs.filter((c) => c.completeAt !== null);
+    const soldFast = bought.filter((c) => c.samples.some((s) => s[0] <= 30 && s[2] < c.devTokens0 * 0.99)).length;
+    log(`| ${type} | ${cs.length} | ${pc(bought.length / cs.length)} | ${pc(cs.filter((c) => c.peak >= 0.1).length / cs.length)} | ${pc(cs.filter((c) => c.peak >= 0.5).length / cs.length)} | ${pc(comp.length / cs.length)} | ${comp.length ? (med(comp.map((c) => c.completeAt!)) / 60).toFixed(1) : "—"} | ${bought.length ? pc(soldFast / bought.length) : "—"} |`);
+  }
+}
+// ---- by deployment feature (computed in code: src/features.ts; every coin type) ----
+{
+  const feats = computeFeatures(allTypes);
+  // "Others bought ≥ our bag": other traders' net buying ever exceeded the curve share a DEV_BUY bag takes (≈4.3 pts for 1 SOL).
+  // Below that, no sell plan can profit, so it's the share of launches where a win was possible at all.
+  const othersBeatBag = (c: CoinRecord) => c.completeAt !== null || c.samples.some((s) => s[1] < 1 && s[1] - s[2] / c.r0! > bagFrac);
+  log(); log("## By deployment feature (all coin types)");
+  log(`What the deployer chose vs. what happened, from rules in \`src/features.ts\` (no API). "Others ≥ bag" = other traders' net buying ever exceeded our ${DEV_BUY} SOL bag (${pc(bagFrac)} progress): below that no sell plan can win. Rows under 20 coins are noise.`);
+  const table = (title: string, key: (f: Features, c: CoinRecord) => string) => {
+    const groups = new Map<string, CoinRecord[]>();
+    for (const c of allTypes) { const k = key(feats.get(c.mint)!, c); groups.set(k, [...(groups.get(k) ?? []), c]); }
+    log(); log(`| ${title} | coins | others ≥ bag | peak ≥50% | completed |`); log("|---|---|---|---|---|");
+    for (const [k, cs] of [...groups].sort((p, q) => q[1].length - p[1].length))
+      log(`| ${k} | ${cs.length} | ${pc(cs.filter(othersBeatBag).length / cs.length)} | ${pc(cs.filter((c) => c.peak >= 0.5).length / cs.length)} | ${pc(cs.filter((c) => c.completeAt !== null).length / cs.length)} |`);
+  };
+  table("coin type", (_, c) => coinType(c));
+  table("dev buy", (f) => f.devBuy);
+  table("ticker reuse (±60 min)", (f) => f.tickerReuse);
+  table("trend role", (f) => f.trendRole);
+  table("known memecoin ticker", (f) => f.knownTicker ? "reuses a known ticker" : "other ticker");
+  table("deployer's coins in data", (f) => f.deployerCoins);
+  table("deployer rank", (f) => f.deployerRank);
+  table("spam / test name", (f) => f.spam ? "looks spam/test" : "normal name");
+  table("ticker from name", (f) => f.tickerMatch ? "ticker matches name" : "ticker unrelated");
+  table("theme (keywords)", (f) => f.theme);
+  table("script", (f) => f.script);
+  table("hour (UTC)", (f) => f.hourUtc);
+  table("metadata URI", (f) => f.hasUri);
+}
 if (!items.length) process.exit(0);
 const ex = items[0];
 log();

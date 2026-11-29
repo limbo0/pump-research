@@ -10,12 +10,25 @@ export interface CoinRecord {
   mint: string;
   creator: string;
   curve: string;
-  devAta: string;
+  devAta: string;        // token account of devWallet (creator in files without devWallet)
   name: string;
   symbol: string;
   creatorFeeBps: number;
-  devTokens0: number;    // tokens the creator bought in the create tx
-  devSol0: number;       // SOL that buy sent to the curve (excl. fees)
+  devTokens0: number;    // tokens the dev (devWallet) bought in the create tx
+  devSol0: number;       // SOL that buy sent to the curve (excl. fees); 0 for coins quoted in another token
+  deployer?: string;     // wallet that signed the create (CreateEvent.user); usually = creator, not for holder-reward coins
+  devWallet?: string;    // whose buy and balance are tracked as the "dev": creator if it bought in the create tx, else deployer
+  // Coin type (from CreateEvent). Missing in files recorded before 2026-11-29 13:00 UTC: those files hold only plain coins.
+  mayhem?: boolean;
+  quoteMint?: string;     // "11111111111111111111111111111111" (default) or wrapped SOL = SOL-quoted
+  holderReward?: boolean;
+  cashback?: boolean;
+  tokenProgram?: string;
+  depth?: number;
+  uri?: string;          // metadata URI as given by the deployer
+  r0?: number;           // this coin's initial real token reserves: progress = (r0 − real token reserves) ÷ r0
+  supply?: number;       // this coin's token total supply (base units)
+  devQuote0?: number;    // quote amount (base units of quoteMint) the creator's buy sent to the curve
   samples: Sample[];     // recorded on change
   peak: number;
   peakAt: number;

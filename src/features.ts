@@ -1,0 +1,108 @@
+// Deployment features computed in code from the recorded data: no API, deterministic, free.
+// They describe what the deployer chose (name, ticker, buy size, timing, how often they launch) so the backtest can compare
+// how each kind of launch did. Keyword lists are deliberately small and editable; extend them as patterns show up in the data.
+import type { CoinRecord } from "./types";
+
+/** Tickers of well-known memecoins; a new coin reusing one is a copycat. Uppercase, letters/digits only. */
+export const KNOWN_TICKERS = new Set(["PEPE", "DOGE", "SHIB", "BONK", "WIF", "POPCAT", "MEW", "BOME", "FLOKI", "BRETT", "TRUMP", "MELANIA",
+  "FARTCOIN", "PNUT", "GOAT", "MOODENG", "CHILLGUY", "SPX", "GIGA", "MOG", "NEIRO", "TURBO", "WOJAK", "PENGU", "AI16Z", "ZEREBRO", "TROLL",
+  "USELESS", "PUMP", "BTC", "ETH", "SOL", "BNB", "XRP"]);
+
+/** Theme keywords, matched as whole words (or ticker) in the lowercased name. First matching theme wins. */
+const THEMES: [string, string[]][] = [
+  ["animal", ["dog", "doge", "inu", "cat", "kitty", "frog", "pepe", "monkey", "ape", "penguin", "bear", "bull", "fish", "shark", "bird", "duck",
+    "hippo", "rat", "mouse", "wolf", "fox", "lion", "tiger", "panda", "goat", "horse", "pig", "cow", "snake", "puppy", "hamster", "capybara", "otter"]],
+  ["ai/tech", ["ai", "agent", "gpt", "bot", "robot", "neural", "quantum", "cyber", "tech", "llm", "claude", "grok", "openai", "agi", "data", "app"]],
+  ["politics", ["trump", "maga", "biden", "president", "election", "vote", "america", "usa", "kamala", "putin", "congress", "senate", "war"]],
+  ["celebrity", ["elon", "musk", "kanye", "ye", "drake", "taylor", "swift", "mrbeast", "tate", "ronaldo", "messi", "cz", "saylor", "vitalik"]],
+  ["crypto/money", ["sol", "solana", "btc", "bitcoin", "eth", "coin", "cash", "money", "dollar", "bank", "moon", "pump", "gem", "rich", "gold",
+    "million", "billion", "x100", "100x", "1000x", "token"]],
+  ["food", ["pizza", "burger", "taco", "banana", "apple", "cake", "cookie", "coffee", "rice", "sushi", "donut", "bread", "cheese", "noodle"]],
+];
+const SPAM_WORDS = new Set(["test", "testing", "asdf", "qwerty", "aaa", "abc", "xxx", "token", "coin", "name", "ticker", "tst"]);
+
+const alnum = (s: string) => s.normalize("NFKC").toUpperCase().replace(/[^\p{L}\p{N}]/gu, "");
+const words = (s: string) => s.normalize("NFKC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+export function script(name: string): string {
+  if (/\p{Extended_Pictographic}/u.test(name) && !/[\p{L}]/u.test(name.replace(/\p{Extended_Pictographic}/gu, ""))) return "emoji only";
+  if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(name)) return "CJK";
+  if (/\p{Script=Cyrillic}/u.test(name)) return "Cyrillic";
+  if (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(name)) return "Arabic/Hebrew";
+  if (/\p{Script=Latin}/u.test(name)) return /\p{Extended_Pictographic}/u.test(name) ? "Latin + emoji" : "Latin";
+  return "other";
+}
+
+export function theme(name: string, symbol: string): string {
+  const w = new Set([...words(name), symbol.toLowerCase()]);
+  for (const [t, kws] of THEMES) if (kws.some((k) => w.has(k))) return t;
+  return "no keyword";
+}
+
+/** Test names, keyboard mashing, placeholders. */
+export function looksSpam(name: string, symbol: string): boolean {
+  const n = alnum(name), s = alnum(symbol);
+  if (n.length <= 1) return true;
+  if (SPAM_WORDS.has(n.toLowerCase()) || SPAM_WORDS.has(s.toLowerCase())) return true;
+  if (/(.)\1{3,}/u.test(n)) return true;                                  // aaaa, 1111
+  if (/^[A-Z]{6,}$/.test(n) && !/[AEIOUY]/.test(n)) return true;          // long Latin with no vowels: keyboard mash
+  return false;
+}
+
+/** The ticker is clearly derived from the name: equal, a prefix, the initials, or an in-order subsequence starting with the same letter. */
+export function tickerMatches(name: string, symbol: string): boolean {
+  const n = alnum(name), s = alnum(symbol);
+  if (!n || !s) return false;
+  if (n === s || n.startsWith(s) || s.startsWith(n)) return true;
+  const initials = words(name).map((w) => w[0]?.toUpperCase() ?? "").join("");
+  if (initials === s) return true;
+  if (s[0] !== n[0]) return false;
+  let i = 0; for (const ch of n) if (ch === s[i]) i++;
+  return i === s.length;
+}
+
+export function devBuyBucket(c: CoinRecord): string {
+  if (c.devTokens0 <= 0) return "no dev buy";
+  const sol = c.devSol0;
+  if (!sol) return "dev buy (other quote)";
+  return sol < 0.5 ? "< 0.5 SOL" : sol <= 2 ? "0.5–2 SOL" : sol <= 5 ? "2–5 SOL" : "> 5 SOL";
+}
+
+export interface Features {
+  theme: string; script: string; spam: boolean; tickerMatch: boolean; knownTicker: boolean;
+  tickerReuse: string;   // how many other coins used the same ticker within ±60 min of this one
+  trendRole: string;     // for reused tickers: the first coin with it in that window, or a follower
+  deployerCoins: string; // how many coins this deployer launched in the dataset
+  deployerRank: string;  // this deployer's first coin, or a later one
+  devBuy: string; hourUtc: string; hasUri: string;
+}
+
+/** Features for every coin; tickerReuse and deployer counts look at all coins passed in (all types, all runs). */
+export function computeFeatures(coins: CoinRecord[]): Map<string, Features> {
+  const byTicker = new Map<string, CoinRecord[]>(), byDeployer = new Map<string, CoinRecord[]>();
+  for (const c of coins) {
+    const t = alnum(c.symbol); if (t) byTicker.set(t, [...(byTicker.get(t) ?? []), c]);
+    const d = c.deployer ?? c.creator; byDeployer.set(d, [...(byDeployer.get(d) ?? []), c]);
+  }
+  for (const l of [...byTicker.values(), ...byDeployer.values()]) l.sort((x, y) => x.t0 - y.t0);
+  const out = new Map<string, Features>();
+  for (const c of coins) {
+    const t = alnum(c.symbol);
+    const near = (byTicker.get(t) ?? []).filter((x) => Math.abs(x.t0 - c.t0) <= 3600);
+    const others = near.length - 1;
+    const dep = byDeployer.get(c.deployer ?? c.creator)!;
+    const h = new Date(c.t0 * 1000).getUTCHours();
+    out.set(c.mint, {
+      theme: theme(c.name, c.symbol), script: script(c.name), spam: looksSpam(c.name, c.symbol), tickerMatch: tickerMatches(c.name, c.symbol),
+      knownTicker: KNOWN_TICKERS.has(t),
+      tickerReuse: others <= 0 ? "unique ticker" : others <= 4 ? "1–4 others" : "5+ others",
+      trendRole: others <= 0 ? "unique ticker" : near[0].mint === c.mint ? "first with ticker" : "follower",
+      deployerCoins: dep.length === 1 ? "1 coin" : dep.length <= 4 ? "2–4 coins" : "5+ coins",
+      deployerRank: dep.length === 1 ? "only coin" : dep[0].mint === c.mint ? "deployer's first" : "deployer's later",
+      devBuy: devBuyBucket(c),
+      hourUtc: `${String(Math.floor(h / 4) * 4).padStart(2, "0")}–${String(Math.floor(h / 4) * 4 + 4).padStart(2, "0")} UTC`,
+      hasUri: c.uri === undefined ? "not recorded" : c.uri ? "has URI" : "no URI",
+    });
+  }
+  return out;
+}

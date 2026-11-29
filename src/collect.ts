@@ -1,21 +1,29 @@
 // Read-only mainnet collector. Never signs or sends anything.
-// Discovers new create_v2 coins from Pump's CreateEvent (websocket logsSubscribe on the mint_authority PDA), keeps coins like
-// the owner's (SOL-quoted, Mayhem off, no holder reward), and polls each coin's bonding curve + the creator's token balance.
+// Discovers every new Pump coin from its CreateEvent (websocket logsSubscribe on the mint_authority PDA), of every type (Mayhem,
+// any quote mint, holder reward, cashback), and polls each coin's bonding curve + the creator's token balance.
 //
 //   npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--out data/run.json]
 //   env: SOLANA_RPC_URL (default public mainnet), SOLANA_WS_URL (default: RPC URL with ws/wss)
-import { Connection, PublicKey } from "@solana/web3.js";
-import { NATIVE_MINT, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { address, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
 import { BorshEventCoder } from "@coral-xyz/anchor";
-import { OnlinePumpSdk, PUMP_SDK, pumpIdl } from "@pump-fun/pump-sdk";
+import { PUMP_SDK, pumpIdl } from "@pump-fun/pump-sdk";
 import { parseArgs } from "node:util";
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { LogsStream, hostOf, rpc, rpcCalls, rpcUrl, sleep, wsUrl } from "./rpc";
+import { LogsStream, fetchPumpParams, hostOf, rpc, rpcCalls, rpcUrl, sdkInfo, sleep, wsUrl } from "./rpc";
 import type { CoinRecord, RunFile } from "./types";
 
 const MINT_AUTHORITY = "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM"; // Pump mint_authority PDA: every create mentions it
-const DEFAULT_PUBKEY = PublicKey.default.toBase58();
+const DEFAULT_PUBKEY = "11111111111111111111111111111111";
+const NATIVE_MINT = "So11111111111111111111111111111111111111112";
+const ATA_PROGRAM = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+const enc = getAddressEncoder();
+/** Associated token account (seeds: owner, token program, mint), allowing off-curve owners like getAssociatedTokenAddressSync(…, true). */
+async function ataOf(owner: string, mint: string, tokenProgram: string): Promise<string> {
+  const [pda] = await getProgramDerivedAddress({ programAddress: ATA_PROGRAM,
+    seeds: [enc.encode(address(owner)), enc.encode(address(tokenProgram)), enc.encode(address(mint))] });
+  return pda;
+}
 
 const { values: a } = parseArgs({ options: {
   "collect-min": { type: "string", default: "180" }, "follow-min": { type: "string", default: "120" },
@@ -27,9 +35,7 @@ const OUT = a.out ?? `data/${new Date(startedAt * 1000).toISOString().slice(0, 1
 const now = () => Date.now() / 1000;
 
 async function main() {
-  const conn = new Connection(rpcUrl(), "confirmed");
-  const sdk = new OnlinePumpSdk(conn);
-  const [g, fc] = await Promise.all([sdk.fetchGlobal(), sdk.fetchFeeConfig()]);
+  const { g, fc } = await fetchPumpParams();
   const R0 = Number(g.initialRealTokenReserves.toString());
 
   const file: RunFile = {
@@ -50,32 +56,48 @@ async function main() {
   const c = file.run.counts;
   const coder = new BorshEventCoder(pumpIdl as any);
 
-  const stream = new LogsStream(wsUrl(), MINT_AUTHORITY, (v) => {
+  const onLogs = async (v: { signature: string; err: unknown; logs: string[] }) => {
     if (v.err || now() - startedAt > COLLECT_S) return;
     const events = v.logs.filter((l) => l.startsWith("Program data: ")).map((l) => { try { return coder.decode(l.slice(14)); } catch { return null; } });
     for (const ev of events) {
       if (ev?.name !== "CreateEvent") continue;
       const e: any = ev.data;
       c.creates++;
-      const quote = e.quote_mint?.toBase58?.() ?? DEFAULT_PUBKEY;
-      if (e.is_mayhem_mode) { c.mayhem++; continue; }
-      if (quote !== DEFAULT_PUBKEY && quote !== NATIVE_MINT.toBase58()) { c.nonSolQuote++; continue; }
-      if (e.is_holder_reward) { c.holderReward++; continue; }
-      const mint: string = e.mint.toBase58(), creator: PublicKey = e.creator;
-      const buy: any = events.find((x) => x?.name === "TradeEvent" && (x.data as any).is_buy && (x.data as any).mint.equals(e.mint) && (x.data as any).user.equals(creator))?.data;
+      // Every coin type is tracked. The counts keep the old precedence (Mayhem, then other quote, then holder reward).
+      const quote: string = e.quote_mint?.toBase58?.() ?? DEFAULT_PUBKEY;
+      const solQuoted = quote === DEFAULT_PUBKEY || quote === NATIVE_MINT;
+      if (e.is_mayhem_mode) c.mayhem++;
+      else if (!solQuoted) c.nonSolQuote++;
+      else if (e.is_holder_reward) c.holderReward++;
+      // `deployer` signs the create. Usually it is the creator, but for holder-reward coins (and some other-quote coins) the creator is
+      // another wallet and the deployer does the buy. The "dev" we follow is whichever of the two bought in the create tx.
+      const mint: string = e.mint.toBase58(), creator: string = e.creator.toBase58(), deployer: string = e.user?.toBase58?.() ?? creator;
+      if (coins.has(mint)) continue;
+      const buyBy = (w: string) => events.find((x) => x?.name === "TradeEvent" && (x.data as any).is_buy && (x.data as any).mint.toBase58() === mint && (x.data as any).user.toBase58() === w)?.data;
+      const buy: any = buyBy(creator) ?? (deployer !== creator ? buyBy(deployer) : undefined);
+      const devWallet: string = buy ? buy.user.toBase58() : creator;
       if (!buy) c.noDevBuy++;
+      // Each coin's own starting reserves (Mayhem coins can differ from Global); fall back to Global if the event lacks them.
+      const r0 = Number(e.real_token_reserves?.toString() ?? 0) || R0;
       const devTokens0 = buy ? Number(buy.token_amount.toString()) : 0;
-      const p0 = buy ? (R0 - Number(buy.real_token_reserves.toString())) / R0 : 0;
+      const p0 = buy ? (r0 - Number(buy.real_token_reserves.toString())) / r0 : 0;
+      const seenAt = Math.round(now());
+      const tokenProgram: string = e.token_program.toBase58();
+      const devAta = await ataOf(devWallet, mint, tokenProgram);
       coins.set(mint, {
-        sig: v.signature, t0: Number(e.timestamp.toString()), seenAt: Math.round(now()), mint, creator: creator.toBase58(),
-        curve: e.bonding_curve.toBase58(), devAta: getAssociatedTokenAddressSync(e.mint, creator, true, e.token_program).toBase58(),
+        sig: v.signature, t0: Number(e.timestamp.toString()), seenAt, mint, creator, deployer, devWallet,
+        curve: e.bonding_curve.toBase58(), devAta,
         name: String(e.name).slice(0, 40), symbol: String(e.symbol).slice(0, 16), creatorFeeBps: Number(e.creator_fee_bps?.toString() ?? 0),
-        devTokens0, devSol0: buy ? Number(buy.sol_amount.toString()) / 1e9 : 0,
+        devTokens0, devSol0: buy && solQuoted ? Number(buy.sol_amount.toString()) / 1e9 : 0,
+        mayhem: !!e.is_mayhem_mode, quoteMint: quote, holderReward: !!e.is_holder_reward, cashback: !!e.is_cashback_enabled,
+        tokenProgram, depth: Number(e.depth ?? 0), uri: String(e.uri ?? "").slice(0, 200), r0,
+        supply: Number(e.token_total_supply?.toString() ?? 0), devQuote0: buy ? Number((solQuoted ? buy.sol_amount : buy.quote_amount ?? buy.sol_amount).toString()) : 0,
         samples: [[0, +p0.toFixed(5), devTokens0]], peak: p0, peakAt: 0, completeAt: null, done: false,
       });
       c.tracked++;
     }
-  });
+  };
+  const stream = new LogsStream(wsUrl(), MINT_AUTHORITY, (v) => { onLogs(v).catch((e) => console.error(`create decode error: ${(e as Error).message}`)); });
   stream.start();
 
   const save = (final = false) => {
@@ -106,9 +128,9 @@ async function main() {
         chunk.forEach((x, j) => {
           const ca = res.value[2 * j], da = res.value[2 * j + 1];
           if (!ca) return;
-          const bc = PUMP_SDK.decodeBondingCurveNullable({ data: Buffer.from(ca.data[0], "base64"), executable: false, lamports: ca.lamports, owner: new PublicKey(ca.owner), rentEpoch: 0 } as any);
+          const bc = PUMP_SDK.decodeBondingCurveNullable(sdkInfo(ca.data[0]));
           if (!bc) return;
-          const prog = bc.complete ? 1 : (R0 - Number(bc.realTokenReserves.toString())) / R0;
+          const r0 = x.r0 ?? R0, prog = bc.complete ? 1 : (r0 - Number(bc.realTokenReserves.toString())) / r0;
           const bal = da ? Number(Buffer.from(da.data[0], "base64").readBigUInt64LE(64)) : 0;
           const rel = Math.round(ts - x.t0), last = x.samples[x.samples.length - 1];
           if (Math.abs(last[1] - prog) > 1e-5 || last[2] !== bal) x.samples.push([rel, +prog.toFixed(5), bal]);

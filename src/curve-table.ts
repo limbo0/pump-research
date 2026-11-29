@@ -1,14 +1,15 @@
 // `npm run curve`: checks src/curve.ts against the SDK on live mainnet parameters, then prints the bag-value table.
-import { Connection, Keypair } from "@solana/web3.js";
-import { NATIVE_MINT } from "@solana/spl-token";
-import { OnlinePumpSdk, getBuyTokenAmountFromSolAmount, getSellSolAmountFromTokenAmount, newBondingCurve } from "@pump-fun/pump-sdk";
+import { PUMP_PROGRAM_ID, SOL_LIKE_QUOTE_MINTS, getBuyTokenAmountFromSolAmount, getSellSolAmountFromTokenAmount, newBondingCurve } from "@pump-fun/pump-sdk";
 import BN from "bn.js";
 import { Curve } from "./curve";
-import { hostOf, rpcUrl } from "./rpc";
+import { fetchPumpParams, hostOf, rpcUrl } from "./rpc";
+
+// The SDK's quote functions take web3.js PublicKeys; reuse the SDK's own instead of importing web3.js.
+const NATIVE_MINT = SOL_LIKE_QUOTE_MINTS[1]; // wrapped SOL
+const SOME_CREATOR = PUMP_PROGRAM_ID;        // any non-default key
 
 (async () => {
-  const sdk = new OnlinePumpSdk(new Connection(rpcUrl()));
-  const [g, fc] = await Promise.all([sdk.fetchGlobal(), sdk.fetchFeeConfig()]);
+  const { g, fc } = await fetchPumpParams();
   const curve = new Curve({
     initialVirtualSolReserves: g.initialVirtualSolReserves.toString(), initialVirtualTokenReserves: g.initialVirtualTokenReserves.toString(),
     initialRealTokenReserves: g.initialRealTokenReserves.toString(), tokenTotalSupply: g.tokenTotalSupply.toString(),
@@ -29,7 +30,7 @@ import { hostOf, rpcUrl } from "./rpc";
   for (let p = 0.02; p < 1; p += 0.01) {
     const { vT, vS } = curve.reservesAt(p);
     const bc = newBondingCurve(g, NATIVE_MINT);
-    bc.creator = Keypair.generate().publicKey; // real coins have a creator; with the default key the SDK skips the creator fee
+    bc.creator = SOME_CREATOR; // real coins have a creator; with the default key the SDK skips the creator fee
     bc.virtualTokenReserves = new BN(vT.toString()); bc.virtualQuoteReserves = new BN(vS.toString());
     bc.realTokenReserves = new BN((curve.R0 - (curve.T0 - vT)).toString()); bc.realQuoteReserves = new BN((vS - curve.V0).toString());
     for (const tok of [bag / 7n, bag]) {
