@@ -12,7 +12,7 @@ on:
         default: "120"
   schedule:
     # One run per weekday at rotating UTC times, so a week covers every time of day.
-    - cron: "0 0 * * 1"    # Mon 00:00
+    - cron: "30 2 * * 1"   # Mon 02:30 (after Sunday's 21:00 run, which lasts ~5 h)
     - cron: "30 3 * * 2"   # Tue 03:30
     - cron: "0 7 * * 3"    # Wed 07:00
     - cron: "30 10 * * 4"  # Thu 10:30

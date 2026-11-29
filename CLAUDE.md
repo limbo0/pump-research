@@ -10,7 +10,10 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 ## Status (2026-11-29)
 - Collector, curve math, engine, 281-strategy registry and backtest: built and smoke-tested locally (12-coin, 6-min run).
 - `src/curve.ts` matches the SDK exactly (`npm run curve`: 5 buys, 196 sells).
-- Next: owner sets the `SOLANA_RPC_URL` Actions secret → test dispatch → one week of daily scheduled runs → backtest → FINDINGS.md.
+- GitHub Actions verified end to end (2026-11-29): a public-RPC run (`runs/20261129-0510`) and a Helius run (`runs/20261129-0526`, host
+  `mainnet.helius-rpc.com`, 0 ws reconnects). `SOLANA_RPC_URL` is set as a full URL; the collector accepts https:// or wss:// and derives the other.
+- In progress: first full run (dispatched 2026-11-29 ~05:40 UTC) + daily scheduled runs for a week → `npm run fetch-data && npm run backtest` → FINDINGS.md.
+- Schedule (UTC): Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00; each ~5 h.
 
 ## Stack
 Node 24 + TypeScript via `tsx`. **CommonJS — do NOT add `"type": "module"`** (pump-sdk's ESM build crashes on anchor's BN export).
