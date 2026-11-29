@@ -1,0 +1,29 @@
+{
+  "name": "pump-research",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only Pump.fun mainnet data collection and dev sell-strategy backtests",
+  "license": "MIT",
+  "scripts": {
+    "collect": "tsx src/collect.ts",
+    "backtest": "tsx src/backtest.ts",
+    "curve": "tsx src/curve-table.ts",
+    "fetch-data": "tsx src/fetch-data.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.31.1",
+    "@pump-fun/pump-sdk": "4.3.1",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "5.2.5",
+    "bs58": "6.0.0"
+  },
+  "devDependencies": {
+    "@types/bn.js": "5.2.0",
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "engines": { "node": ">=24" }
+}

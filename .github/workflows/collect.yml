@@ -1,0 +1,83 @@
+name: collect
+
+# Read-only mainnet data collection. Never signs or sends a transaction; no keypairs exist in this repo.
+on:
+  workflow_dispatch:
+    inputs:
+      collect_min:
+        description: "Minutes to discover new coins"
+        default: "180"
+      follow_min:
+        description: "Minutes to follow each coin after its creation"
+        default: "120"
+  schedule:
+    # One run per weekday at rotating UTC times, so a week covers every time of day.
+    - cron: "0 0 * * 1"    # Mon 00:00
+    - cron: "30 3 * * 2"   # Tue 03:30
+    - cron: "0 7 * * 3"    # Wed 07:00
+    - cron: "30 10 * * 4"  # Thu 10:30
+    - cron: "0 14 * * 5"   # Fri 14:00
+    - cron: "30 17 * * 6"  # Sat 17:30
+    - cron: "0 21 * * 0"   # Sun 21:00
+
+permissions:
+  contents: write   # push run files to the `data` branch
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Collect
+        env:
+          # Optional secrets; empty → public mainnet RPC. The collector prints only the host, never the URL.
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          SOLANA_WS_URL: ${{ secrets.SOLANA_WS_URL }}
+          COLLECT_MIN: ${{ inputs.collect_min || '180' }}
+          FOLLOW_MIN: ${{ inputs.follow_min || '120' }}
+        run: npm run collect -- --collect-min "$COLLECT_MIN" --follow-min "$FOLLOW_MIN" --out data/run.json
+
+      - name: Save run to the data branch
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -f data/run.json ]; then echo "no data file"; exit 0; fi
+          started=$(node -p 'require("./data/run.json").run.startedAt')
+          name="runs/$(date -u -d "@$started" +%Y%m%d-%H%M).json.gz"
+          gzip -9 -c data/run.json > "$RUNNER_TEMP/run.json.gz"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --quiet origin data; then
+            git worktree add -B data "$RUNNER_TEMP/databr" FETCH_HEAD
+          else
+            git worktree add --orphan -b data "$RUNNER_TEMP/databr"
+          fi
+          cd "$RUNNER_TEMP/databr"
+          mkdir -p runs
+          cp "$RUNNER_TEMP/run.json.gz" "$name"
+          git add "$name"
+          git commit -m "data: $name"
+          git push origin data
+          echo "saved $name"
+
+      - name: Upload run as artifact (backup)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_id }}
+          path: data/run.json
+          if-no-files-found: ignore
+          retention-days: 30
