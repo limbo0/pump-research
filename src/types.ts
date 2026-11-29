@@ -18,7 +18,7 @@ export interface CoinRecord {
   devSol0: number;       // SOL that buy sent to the curve (excl. fees); 0 for coins quoted in another token
   deployer?: string;     // wallet that signed the create (CreateEvent.user); usually = creator, not for holder-reward coins
   devWallet?: string;    // whose buy and balance are tracked as the "dev": creator if it bought in the create tx, else deployer
-  // Coin type (from CreateEvent). Missing in files recorded before 2026-11-29 13:00 UTC: those files hold only plain coins.
+  // Coin type (from CreateEvent). Missing in files from the plain-only collector (GitHub runs up to runs/20261129-0540): those hold only plain coins.
   mayhem?: boolean;
   quoteMint?: string;     // "11111111111111111111111111111111" (default) or wrapped SOL = SOL-quoted
   holderReward?: boolean;

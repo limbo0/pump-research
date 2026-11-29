@@ -133,9 +133,5 @@ Run with both of them included (`reports/20261129-1344.md`, 863 coins), the resu
   So the 120-min follow window is mostly idle time: 60 min is enough.
 - **Real creator buys vary a lot:** median 0.72 SOL, interquartile range 0.07–3.0 SOL, and 124 of 806 coins had no creator buy.
 
-### Planned model changes (in priority order)
-1. Model the market's reaction to our sells (calibrated from real dev sells), and report results by what the original dev did, or only on coins where the original dev held until our exit.
-2. Record the first minutes properly: poll new coins every 1–2 s for their first 2 min, or decode every trade (`TradeEvent`) from the websocket.
-3. Execution delay: when a strategy decides to sell, fill at the next sample's price instead of the current one.
-4. Match the scenario: by default, score coins whose creator bought ~0.5–2 SOL, and leave out coins with no creator buy.
-5. Validate across runs (rank on some days, score on others) once the week of runs is in. Strategy ranking waits until then.
+### Planned model changes
+Moved to `docs/roadmap.md` (2026-11-29), together with the data, strategy and harness plans.

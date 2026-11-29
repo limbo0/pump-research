@@ -18,7 +18,9 @@ Companion project: `~/Projects/typescript/token-launch` (the launch script; prot
 This repo never signs or sends a transaction and has no keypairs. Selling for real is out of scope here.
 
 ## Status (2026-11-29)
-- Collector, curve math, engine, 281-strategy registry and backtest: built and smoke-tested locally (12-coin, 6-min run).
+- Collector (every coin type, deployer-aware), curve math, engine, 281-strategy registry, launch features and backtest: built and tested.
+- The all-types collector reached GitHub in `0253cd3` (15:02 UTC): GitHub runs from `runs/20261129-2100` on record every type; earlier ones plain SOL only.
+- Harness (hooks, pre-commit, `npm run check`, `npm run refresh`, `/new-run`) committed in `8ab928a`. Plans and open decisions: `docs/roadmap.md`.
 - `src/curve.ts` matches the SDK exactly (`npm run curve`: 5 buys, 196 sells).
 - GitHub Actions verified end to end (2026-11-29): a public-RPC run (`runs/20261129-0510`) and a Helius run (`runs/20261129-0526`, host
   `mainnet.helius-rpc.com`, 0 ws reconnects). `SOLANA_RPC_URL` is set as a full URL; the collector accepts https:// or wss:// and derives the other.
@@ -33,6 +35,9 @@ Our code uses **`@solana/kit`** for Solana RPC, addresses and PDAs. Don't add `@
 still depend on web3.js v1 internally, so it stays in `node_modules`, and values they return (decoded events, `GLOBAL_PDA`, …) are web3.js
 `PublicKey`s: convert them with `.toBase58()` / `address(…)`. Where an SDK function needs a `PublicKey`, reuse one the SDK exports (`SOL_LIKE_QUOTE_MINTS`,
 `PUMP_PROGRAM_ID`). The SDK decoders only read `.data`, so pass `sdkInfo(base64)` from `src/rpc.ts`.
+**After any dependency change, test `npm ci` with the newest npm 11** (`npx -y npm@11.21.3 ci` in a copy, or newer): Actions' Node 24 ships a newer, stricter npm
+than a local Node 24.10 (npm 11.6.1). On 2026-11-29 the kit migration's lockfile lacked `ws`'s optional `bufferutil`/`utf-8-validate`/`node-gyp-build`;
+npm 11.6.1 accepted it, the runner's `npm ci` failed in 20 s.
 
 ## Commands
 | Command | Does |
@@ -41,7 +46,7 @@ still depend on web3.js v1 internally, so it stays in `node_modules`, and values
 | `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, name the report to compare with (`/new-run` builds on it) |
 | `npm run fetch-data` | Copy all run files from the `data` branch into `./data` (SSH, falls back to public HTTPS) |
 | `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz` |
-| `npm run backtest -- [files/dirs] [--dev-buy 1] [--min-dev-sol 0] [--max-lag 30] [--top 25] [--no-report]` | Backtest → `reports/<ts>.md` |
+| `npm run backtest -- [files/dirs] [--dev-buy 1] [--min-dev-sol 0] [--max-lag 30] [--top 25] [--seed 1] [--no-report]` | Backtest → `reports/<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run typecheck` | `tsc` (`noEmit`; scripts always run through `tsx`, nothing is built) |
 | `npm run check [-- --update]` | Verify everything offline (~10 s): typecheck, guard tests, curve vs SDK, backtest regression |
@@ -54,12 +59,12 @@ commit the new expected file with the change, and say in FINDINGS.md what moved.
 The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.
 The backtest reads `.json` or `.json.gz`. It skips coins first seen more than `--max-lag` s after their create, and coins that didn't complete
 and were followed for less than 90% of `followMin`, so short local runs keep few coins.
-That check is relative to each run's own `followMin`, so runs with different windows get mixed. The 10-minute test runs `runs/20261129-0510` and `-0526`
-(`followMin` 5) and a local `data/smoke.json` pass the filter. For results, pass the full runs explicitly instead of relying on the `./data` default.
+That check is relative to each run's own `followMin`, so a plain `npm run backtest` on `./data` would mix in the 10-minute test runs (`runs/20261129-0510`, `-0526`)
+and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, finished); for a manual backtest, pass the full runs explicitly.
 
 ## How it works
 - **Discovery** (`src/collect.ts`): websocket `logsSubscribe {mentions: [TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM]}` (Pump's mint_authority;
-  every create mentions it). Decodes `CreateEvent` + the creator's `TradeEvent` from `Program data:` logs with `BorshEventCoder(pumpIdl)`.
+  every create mentions it). Decodes `CreateEvent` + the dev's buy (`TradeEvent`) from `Program data:` logs with `BorshEventCoder(pumpIdl)`.
   No `getTransaction` (the public RPC can't keep up with ~26 creates/min that way — attempt 1 lost most coins).
 - **Tracked coins: every type** (since 2026-11-29). Mayhem, any quote mint, holder reward and cashback are all tracked, with their type fields
   (`mayhem`, `quoteMint`, `holderReward`, `cashback`, `tokenProgram`, `depth`, `uri`, `r0`, `supply`, `devQuote0`) stored per coin.
@@ -70,7 +75,7 @@ That check is relative to each run's own `followMin`, so runs with different win
   Earlier run files hold only plain coins and lack these fields; `coinType()` in `src/backtest.ts` treats missing fields as plain.
 - **The owner's type is "plain SOL"** (SOL-quoted, Mayhem off, no holder reward). `curve.ts`, the engine and every strategy apply to plain SOL coins only,
   so the backtest scores those and shows other types in an "Every coin type" table. Strategies for other types need their own curve math (other quote decimals, Mayhem params).
-- **Polling:** every 15 s, `getMultipleAccounts` on 50 curves + 50 creator Token-2022 ATAs per call. Samples stored on change.
+- **Polling:** every 15 s, `getMultipleAccounts` on 50 curves + their 50 dev-wallet token accounts (each coin's own token program) per call. Samples stored on change.
   Each coin followed `follow-min` after creation. Snapshot saved every 60 s and on SIGINT/SIGTERM.
 - **Curve math** (`src/curve.ts`): bigint, mirrors SDK 4.3.1; parameters come from the snapshot stored in each run file.
   `devSellSol` = sell proceeds + the creator fee on the dev's own sell (it goes to the dev's own creator vault).
@@ -81,6 +86,7 @@ That check is relative to each run's own `followMin`, so runs with different win
   ticker reuse within ±60 min and trend role (first with the ticker or follower), known-memecoin ticker, deployer's coin count and rank,
   spam/test name, ticker derived from name, keyword theme, script, hour (UTC), metadata URI. The backtest's "By deployment feature" tables compare them on
   every coin type, with "others ≥ bag" (others' net buying ever exceeded our bag, so a win was possible at all). Keyword lists are small on purpose: extend them from the data.
+- **Strategies:** catalogue of the 12 families and building blocks, with the best result of each so far: `docs/strategies.md`.
 - **Backtest** (`src/backtest.ts`): population stats, what real devs did, every strategy's mean/median/P(profit)/90th pct/sells,
   bootstrap CI for the top 10, out-of-sample check (rank on earlier half of coins, score on later half) once ≥40 coins.
 
@@ -96,7 +102,8 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 
 ## Data
 - Run file (`src/types.ts`, `version: 1`): `run` (times, rpc host, ws gaps/reconnects, counts), `params` (Global + fee-tier snapshot),
-  `coins[]` (mint, creator, t0, seenAt, dev buy, `samples: [t, progress, devBalance]`, peak, completeAt).
+  `coins[]` (mint, creator, t0, seenAt, dev buy, `samples: [t, progress, devBalance]`, peak, completeAt, plus the type and deployer fields above;
+  all optional fields are missing in older files).
 - GitHub Actions (`.github/workflows/collect.yml`) runs daily at rotating UTC times (one cron per weekday), 180 + 120 min,
   and commits `runs/YYYYMMDD-HHMM.json.gz` to the **`data` branch** (+ a 30-day artifact backup). `data/` is gitignored on main.
   Step-by-step walkthrough of a run: `docs/github-actions.md` (keep it in sync when the workflow or collector changes).
@@ -118,9 +125,10 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 - `npm run check` (see Commands) is the feedback layer: it includes the guard tests and the backtest regression.
 - Both hooks share their patterns in `.claude/hooks/patterns.cjs`. Change patterns there, then run `bash .claude/hooks/test.sh` (allow/deny cases + a no-false-positive pass over `src/`).
 
+## Rules
 - Never sign or send transactions; never add keypairs.
 - `SOLANA_RPC_URL` / `SOLANA_WS_URL` may embed API keys: they are Actions secrets / local env only. Print `hostOf(url)` only, never the URL.
-- Keep `FINDINGS.md` and this file updated as learnings come in (owner's standing request), not only at the end.
+- Keep `FINDINGS.md`, `docs/roadmap.md` and this file updated as learnings come in (owner's standing request), not only at the end.
 - Repo is **public**: no secrets, no personal data in commits or reports.
 
 

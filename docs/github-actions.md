@@ -53,8 +53,8 @@ The URL can contain an API key, so logs only ever show its host (e.g. `mainnet.h
 ### Phase A, minutes 0–180: discovery **and** polling
 **Discovery (websocket).** The collector opens a websocket and subscribes to all transaction logs that mention
 `TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM`, Pump's mint authority, which every coin creation involves. About 15–25 creations arrive per minute.
-For each transaction it decodes Pump's `CreateEvent` and the creator's own buy (`TradeEvent`) straight from the logs, with no extra RPC calls.
-**Every coin is tracked, whatever its type.** For each one it stores the mint, creator, curve address, the creator's token account, how much the creator bought,
+For each transaction it decodes Pump's `CreateEvent` and the dev's own buy (`TradeEvent`) straight from the logs, with no extra RPC calls.
+**Every coin is tracked, whatever its type.** For each one it stores the mint, creator, curve address, the dev wallet's token account, how much the deveator bought,
 and the coin's type: Mayhem mode (about half of all coins), quote mint (SOL or another token), holder reward, cashback, token program, and metadata URI.
 It also stores the coin's own starting reserves, so progress is right for types with different parameters.
 The "dev" it follows is the wallet that bought in the create transaction. Usually that's the creator, but for holder-reward coins the wallet that signs
@@ -66,9 +66,9 @@ Websocket safety: if the connection drops it reconnects after 2 s. If no message
 Every period without a connection is saved as a gap (`wsGaps`), so the file shows when coins may have been missed.
 
 **Polling (every 15 s).** For all tracked coins still being followed, one `getMultipleAccounts` call fetches 50 coins at a time
-(the bonding curve + the creator's token account = 100 accounts). From those it reads:
+(the bonding curve + the dev wallet's token account = 100 accounts). From those it reads:
 - **curve progress** (0 → 1): how far the coin is towards migration (1 = complete).
-- **the creator's token balance**: so the backtest can see when the real dev sold.
+- **the dev wallet's token balance**: so the backtest can see when the real dev sold.
 
 A new sample `[seconds since create, progress, dev balance]` is stored **only when something changed**.
 A coin stops being followed when it completes (migrates) or **120 min after its creation**.
