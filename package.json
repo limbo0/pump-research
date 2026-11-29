@@ -9,7 +9,10 @@
     "backtest": "tsx src/backtest.ts",
     "curve": "tsx src/curve-table.ts",
     "fetch-data": "tsx src/fetch-data.ts",
-    "typecheck": "tsc"
+    "push-data": "tsx src/push-data.ts",
+    "refresh": "tsx src/refresh.ts",
+    "typecheck": "tsc",
+    "check": "tsx src/check.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.31.1",

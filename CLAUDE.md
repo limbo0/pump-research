@@ -23,7 +23,7 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 - GitHub Actions verified end to end (2026-11-29): a public-RPC run (`runs/20261129-0510`) and a Helius run (`runs/20261129-0526`, host
   `mainnet.helius-rpc.com`, 0 ws reconnects). `SOLANA_RPC_URL` is set as a full URL; the collector accepts https:// or wss:// and derives the other.
 - First full run done: `runs/20261129-0540` (5.0 h, 806 kept coins, 0 ws gaps). First backtest written to FINDINGS.md (`reports/20261129-1345.md`).
-- In progress: daily scheduled runs for a week → `npm run fetch-data && npm run backtest` → FINDINGS.md.
+- In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (UTC): Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00; each ~5 h.
 
 ## Stack
@@ -38,13 +38,20 @@ still depend on web3.js v1 internally, so it stays in `node_modules`, and values
 | Command | Does |
 |---|---|
 | `npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--out data/x.json]` | Record new coins (read-only) |
-| `npm run fetch-data` | Copy all run files from the `data` branch into `./data` |
+| `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, name the report to compare with (`/new-run` builds on it) |
+| `npm run fetch-data` | Copy all run files from the `data` branch into `./data` (SSH, falls back to public HTTPS) |
+| `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz` |
 | `npm run backtest -- [files/dirs] [--dev-buy 1] [--min-dev-sol 0] [--max-lag 30] [--top 25] [--no-report]` | Backtest → `reports/<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run typecheck` | `tsc` (`noEmit`; scripts always run through `tsx`, nothing is built) |
+| `npm run check [-- --update]` | Verify everything offline (~10 s): typecheck, guard tests, curve vs SDK, backtest regression |
 
-There is no test suite or linter. To check a change: `npm run typecheck`; for curve math, `npm run curve` (makes read-only calls to the live RPC);
-for strategies and the engine, `npm run backtest -- data/<one file>.json.gz --no-report` (offline, prints to the terminal only).
+**Before committing, run `npm run check`** (offline, no secrets). It runs (1) `tsc`, (2) the guard hook tests, (3) `curve.ts` vs the SDK on the
+accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest on `test/fixtures/runs/` (259 real coins: every 5th plain coin of
+`runs/20261129-0540`, the 77-coin all-types live test, 20 duplicates for the dedupe; 3 offensive names redacted), which must reproduce `test/expected/backtest.md` exactly.
+A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
+commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
+The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.
 The backtest reads `.json` or `.json.gz`. It skips coins first seen more than `--max-lag` s after their create, and coins that didn't complete
 and were followed for less than 90% of `followMin`, so short local runs keep few coins.
 That check is relative to each run's own `followMin`, so runs with different windows get mixed. The 10-minute test runs `runs/20261129-0510` and `-0526`
@@ -83,7 +90,8 @@ That check is relative to each run's own `followMin`, so runs with different win
    "already done" from `peak`, `soldSol`, `held`, `t` in `TickState` (`src/strategies/types.ts`).
 2. Combine with `allOf(id, family, ...parts)` (holds the minimum any part wants).
 3. Register a `Family` with a param grid in `src/strategies/index.ts`. Ids must be unique and stable (duplicates throw).
-4. Run `npm run backtest`, then record what changed in `FINDINGS.md`.
+4. `npm run check` (the regression fails because the tables gain the new strategy: review, then `-- --update`), then `npm run backtest` on real runs
+   and record what changed in `FINDINGS.md`.
 Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells don't trigger them.
 
 ## Data
@@ -92,9 +100,24 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 - GitHub Actions (`.github/workflows/collect.yml`) runs daily at rotating UTC times (one cron per weekday), 180 + 120 min,
   and commits `runs/YYYYMMDD-HHMM.json.gz` to the **`data` branch** (+ a 30-day artifact backup). `data/` is gitignored on main.
   Step-by-step walkthrough of a run: `docs/github-actions.md` (keep it in sync when the workflow or collector changes).
+- **Local runs** (owner's own terminal, any time): `npm run collect` writes `data/<start>.json`, then `npm run push-data` (needs the owner's SSH key)
+  adds it to the `data` branch as `runs/local-…`. It skips unfinished runs and runs with < 30 min of discovery, and refuses a file whose run info holds a URL or key.
+  **Overlapping runs record the same coins:** the backtest keeps one copy per mint (full window first, then seen soonest, then most samples) and reports the duplicates it dropped.
 - `legacy/` on the `data` branch: attempt-1 file from token-launch (HTTP discovery, mostly late-seen coins; not v1 format — completion stats only).
 
-## Rules
+## Harness (hooks)
+- `.claude/settings.json` (committed) runs two Claude Code hooks; review or disable them with `/hooks`:
+  - **Guard** (`.claude/hooks/guard.cjs`, PreToolUse on Bash and file writes): denies commands that print `SOLANA_RPC_URL`/`SOLANA_WS_URL`/API keys,
+    dump the environment or touch `.env`; denies writing secrets anywhere, keypair/`.env` files, or signing/sending code under `src/`.
+    To check whether a secret is set, use `${VAR:+set}`, which the guard allows.
+  - **Typecheck** (`.claude/hooks/typecheck.cjs`, PostToolUse): after an edit to `src/**/*.ts`, runs `tsc` (~4 s) and returns errors to Claude.
+    Mid-way through a multi-file change the errors are expected; finish the change.
+- **Git pre-commit** (`.githooks/pre-commit`): blocks commits that add secrets, keypair/`.env` files or signing code under `src/`.
+  Enable once per clone: `git config core.hooksPath .githooks`. Bypass only deliberately: `git commit --no-verify`.
+- **Skill `/new-run`** (`.claude/skills/new-run/SKILL.md`): the procedure after each finished run: refresh, health check, compare reports, write FINDINGS.md honestly.
+- `npm run check` (see Commands) is the feedback layer: it includes the guard tests and the backtest regression.
+- Both hooks share their patterns in `.claude/hooks/patterns.cjs`. Change patterns there, then run `bash .claude/hooks/test.sh` (allow/deny cases + a no-false-positive pass over `src/`).
+
 - Never sign or send transactions; never add keypairs.
 - `SOLANA_RPC_URL` / `SOLANA_WS_URL` may embed API keys: they are Actions secrets / local env only. Print `hostOf(url)` only, never the URL.
 - Keep `FINDINGS.md` and this file updated as learnings come in (owner's standing request), not only at the end.

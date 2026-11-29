@@ -1,0 +1,76 @@
+// `npm run push-data`: upload locally recorded runs to the `data` branch, next to the GitHub Actions runs.
+//   npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30] [--remote origin]
+// Takes every v1 run file in ./data that is uncompressed (*.json: written by a local `npm run collect`), finished (endedAt set),
+// and at least --min-collect minutes long (skips smoke tests). Each is gzipped to runs/local-YYYYMMDD-HHMM.json.gz (collector start, UTC).
+// Uses a temporary detached worktree, so your checkout and branches are untouched. Needs push access (your SSH key).
+// `npm run fetch-data` then brings local and GitHub runs together; the backtest drops duplicate coins from overlapping runs.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { gzipSync, gunzipSync } from "node:zlib";
+import type { RunFile } from "./types";
+
+const { values: a } = parseArgs({ strict: true, options: {
+  "dry-run": { type: "boolean", default: false }, "include-unfinished": { type: "boolean", default: false },
+  "min-collect": { type: "string", default: "30" }, remote: { type: "string", default: "origin" },
+} });
+const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const stamp = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+
+// 1. Pick the local runs.
+const picked: { src: string; dest: string; gz: Buffer; coins: number }[] = [];
+for (const f of existsSync("data") ? readdirSync("data").filter((x) => x.endsWith(".json")).sort() : []) {
+  const src = join("data", f), text = readFileSync(src, "utf8");
+  let rf: RunFile;
+  try { rf = JSON.parse(text); } catch { console.log(`skip ${src}: not valid JSON (still being written?)`); continue; }
+  if (rf.version !== 1 || !rf.run || !Array.isArray(rf.coins)) { console.log(`skip ${src}: not a v1 run file`); continue; }
+  if (rf.run.collectMin < Number(a["min-collect"])) { console.log(`skip ${src}: test run (${rf.run.collectMin} min discovery)`); continue; }
+  if (rf.run.endedAt === null && !a["include-unfinished"]) { console.log(`skip ${src}: not finished (still running, or crashed: pass --include-unfinished)`); continue; }
+  // The repo is public: refuse a file whose run info carries an RPC URL or key (the collector stores the host only).
+  // Coins' metadata URIs are deployer-written public data and legitimately contain URLs, so they are left out of this check.
+  const runInfo = JSON.stringify({ ...rf, coins: undefined });
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(rf.run.rpcHost) || /api[-_]?key|https?:\/\/|wss?:\/\//i.test(runInfo)) {
+    console.error(`REFUSING ${src}: its run info contains a URL or "api-key" (rpcHost must be a bare host)`); process.exit(1);
+  }
+  picked.push({ src, dest: `runs/local-${stamp(rf.run.startedAt)}.json.gz`, gz: gzipSync(text, { level: 9 }), coins: rf.coins.length });
+}
+if (!picked.length) { console.log("nothing to push"); process.exit(0); }
+
+// 2. Check out the data branch in a temporary worktree.
+const repo = git(".", "rev-parse", "--show-toplevel");
+git(repo, "fetch", "--quiet", a.remote!, "data");
+const wt = mkdtempSync(join(tmpdir(), "pump-data-"));
+try { pushRuns(); }
+finally {
+  try { git(repo, "worktree", "remove", "--force", wt); } catch { rmSync(wt, { recursive: true, force: true }); git(repo, "worktree", "prune"); }
+}
+
+function pushRuns() { // returns instead of exiting, so the worktree above is always removed
+  git(repo, "worktree", "add", "--quiet", "--detach", wt, "FETCH_HEAD");
+  const changed: string[] = [];
+  for (const p of picked) {
+    const dest = join(wt, p.dest);
+    const same = existsSync(dest) && gunzipSync(readFileSync(dest)).equals(gunzipSync(p.gz));
+    const state = same ? "unchanged" : existsSync(dest) ? "update" : "new";
+    console.log(`${state.padEnd(9)} ${p.src} → ${p.dest} (${p.coins} coins, ${(p.gz.length / 1024).toFixed(0)} KB)`);
+    if (same) continue;
+    changed.push(p.dest);
+    if (!a["dry-run"]) { mkdirSync(join(wt, "runs"), { recursive: true }); writeFileSync(dest, p.gz); }
+  }
+  if (!changed.length || a["dry-run"]) { console.log(a["dry-run"] ? `dry run: ${changed.length} file(s) would be pushed` : "nothing new to push"); return; }
+
+  // 3. Commit and push; if GitHub Actions pushed meanwhile, rebase onto it and retry.
+  git(wt, "add", ...changed);
+  git(wt, "commit", "--quiet", "-m", `data: local ${changed.length === 1 ? changed[0] : `${changed.length} runs`}`);
+  for (let i = 0; ; i++) {
+    try { git(wt, "push", "--quiet", a.remote!, "HEAD:refs/heads/data"); break; }
+    catch (e) {
+      if (i >= 2) throw e;
+      console.log("push rejected (the branch moved), rebasing and retrying");
+      git(wt, "fetch", "--quiet", a.remote!, "data"); git(wt, "rebase", "--quiet", "FETCH_HEAD");
+    }
+  }
+  console.log(`pushed ${changed.length} file(s) to ${a.remote}/data`);
+}

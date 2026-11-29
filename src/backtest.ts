@@ -13,7 +13,7 @@ import { type Features, computeFeatures } from "./features";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-lag": { type: "string", default: "30" },
-  top: { type: "string", default: "25" }, "no-report": { type: "boolean", default: false },
+  top: { type: "string", default: "25" }, "no-report": { type: "boolean", default: false }, seed: { type: "string", default: "1" },
 } });
 const DEV_BUY = Number(a["dev-buy"]), MIN_DEV = Number(a["min-dev-sol"]), MAX_LAG = Number(a["max-lag"]), TOP = Number(a.top);
 
@@ -31,28 +31,39 @@ const items: Item[] = [];
 const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So11111111111111111111111111111111111111112"]);
 const coinType = (c: CoinRecord) => c.mayhem ? "mayhem" : c.quoteMint && !SOL_QUOTES.has(c.quoteMint) ? "other quote"
   : c.holderReward ? "holder reward" : "plain SOL";
-const allTypes: CoinRecord[] = [];
-let bagFrac = 0.0431; // our bag as a share of curve progress (set from the run params) // every type, after the seen-late and window filters
-let skipped = { lag: 0, short: 0, otherType: 0, devSol: 0 };
+const allTypes: CoinRecord[] = []; // every type, after the dedupe and the seen-late and window filters
+let bagFrac = 0.0431; // our bag as a share of curve progress (set from the run params)
+let skipped = { dup: 0, lag: 0, short: 0, otherType: 0, devSol: 0 };
 const runs: string[] = [];
+// Load every copy of every coin first: overlapping runs (local + GitHub Actions, or the same run as .json and .json.gz) record the same mint twice.
+interface Copy extends Item { fullWindow: boolean }
+const copies = new Map<string, Copy[]>();
 for (const f of files) {
   const raw = readFileSync(f);
   const rf: RunFile = JSON.parse((f.endsWith(".gz") ? gunzipSync(raw) : raw).toString("utf8"));
   if (rf.version !== 1 || !Array.isArray(rf.coins) || !rf.run) { console.error(`skip ${f}: not a v1 run file`); continue; }
   const curve = new Curve(rf.params);
   const bag0 = Number(curve.firstBuyTokens(BigInt(Math.round(DEV_BUY * 1e9))));
+  bagFrac = bag0 / Number(rf.params.initialRealTokenReserves);
   const end = rf.run.endedAt ?? Math.max(...rf.coins.map((c) => c.t0 + (c.samples.at(-1)?.[0] ?? 0)));
   runs.push(`${f} (${new Date(rf.run.startedAt * 1000).toISOString().slice(0, 16)}Z, ${rf.run.counts.creates} creates, ${rf.run.counts.tracked} tracked, ${rf.run.wsReconnects} ws reconnects)`);
   for (const coin of rf.coins) {
-    if (coin.seenAt - coin.t0 > MAX_LAG) { skipped.lag++; continue; }
-    if (coin.completeAt === null && end - coin.t0 < rf.run.followMin * 60 * 0.9) { skipped.short++; continue; }
     coin.r0 ??= Number(rf.params.initialRealTokenReserves); // older files: plain coins at Global reserves
-    bagFrac = bag0 / Number(rf.params.initialRealTokenReserves);
-    allTypes.push(coin);
-    if (coinType(coin) !== "plain SOL") { skipped.otherType++; continue; } // curve math + strategies: plain SOL coins only
-    if (coin.devSol0 < MIN_DEV) { skipped.devSol++; continue; }
-    items.push({ coin, curve, bag0, run: f });
+    const fullWindow = coin.completeAt !== null || end - coin.t0 >= rf.run.followMin * 60 * 0.9;
+    copies.set(coin.mint, [...(copies.get(coin.mint) ?? []), { coin, curve, bag0, run: f, fullWindow }]);
   }
+}
+// Keep one copy per mint: followed for its full window first, then seen soonest after create, then the most samples.
+for (const cs of copies.values()) {
+  skipped.dup += cs.length - 1;
+  const best = cs.reduce((a, b) => (+b.fullWindow - +a.fullWindow || a.coin.seenAt - b.coin.seenAt || b.coin.samples.length - a.coin.samples.length) > 0 ? b : a);
+  const { coin, curve, bag0, run, fullWindow } = best;
+  if (coin.seenAt - coin.t0 > MAX_LAG) { skipped.lag++; continue; }
+  if (!fullWindow) { skipped.short++; continue; }
+  allTypes.push(coin);
+  if (coinType(coin) !== "plain SOL") { skipped.otherType++; continue; } // curve math + strategies: plain SOL coins only
+  if (coin.devSol0 < MIN_DEV) { skipped.devSol++; continue; }
+  items.push({ coin, curve, bag0, run });
 }
 items.sort((x, y) => x.coin.t0 - y.coin.t0);
 const out: string[] = [];
@@ -63,7 +74,7 @@ const f3 = (x: number) => x.toFixed(3);
 log(`# Dev sell-strategy backtest — ${new Date().toISOString().slice(0, 16)}Z`);
 log();
 log(`Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL.`);
-log(`**${items.length} coins** (skipped: ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);
+log(`**${items.length} coins** (skipped: ${skipped.dup} duplicate copies, ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);
 log();
 log("Runs:"); for (const r of runs) log(`- ${r}`);
 
@@ -113,7 +124,7 @@ log("Runs:"); for (const r of runs) log(`- ${r}`);
 if (!items.length) process.exit(0);
 const ex = items[0];
 log();
-log(`Bag: ${(ex.bag0 / 1e6).toLocaleString()} tokens = ${pc(ex.bag0 / Number(ex.curve.supply), 2)} of supply = ${pc(ex.bag0 / ex.curve.r0, 2)} curve progress.`);
+log(`Bag: ${(ex.bag0 / 1e6).toLocaleString("en-US")} tokens = ${pc(ex.bag0 / Number(ex.curve.supply), 2)} of supply = ${pc(ex.bag0 / ex.curve.r0, 2)} curve progress.`);
 log("Model: our dev replaces each coin's original dev; other traders act exactly as recorded (they do NOT react to our sells — optimistic). Everything is sold before migration.");
 
 // ---- population ----
@@ -153,9 +164,15 @@ const evalOn = (subset: Item[]) => strats.map((st): Row => {
   return { id: st.id, family: st.family, vals, sells: sells / Math.max(1, subset.length) };
 });
 const mean = (v: number[]) => v.reduce((x, y) => x + y, 0) / Math.max(1, v.length);
-const boot = (v: number[], n = 2000) => { const m: number[] = []; for (let b = 0; b < n; b++) { let s = 0; for (let i = 0; i < v.length; i++) s += v[(Math.random() * v.length) | 0]; m.push(s / v.length); } m.sort((x, y) => x - y); return [m[Math.floor(n * 0.05)], m[Math.floor(n * 0.95)]]; };
+// Seeded bootstrap: each strategy gets its own random stream from --seed + its id, so results repeat exactly (npm run check relies on it)
+// and adding a strategy doesn't change the others' intervals.
+const rngFor = (key: string) => {
+  let h = 2166136261; for (const ch of `${a.seed}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); // FNV-1a
+  return () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; // mulberry32
+};
+const boot = (v: number[], key: string, n = 2000) => { const rnd = rngFor(key), m: number[] = []; for (let b = 0; b < n; b++) { let s = 0; for (let i = 0; i < v.length; i++) s += v[(rnd() * v.length) | 0]; m.push(s / v.length); } m.sort((x, y) => x - y); return [m[Math.floor(n * 0.05)], m[Math.floor(n * 0.95)]]; };
 const rowLine = (r: Row, ci = false) => {
-  const [lo, hi] = ci ? boot(r.vals) : [NaN, NaN];
+  const [lo, hi] = ci ? boot(r.vals, r.id) : [NaN, NaN];
   return `| ${r.id} | ${f3(mean(r.vals))}${ci ? ` (${f3(lo)}–${f3(hi)})` : ""} | ${f3(q(r.vals, 0.5))} | ${pc(r.vals.filter((x) => x > DEV_BUY).length / r.vals.length, 0)} | ${f3(q(r.vals, 0.9))} | ${r.sells.toFixed(1)} |`;
 };
 const head = "| strategy | mean SOL back | median | P(profit) | 90th pct | sells |\n|---|---|---|---|---|---|";

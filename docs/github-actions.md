@@ -96,9 +96,11 @@ This way every coin gets the same 2-hour history, including the ones found at th
 
 ## 5. Getting the results locally
 ```
-npm run fetch-data                                  # copy every runs/*.json.gz from the data branch into ./data
+npm run push-data                                   # first, if you recorded runs locally: upload them as runs/local-*.json.gz
+npm run fetch-data                                  # copy every runs/*.json.gz (GitHub and local) from the data branch into ./data
 npm run backtest -- data/20261129-0540.json.gz      # pass full runs explicitly (see CLAUDE.md)
 ```
+Runs that overlapped in time (a local run during a GitHub run) record the same coins; the backtest keeps one copy of each.
 
 ## Example: the first full run (2026-11-29)
 Started 05:40 UTC, ended 10:40 UTC (5.0 h), Helius RPC, 0 websocket gaps. 3,016 coins created: 1,560 Mayhem, 332 other quote, 318 holder-reward,
