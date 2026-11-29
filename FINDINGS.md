@@ -28,6 +28,10 @@ Pump can change `Global` and the fee config at any time; each number is a snapsh
 ## Real dev behaviour
 - **Attempt 1** (2026-11-28, laptop, HTTP discovery, 967 creates, mostly seen late). Within ≤60 min, 5 of 121 SOL-quoted coins with Mayhem off completed (~4%), taking 31–50 min. Mayhem coins: 5 of 454. Small sample; treat as indicative only. `data`
 - **Smoke run** (2026-11-29 05:01 UTC, 12 coins): 73% of creators who bought had sold within 30 s. In attempt 1's test sample, 17 of 38 had sold within 15 s. `data`
+- **First GitHub Actions run** (2026-11-29 05:11 UTC, 5 min, public RPC; every coin seen ≤2 s after create): `data`
+  - **Coin mix:** of 107 creates, 42 were Mayhem, 20 quoted in another token and 8 holder-reward, leaving **37 plain SOL coins**. That's ~7 per minute, so a 3-hour run should give ~1,000+ coins.
+  - **Dev buys are large:** among the 36 coins whose creator bought, the median was **2.96 SOL**, and 11 of those creators had sold within 30 s.
+  - **Some coins migrate within two minutes:** 2 of the 37 completed after **86 s and 102 s**. A fast completion leaves only a short window to sell before migration.
 
 ## Backtest results
 Pending: a week of daily GitHub Actions runs (≈180 min of discovery each), then `npm run backtest`.

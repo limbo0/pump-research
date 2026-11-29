@@ -1,9 +1,17 @@
 // RPC helpers. The RPC URL may embed an API key: never print it — use hostOf().
 export const PUBLIC_RPC = "https://api.mainnet-beta.solana.com";
 
-export function rpcUrl(): string { return process.env.SOLANA_RPC_URL || PUBLIC_RPC; }
+/** SOLANA_RPC_URL may be given as https://… or wss://… (providers like Helius use the same URL for both). Never printed. */
+function configured(): string {
+  const v = (process.env.SOLANA_RPC_URL ?? "").trim();
+  if (!v) return PUBLIC_RPC;
+  if (!/^(https?|wss?):\/\//.test(v))
+    throw new Error("SOLANA_RPC_URL must be a full URL starting with https:// or wss:// (e.g. https://mainnet.helius-rpc.com/?api-key=<key>), not a bare API key");
+  return v;
+}
+export function rpcUrl(): string { return configured().replace(/^ws(s?):\/\//, (_m, s) => `http${s}://`); }
 export function wsUrl(): string {
-  if (process.env.SOLANA_WS_URL) return process.env.SOLANA_WS_URL;
+  if (process.env.SOLANA_WS_URL?.trim()) return process.env.SOLANA_WS_URL.trim();
   return rpcUrl().replace(/^http(s?):\/\//, (_m, s) => `ws${s}://`);
 }
 export function hostOf(url: string): string { try { return new URL(url).host; } catch { return "(invalid url)"; } }
