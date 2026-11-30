@@ -1,0 +1,55 @@
+name: ledger
+
+# Read-only: fetches the on-chain transactions of each recorded coin's own dev wallets (npm run ledger) and saves them to the
+# `data` branch as ledgers/<run id>.json.gz. Never signs or sends a transaction; no keypairs exist in this repo.
+on:
+  workflow_run:
+    workflows: [collect]      # after every collector run (also a failed one: it may have saved a partial run)
+    types: [completed]
+  schedule:
+    - cron: "0 12 * * *"      # daily: re-check coins younger than 7 days, and coins still open (dev holding) up to 30 days
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "Extra arguments for npm run ledger (e.g. --refetch, --limit 100)"
+        default: ""
+
+permissions:
+  contents: write   # push ledger files to the `data` branch
+
+concurrency:
+  group: ledger
+  cancel-in-progress: false
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fetch runs and ledgers from the data branch
+        run: npm run fetch-data
+
+      - name: Ledger
+        env:
+          # Needs an RPC with transaction history (the public one rate-limits heavily). Only the host is printed, never the URL.
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          ARGS: ${{ inputs.args || '' }}
+        run: npm run ledger -- --concurrency 8 $ARGS
+
+      - name: Save ledgers to the data branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # push-data merges each ledger per coin with the copy on the branch (most recently checked wins) and retries if the branch moved.
+          npm run push-data

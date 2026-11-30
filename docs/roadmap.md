@@ -9,6 +9,9 @@ the result in `FINDINGS.md` (results) or `CLAUDE.md` (how things work). Dates ar
   Needs only the workflow defaults and inputs. Catch: "hold to end" then means 60 min.
 - **CI job for `npm run check`** on every push to `main` (2026-11-29): catches a broken change that skipped the local check. ~1 min of Actions per push.
   With an `npm ci` step it would have caught the 2026-11-29 lockfile failure (see CLAUDE.md → Stack) on push instead of at the next collector run.
+- **Helius budget for the ledger** (2026-11-30): ~4 RPC calls per new coin (~12,000 per 3,000-coin run) plus daily re-checks of open coins.
+  Bulk failed txs (bots, thousands per pumping coin) are counted, not fetched; without that, 8 such coins in the fixture build needed 12,793 extra `getTransaction` calls.
+  Check the first ledger run's call count (printed at the end) against the plan's monthly credits; lower `--settle-days` if re-checks cost too much.
 - **Scheduled local runs** (2026-11-29): a systemd user timer that runs the collector between GitHub runs, then `npm run push-data`. Do a few manual
   long local runs first to see that the laptop keeps them alive (`systemd-inhibit`).
 
@@ -22,9 +25,11 @@ the result in `FINDINGS.md` (results) or `CLAUDE.md` (how things work). Dates ar
 ## Data collection
 - **Record the first minutes properly:** the first change is seen at a median of 13 s and many peaks come before that.
   Either poll coins every 1–2 s for their first 2 min, or decode every `TradeEvent` from the websocket (exact prices, times and traders).
-- **Trade-level data** (same change) also unlocks: telling bundled deployer wallets from organic buyers (the dev-buy-size signal is partly circular
-  without it), exact creator fees, and buyer behaviour.
-- **Deployer history across runs:** count a deployer's earlier coins and how they did, not only within one run.
+- **Ledger phase 2, all trades per coin:** the ledger (2026-11-30) has each coin's *dev* transactions. `getSignaturesForAddress(bonding curve)` would add every
+  trader's: exact creator fees earned per coin, wallets buying in the create slot (facts toward telling bundles from organic buyers; the dev-buy-size
+  signal is partly circular without it), and buyer behaviour. Completed coins have thousands of trades: cost first.
+- **Creator fees in the ledger:** claimed fees (`CollectCreatorFeeEvent` in the creator's txs) and the vault balance, per creator. Today results exclude them.
+- **Follow moved tokens:** for "moved" launches, follow the receiving wallet one hop to see whether it sold (needs the receivers' token accounts).
 - **Metadata:** fetch each coin's metadata JSON (description, socials) from its URI as extra launch features. Off-chain, many fetches: optional.
 
 ## Strategies to try

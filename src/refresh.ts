@@ -4,16 +4,15 @@
 // 2. Pick the full runs: v1 run files with >= --min-collect minutes of discovery (not the 10-minute test runs or smoke tests)
 //    that have finished (endedAt set). Unfinished local runs (still recording, or crashed) are listed and left out.
 // 3. Print a health table and flag problems (websocket gaps, short runs, no coins).
-// 4. Backtest the picked runs → reports/<ts>.md (duplicates across overlapping runs are dropped by the backtest).
-// 5. Say what's new since the last refresh (state in data/.refresh-state.json) and which report to compare with.
+// 4. Backtest the picked runs → reports/<ts>.md (simulation; duplicates across overlapping runs are dropped by the backtest).
+// 5. If there are real-dev ledgers (data/ledgers, from the data branch or `npm run ledger`): `npm run deployers` → reports/deployers-<ts>.md (facts).
+// 6. Say what's new since the last refresh (state in data/.refresh-state.json) and which reports to compare with.
 // The /new-run skill (.claude/skills/new-run) runs this, then interprets the report and updates FINDINGS.md.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { gunzipSync } from "node:zlib";
-import { copyRuns, fetchDataBranch } from "./fetch-data";
-import type { RunFile } from "./types";
+import { copied, copyRuns, fetchDataBranch } from "./fetch-data";
+import { pickFullRuns } from "./runs";
 
 const { values: a } = parseArgs({ strict: true, options: { "no-fetch": { type: "boolean", default: false }, "min-collect": { type: "string", default: "30" } } });
 const STATE = "data/.refresh-state.json";
@@ -21,28 +20,12 @@ const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).r
 
 // 1. Fetch
 if (!a["no-fetch"]) {
-  try { const via = fetchDataBranch(); console.log(`fetched the data branch via ${via}: ${copyRuns().length} run files → ./data`); }
+  try { const via = fetchDataBranch(); console.log(`fetched the data branch via ${via}: ${copyRuns().length} run files → ./data, ${copied.ledgers} ledgers → ./data/ledgers`); }
   catch (e) { console.log(`WARNING: could not fetch the data branch (${(e as Error).message.split("\n")[0]}); using ./data as it is`); }
 }
 
-// 2. Pick full runs (one entry per run: a local .json and its pushed copy local-*.json.gz are the same run)
-interface Run { file: string; rf: RunFile }
-const runs: Run[] = [], skipped: string[] = [];
-const seenStart = new Map<number, string>();
-for (const f of existsSync("data") ? readdirSync("data").filter((x) => /\.json(\.gz)?$/.test(x)).sort() : []) {
-  const file = join("data", f);
-  let rf: RunFile;
-  try { const raw = readFileSync(file); rf = JSON.parse((f.endsWith(".gz") ? gunzipSync(raw) : raw).toString("utf8")); }
-  catch { skipped.push(`${file}: unreadable`); continue; }
-  if (rf.version !== 1 || !rf.run || !Array.isArray(rf.coins)) { skipped.push(`${file}: not a v1 run file`); continue; }
-  if (rf.run.collectMin < Number(a["min-collect"])) { skipped.push(`${file}: test run (${rf.run.collectMin} min discovery)`); continue; }
-  if (rf.run.endedAt === null) { skipped.push(`${file}: unfinished (still recording, or crashed) — started ${iso(rf.run.startedAt)} UTC, ${rf.coins.length} coins so far`); continue; }
-  const twin = seenStart.get(rf.run.startedAt);
-  if (twin) { skipped.push(`${file}: same run as ${twin}`); continue; }
-  seenStart.set(rf.run.startedAt, file);
-  runs.push({ file, rf });
-}
-runs.sort((x, y) => x.rf.run.startedAt - y.rf.run.startedAt);
+// 2. Pick full runs
+const { runs, skipped } = pickFullRuns("data", Number(a["min-collect"]));
 
 // 3. Health
 console.log(`\n## Runs (${runs.length} full)\n`);
@@ -69,15 +52,29 @@ if (!runs.length) { console.log("\nno full runs to backtest"); process.exit(1); 
 const before = new Set(existsSync("reports") ? readdirSync("reports").filter((f) => f.endsWith(".md")) : []);
 const bt = spawnSync("node_modules/.bin/tsx", ["src/backtest.ts", ...runs.map((r) => r.file)], { encoding: "utf8", maxBuffer: 1 << 26 });
 if (bt.status !== 0) { console.log(`\nbacktest failed:\n${bt.stderr}`); process.exit(1); }
-const report = readdirSync("reports").filter((f) => f.endsWith(".md") && !before.has(f)).sort().at(-1);
-const previous = [...before].sort().at(-1);
+const isBacktest = (f: string) => /^\d{8}-\d{4}\.md$/.test(f), isDeployers = (f: string) => /^deployers-\d{8}-\d{4}\.md$/.test(f);
+const report = readdirSync("reports").filter((f) => isBacktest(f) && !before.has(f)).sort().at(-1);
+const previous = [...before].filter(isBacktest).sort().at(-1);
+
+// 5. Real-dev report (facts), when ledgers exist
+const hasLedgers = existsSync("data/ledgers") && readdirSync("data/ledgers").some((f) => /\.json(\.gz)?$/.test(f));
+let depReport: string | undefined;
+if (hasLedgers) {
+  const dp = spawnSync("node_modules/.bin/tsx", ["src/deployers.ts", "data/ledgers", "--runs", "data"], { encoding: "utf8", maxBuffer: 1 << 26 });
+  if (dp.status !== 0) console.log(`\ndeployers failed:\n${dp.stderr}`);
+  else depReport = readdirSync("reports").filter((f) => isDeployers(f) && !before.has(f)).sort().at(-1);
+}
+const depPrevious = [...before].filter(isDeployers).sort().at(-1);
 const coinsLine = bt.stdout.split("\n").find((l) => l.startsWith("**")) ?? "";
 
-// 5. What's new
+// 6. What's new
 const state: { runs: string[] } = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { runs: [] };
 const fresh = runs.map((r) => r.file).filter((f) => !state.runs.includes(f));
-writeFileSync(STATE, JSON.stringify({ runs: runs.map((r) => r.file), report, at: new Date().toISOString() }, null, 1));
+writeFileSync(STATE, JSON.stringify({ runs: runs.map((r) => r.file), report, depReport, at: new Date().toISOString() }, null, 1));
 console.log(`\n## Backtest\n${coinsLine}`);
 console.log(`report:   reports/${report}`);
 console.log(`previous: ${previous ? `reports/${previous}` : "(none)"}`);
+console.log(`\n## Real devs (on-chain facts)`);
+if (!hasLedgers) console.log("no ledgers yet (the ledger workflow writes them to the data branch; locally: npm run ledger)");
+else { console.log(`report:   ${depReport ? `reports/${depReport}` : "(failed)"}`); console.log(`previous: ${depPrevious ? `reports/${depPrevious}` : "(none)"}`); }
 console.log(`new runs since the last refresh: ${fresh.length ? fresh.join(", ") : "none"}`);

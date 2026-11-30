@@ -1,4 +1,8 @@
 
+**Simulation, not facts.** Our dev replaces each coin's real dev in the recorded curve history. Assumes: other traders don't react to our sells,
+prices are known only at the ~15 s polls, and the recorded market still includes others' reactions to the real dev's sells. What real devs actually
+won and lost, from their own transactions: `npm run deployers` (on-chain facts).
+
 Dev buy **1 SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤30s after create, followed for the full window, creator's own buy ≥ 0 SOL.
 **172 coins** (skipped: 20 duplicate copies, 0 seen late, 0 not followed long enough, 67 other coin types, 0 below dev-buy filter).
 
@@ -125,11 +129,11 @@ Model: our dev replaces each coin's original dev; other traders act exactly as r
 Completed (migrated): **5 / 172 = 2.9%**; minutes to complete: median 0.9, range 0.1–6.2.
 Time of peak (min): median 0.1, 90th percentile 2.5.
 
-## What the real devs did
+## What the real devs did (from 15 s balance samples: a drop may be a sell or a transfer; exact facts: `npm run deployers`)
 Of 140 creators who bought in the create tx: sold/moved within 30 s **40.0%**, within 5 min 77.9%, ever 88.6%.
 Devs whose first sell came at ≥10% progress: 33; the curve climbed ≥10 more points afterwards in 9 (27.3%).
 Completion rate when the dev never sold: 12.5% (2/16); when the dev sold: 1.6% (2/124). (Correlation, not cause: devs also sell because a coin is dying.)
-Creator fees from other traders' volume (lower bound, 30 bps): mean 0.041 SOL/coin.
+Creator fees from other traders' volume (**estimate**: lower bound from net curve moves between polls, 30 bps): mean 0.041 SOL/coin.
 
 ## All coins — top 25 of 281 strategies by mean SOL back (per 1 SOL)
 Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev buy on average if mean > 1.

@@ -21,6 +21,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 - Collector (every coin type, deployer-aware), curve math, engine, 281-strategy registry, launch features and backtest: built and tested.
 - The all-types collector reached GitHub in `0253cd3` (15:02 UTC): GitHub runs from `runs/20261129-2100` on record every type; earlier ones plain SOL only.
 - Harness (hooks, pre-commit, `npm run check`, `npm run refresh`, `/new-run`) committed in `8ab928a`. Plans and open decisions: `docs/roadmap.md`.
+- Real-dev ledger (2026-11-30): `npm run ledger` + `npm run deployers` + `.github/workflows/ledger.yml` built and tested on 57 fixture coins (from the two fixture runs) with the public RPC.
+  The first ledgers of the full runs come from the workflow (Helius) once it is pushed.
 - `src/curve.ts` matches the SDK exactly (`npm run curve`: 5 buys, 196 sells).
 - GitHub Actions verified end to end (2026-11-29): a public-RPC run (`runs/20261129-0510`) and a Helius run (`runs/20261129-0526`, host
   `mainnet.helius-rpc.com`, 0 ws reconnects). `SOLANA_RPC_URL` is set as a full URL; the collector accepts https:// or wss:// and derives the other.
@@ -43,17 +45,21 @@ npm 11.6.1 accepted it, the runner's `npm ci` failed in 20 s.
 | Command | Does |
 |---|---|
 | `npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--out data/x.json]` | Record new coins (read-only) |
-| `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, name the report to compare with (`/new-run` builds on it) |
-| `npm run fetch-data` | Copy all run files from the `data` branch into `./data` (SSH, falls back to public HTTPS) |
-| `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz` |
-| `npm run backtest -- [files/dirs] [--dev-buy 1] [--min-dev-sol 0] [--max-lag 30] [--top 25] [--seed 1] [--no-report]` | Backtest → `reports/<ts>.md` |
+| `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, build the real-dev report if ledgers exist, name the reports to compare with (`/new-run` builds on it) |
+| `npm run fetch-data` | Copy all run files and ledgers from the `data` branch into `./data`, `./data/ledgers` (SSH, falls back to public HTTPS) |
+| `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz`, and local ledgers (merged per coin) as `ledgers/<id>.json.gz` |
+| `npm run backtest -- [files/dirs] [--dev-buy 1] [--min-dev-sol 0] [--max-lag 30] [--top 25] [--seed 1] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` |
+| `npm run ledger -- [run files] [--since-days 7] [--settle-days 30] [--concurrency 4] [--limit N] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
+| `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run typecheck` | `tsc` (`noEmit`; scripts always run through `tsx`, nothing is built) |
-| `npm run check [-- --update]` | Verify everything offline (~10 s): typecheck, guard tests, curve vs SDK, backtest regression |
+| `npm run check [-- --update]` | Verify everything offline (~15 s): typecheck, guard tests, curve vs SDK, backtest regression, ledger parser, deployers regression |
 
 **Before committing, run `npm run check`** (offline, no secrets). It runs (1) `tsc`, (2) the guard hook tests, (3) `curve.ts` vs the SDK on the
 accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest on `test/fixtures/runs/` (259 real coins: every 5th plain coin of
-`runs/20261129-0540`, the 77-coin all-types live test, 20 duplicates for the dedupe; 3 offensive names redacted), which must reproduce `test/expected/backtest.md` exactly.
+`runs/20261129-0540`, the 77-coin all-types live test, 20 duplicates for the dedupe; 3 offensive names redacted), which must reproduce `test/expected/backtest.md` exactly,
+(5) `parseTx` on 5 real raw transactions (`test/fixtures/txs.json.gz`) against `test/expected/ledger-txs.json`, and (6) `npm run deployers` on the real ledgers
+of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md`.
 A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
 commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
 The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.
@@ -87,8 +93,23 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   spam/test name, ticker derived from name, keyword theme, script, hour (UTC), metadata URI. The backtest's "By deployment feature" tables compare them on
   every coin type, with "others ≥ bag" (others' net buying ever exceeded our bag, so a win was possible at all). Keyword lists are small on purpose: extend them from the data.
 - **Strategies:** catalogue of the 12 families and building blocks, with the best result of each so far: `docs/strategies.md`.
-- **Backtest** (`src/backtest.ts`): population stats, what real devs did, every strategy's mean/median/P(profit)/90th pct/sells,
-  bootstrap CI for the top 10, out-of-sample check (rank on earlier half of coins, score on later half) once ≥40 coins.
+- **Backtest** (`src/backtest.ts`): a **simulation** (labelled so in the report): population stats, what real devs did (from 15 s samples),
+  every strategy's mean/median/P(profit)/90th pct/sells, bootstrap CI for the top 10, out-of-sample check (rank on earlier half of coins, score on later half) once ≥40 coins.
+- **Real-dev ledger (facts only)** (`src/ledger-core.ts`, `src/ledger.ts`, `src/deployers.ts`): what each coin's own dev wallets (devWallet, deployer, creator)
+  actually did, from finalized transactions, with every fetched signature kept. `ledger.ts` calls `getSignaturesForAddress` on each dev wallet's **token account for that mint**
+  (only that coin's buys, sells, transfers and closes touch it; cheap even for bots with thousands of txs) plus the create tx, then `getTransaction`
+  for each new signature. **Failed signatures:** up to 25 new per coin and check are fetched; more (bots probing the dev's account: thousands on coins that pumped)
+  are only counted (`failedSkipped`, shown in the report), since a failed tx costs its payer just the fee. `getTransaction` uses
+  `maxSupportedTransactionVersion: 1` (version-1 txs exist since late 2026). `parseTx` keeps per dev wallet: exact lamport change (+ wrapped SOL), token balance
+  of the mint before/after, other mints touched (*mixed* tx), outsiders' token changes, top-level non-plain programs, and Pump events
+  (read from Pump's self-CPI event instructions, which are never truncated; "Program data:" logs only as a fallback: Mayhem txs' logs get cut).
+  `summarize` derives the launch: **result** = sum of the dev wallets' exact SOL changes (clean txs in full: create cost, buys, sells, fees, tips, rent;
+  mixed txs: only this mint's Pump-logged amounts). Status: **win/loss** (holds none any more, result > / ≤ 0), **open** (still holds: never valued),
+  **moved** (tokens left/arrived by transfer), **no trade**, **unresolved** (facts incomplete), **skipped** (other quote). Creator fees are excluded (vault, claimed separately).
+  The one formula (`tradeNet`: buy pays sol + fee + creator fee, sell gets sol − fee − creator fee) is self-checked in every report against exact balance changes
+  of txs sent straight to Pump (router txs can close accounts, take their own fee or have a sponsor pay gas).
+  `deployers.ts` dedupes per mint, adds coin type and launch features from the run files, and reports outcomes, how winners vs losers traded, win rate by feature,
+  and per deployer (successful = net positive over ≥ 3 closed launches; addresses shortened in reports).
 
 ## Adding a strategy
 1. Write a builder in `src/strategies/basic.ts` (or a new file) returning `Strategy { id, family, target(state) }`.
@@ -110,6 +131,10 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 - **Local runs** (owner's own terminal, any time): `npm run collect` writes `data/<start>.json`, then `npm run push-data` (needs the owner's SSH key)
   adds it to the `data` branch as `runs/local-…`. It skips unfinished runs and runs with < 30 min of discovery, and refuses a file whose run info holds a URL or key.
   **Overlapping runs record the same coins:** the backtest keeps one copy per mint (full window first, then seen soonest, then most samples) and reports the duplicates it dropped.
+- **Ledgers:** `ledgers/<run id>.json.gz` on the `data` branch (run id = run file name without `local-`), written by `.github/workflows/ledger.yml`
+  (after every collect run, daily at 12:00 UTC for coins < 7 days old or still open < 30 days, and by hand; needs `SOLANA_RPC_URL` with history) or by the owner's
+  `npm run ledger` + `npm run push-data`. Incremental: each token account keeps its newest fetched signature. Copies are merged per coin, the most recently checked wins,
+  so pushes never replace newer facts. `npm run fetch-data` copies them to `data/ledgers/`. `data/deployers.json` is derived: rebuilt by every `npm run deployers`, never edited.
 - `legacy/` on the `data` branch: attempt-1 file from token-launch (HTTP discovery, mostly late-seen coins; not v1 format — completion stats only).
 
 ## Harness (hooks)
@@ -129,6 +154,8 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 - Never sign or send transactions; never add keypairs.
 - `SOLANA_RPC_URL` / `SOLANA_WS_URL` may embed API keys: they are Actions secrets / local env only. Print `hostOf(url)` only, never the URL.
 - Keep `FINDINGS.md`, `docs/roadmap.md` and this file updated as learnings come in (owner's standing request), not only at the end.
+- **Facts vs simulation (owner, 2026-11-30):** findings about real devs come only from on-chain facts (the ledger). Never present an estimate as a fact:
+  unknowns get their own status (open, moved, unresolved), and anything simulated (the backtest) or estimated is labelled as such.
 - Repo is **public**: no secrets, no personal data in commits or reports.
 
 

@@ -1,4 +1,4 @@
-// `npm run fetch-data`: copy every run file from the `data` branch into ./data (read-only on the branch).
+// `npm run fetch-data`: copy every run file (runs/) and real-dev ledger (ledgers/) from the `data` branch into ./data (read-only on the branch).
 // Fetches from `origin` (SSH) without prompting; if that fails (no SSH key loaded, e.g. in Claude's shell), falls back to the
 // public HTTPS URL of the same GitHub repo. The repo is public, so HTTPS needs no credentials.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -20,15 +20,20 @@ export function fetchDataBranch(): string {
   return "https";
 }
 
-/** Copies runs/*.json.gz from FETCH_HEAD into ./data; returns the copied file names. */
+/** Copies runs/*.json.gz into ./data and ledgers/*.json.gz into ./data/ledgers from FETCH_HEAD; returns the copied run file names. */
 export function copyRuns(): string[] {
-  const files = git("ls-tree", "-r", "--name-only", "FETCH_HEAD").toString().split("\n").filter((f) => /^runs\/.+\.json\.gz$/.test(f));
-  mkdirSync("data", { recursive: true });
+  const all = git("ls-tree", "-r", "--name-only", "FETCH_HEAD").toString().split("\n");
+  const files = all.filter((f) => /^runs\/.+\.json\.gz$/.test(f)), ledgers = all.filter((f) => /^ledgers\/.+\.json\.gz$/.test(f));
+  mkdirSync("data/ledgers", { recursive: true });
   for (const f of files) writeFileSync(join("data", basename(f)), git("show", `FETCH_HEAD:${f}`));
+  // A local data/ledgers/<id>.json may be newer than the fetched .json.gz: readers merge both per coin (latest checkedAt wins).
+  for (const f of ledgers) writeFileSync(join("data/ledgers", basename(f)), git("show", `FETCH_HEAD:${f}`));
+  copied.ledgers = ledgers.length;
   return files.map((f) => basename(f));
 }
+export const copied = { ledgers: 0 };
 
 if (require.main === module) {
   const via = fetchDataBranch();
-  console.log(`${copyRuns().length} run files → ./data (fetched via ${via})`);
+  console.log(`${copyRuns().length} run files → ./data, ${copied.ledgers} ledger files → ./data/ledgers (fetched via ${via})`);
 }

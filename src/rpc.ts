@@ -38,21 +38,27 @@ export async function fetchPumpParams() {
 }
 
 export let rpcCalls = 0;
+/** An error the RPC returned that retrying can't fix (invalid request/params, unsupported tx version, skipped slot): rpc() throws it at once. */
+export class RpcError extends Error { constructor(msg: string, readonly code: number) { super(msg); } }
+const PERMANENT = new Set([-32600, -32601, -32602, -32015, -32009, -32007]);
 export async function rpc<T = any>(method: string, params: unknown[], url = rpcUrl()): Promise<T> {
   let last: unknown;
   for (let i = 0; i < 8; i++) {
     try {
       rpcCalls++;
+      // A stalled connection would otherwise hang the caller forever; a timeout turns it into a retry.
       const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(30_000) });
       if (r.status === 429 || r.status >= 500) { last = new Error(`HTTP ${r.status}`); await sleep(500 * 2 ** i); continue; }
       const j: any = await r.json();
       if (j.error) {
         if ([-32005, -32429, 429].includes(j.error.code)) { last = new Error(j.error.message); await sleep(500 * 2 ** i); continue; }
-        throw new Error(`${method}: ${j.error.code} ${j.error.message}`);
+        const err = new RpcError(`${method}: ${j.error.code} ${j.error.message}`, j.error.code);
+        if (PERMANENT.has(j.error.code)) throw err;
+        last = err; if (i < 7) await sleep(500 * 2 ** i); continue; // other server errors may be transient (as before)
       }
       return j.result as T;
-    } catch (e) { last = e; if (i < 7) await sleep(500 * 2 ** i); }
+    } catch (e) { if (e instanceof RpcError) throw e; last = e; if (i < 7) await sleep(500 * 2 ** i); } // network errors and timeouts: retry
   }
   throw new Error(`${method}: retries exhausted (${(last as Error)?.message})`);
 }

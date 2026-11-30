@@ -4,9 +4,11 @@ This project records live Pump.fun token deployments, learns from what other dep
 
 - `npm run collect`: watches mainnet for every new coin over a websocket, then polls each coin's curve and its dev's balance.
 - `npm run refresh`: fetches the recorded runs, checks their health and backtests the full ones.
-- `npm run backtest`: replays the recorded coins against a registry of sell strategies (`src/strategies/`) and compares launch features.
-- `npm run check`: verifies everything offline (typecheck, safety-hook tests, curve math vs the SDK, backtest regression).
-- `npm run push-data` / `fetch-data`: share locally recorded runs through the `data` branch.
+- `npm run backtest`: a simulation: replays the recorded coins against a registry of sell strategies (`src/strategies/`) and compares launch features.
+- `npm run ledger`: fetches each recorded coin's real dev transactions (read-only RPC) into a ledger of on-chain facts.
+- `npm run deployers`: what the real devs actually won and lost, per launch and per deployer, from the ledger.
+- `npm run check`: verifies everything offline (typecheck, safety-hook tests, curve math vs the SDK, backtest regression, ledger parser, real-dev report regression).
+- `npm run push-data` / `fetch-data`: share locally recorded runs and ledgers through the `data` branch.
 - `npm run curve`: checks the exact curve math against `@pump-fun/pump-sdk` on live parameters.
 
 A scheduled GitHub Actions workflow collects the data and stores it on the `data` branch (`docs/github-actions.md`).

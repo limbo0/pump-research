@@ -4,26 +4,18 @@
 //
 //   npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--out data/run.json]
 //   env: SOLANA_RPC_URL (default public mainnet), SOLANA_WS_URL (default: RPC URL with ws/wss)
-import { address, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
 import { BorshEventCoder } from "@coral-xyz/anchor";
 import { PUMP_SDK, pumpIdl } from "@pump-fun/pump-sdk";
 import { parseArgs } from "node:util";
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { LogsStream, fetchPumpParams, hostOf, rpc, rpcCalls, rpcUrl, sdkInfo, sleep, wsUrl } from "./rpc";
+import { ataOf } from "./pda";
 import type { CoinRecord, RunFile } from "./types";
 
 const MINT_AUTHORITY = "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM"; // Pump mint_authority PDA: every create mentions it
 const DEFAULT_PUBKEY = "11111111111111111111111111111111";
 const NATIVE_MINT = "So11111111111111111111111111111111111111112";
-const ATA_PROGRAM = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
-const enc = getAddressEncoder();
-/** Associated token account (seeds: owner, token program, mint), allowing off-curve owners like getAssociatedTokenAddressSync(…, true). */
-async function ataOf(owner: string, mint: string, tokenProgram: string): Promise<string> {
-  const [pda] = await getProgramDerivedAddress({ programAddress: ATA_PROGRAM,
-    seeds: [enc.encode(address(owner)), enc.encode(address(tokenProgram)), enc.encode(address(mint))] });
-  return pda;
-}
 
 const { values: a } = parseArgs({ options: {
   "collect-min": { type: "string", default: "180" }, "follow-min": { type: "string", default: "120" },

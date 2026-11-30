@@ -67,7 +67,7 @@ Pump can change `Global` and the fee config at any time; each number is a snapsh
 - **The dev's downside is capped at the fees.** The dev buys first, at the lowest price on the curve, and other traders can't end up holding fewer than zero tokens. So the bag can always be sold for ≥ ~0.975 SOL, however other traders behave and in whatever order the dev sells. The strategy question is purely how much upside to capture. `calc`
 - **SDK quirk:** `getSellSolAmountFromTokenAmount` skips the creator fee when the curve's `creator` is the default key, which is the case for a synthetic `newBondingCurve`. Real coins always pay it. `npm run curve` sets a creator before comparing. `calc`
 
-## Real dev behaviour
+## Real dev behaviour (from 15 s balance samples: a balance drop may be a sell or a transfer; exact outcomes: the section below)
 - **First full run** (`runs/20261129-0540`: discovery 05:40–08:40 UTC, each coin followed 120 min, Helius, 0 ws gaps/reconnects): `data`
   - **Coin mix:** 3,016 creates. 1,560 Mayhem (52%), 332 other quote, 318 holder-reward, leaving **806 plain SOL coins** (~4.5 per minute).
   - **Most coins go nowhere:** with the original dev's bag removed, only 38% of coins ever get other traders' net buying past 5% progress, 13% past 50%, and 3.7% complete (30 of 806).
@@ -76,7 +76,27 @@ Pump can change `Global` and the fee config at any time; each number is a snapsh
   - **Coins whose dev never sold completed far more often:** 20.3% (15 of 74) vs 2.0% (12 of 608) when the dev sold. This is correlation: devs also sell because a coin is dying.
   - **Creator fees** from other traders' volume: ≥ 0.057 SOL per coin on average (lower bound, 30 bps on net curve moves between polls).
 
-## Backtest results
+## Real devs: wins and losses (on-chain facts) `ledger`
+What each coin's own dev wallets actually won and lost, from their finalized transactions (method: CLAUDE.md → Real-dev ledger; report: `npm run deployers`).
+Facts only: a launch is a **win/loss** only once the dev holds none of the coin; still holding is **open** (never valued), transfers are **moved**.
+Results exclude creator fees (vault, claimed separately). A **successful deployer** is net positive over ≥ 3 closed launches.
+
+**Status (2026-11-30):** pipeline built and tested on real transactions; numbers for the full runs come with the first `ledger` workflow run (Helius).
+Facts established while building it (not results):
+- **The event formula matches exact balances.** In 93 clean single-trade txs (and 69 sent straight to Pump in the 57-coin test ledgers), the dev wallet's exact SOL change was never above the Pump-logged net
+  (buy pays sol + fee + creator fee; sell gets sol − fee − creator fee); one sell matched to the lamport. The rest are costs paid elsewhere in the same tx:
+  round bot fees/tips (0.02, 0.003 SOL) and account rent. Every report repeats this check.
+- **Newer coins log a `buyback_fee`** (late 2026). It is not charged to the trader on top (the matching sell above logged 0.0126 SOL of it).
+- **Version-1 transactions exist** (RPC needs `maxSupportedTransactionVersion: 1`), and **Mayhem txs' logs get truncated**; Pump also emits its events
+  as self-CPI instructions, which are complete. Both sources agreed on 25 of 25 txs.
+- **Router sells differ:** a dev sell through Jupiter, with the tx fee paid by a gas sponsor, got 0.00116 SOL *more* than Pump's net (most likely the dev's token
+  account closed in the same tx, rent back). The ledger counts such a clean tx by its exact balance change, so the result stays a fact.
+- **Bots flood the dev token accounts of coins that pump with failed txs:** in the 57-coin test ledgers, 12,793 failed txs (from other wallets) touched
+  the dev accounts of 8 launches, all 8 wins; 11 failed txs in all were the devs' own (fees 0.000006–0.005 SOL). Small sample: a pointer, not a finding.
+  The ledger now fetches failed signatures only when a check finds ≤ 25 (else counts them): one `getTransaction` call saved per skipped tx (12,793 in that sample).
+- **Wallet tools sweep many token accounts in one tx** (e.g. 14 empty accounts closed at once). The ledger counts such *mixed* txs only by this coin's Pump amounts.
+
+## Backtest results (simulation)
 ### First backtest (2026-11-29, `reports/20261129-1345.md`): 806 coins from `runs/20261129-0540`, 1 SOL dev buy, 281 strategies `backtest`
 SOL back per 1 SOL dev buy, creator fees excluded. The two 10-minute test runs (0510, 0526) are left out: they followed each coin for only 5 minutes.
 Run with both of them included (`reports/20261129-1344.md`, 863 coins), the results are the same within 0.01.

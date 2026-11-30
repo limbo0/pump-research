@@ -73,6 +73,10 @@ const f3 = (x: number) => x.toFixed(3);
 
 log(`# Dev sell-strategy backtest — ${new Date().toISOString().slice(0, 16)}Z`);
 log();
+log("**Simulation, not facts.** Our dev replaces each coin's real dev in the recorded curve history. Assumes: other traders don't react to our sells,");
+log("prices are known only at the ~15 s polls, and the recorded market still includes others' reactions to the real dev's sells. What real devs actually");
+log("won and lost, from their own transactions: `npm run deployers` (on-chain facts).");
+log();
 log(`Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL.`);
 log(`**${items.length} coins** (skipped: ${skipped.dup} duplicate copies, ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);
 log();
@@ -144,7 +148,7 @@ log(`Time of peak (min): median ${q(items.map((i) => i.coin.peakAt / 60), 0.5).t
 const withBuy = items.filter((i) => i.coin.devTokens0 > 0);
 const firstSell = (c: CoinRecord) => c.samples.find((s) => s[2] < c.devTokens0 * 0.99);
 const sold = withBuy.map((i) => ({ i, s: firstSell(i.coin) }));
-log(); log("## What the real devs did");
+log(); log("## What the real devs did (from 15 s balance samples: a drop may be a sell or a transfer; exact facts: `npm run deployers`)");
 log(`Of ${withBuy.length} creators who bought in the create tx: sold/moved within 30 s **${pc(sold.filter((x) => x.s && x.s[0] <= 30).length / withBuy.length)}**, within 5 min ${pc(sold.filter((x) => x.s && x.s[0] <= 300).length / withBuy.length)}, ever ${pc(sold.filter((x) => x.s).length / withBuy.length)}.`);
 const later = sold.filter((x) => x.s && x.s[1] >= 0.1);
 if (later.length) {
@@ -153,7 +157,7 @@ if (later.length) {
 }
 const held = sold.filter((x) => !x.s), heldComp = held.filter((x) => x.i.coin.completeAt !== null).length, soldComp = sold.filter((x) => x.s && x.i.coin.completeAt !== null).length;
 log(`Completion rate when the dev never sold: ${pc(heldComp / Math.max(1, held.length))} (${heldComp}/${held.length}); when the dev sold: ${pc(soldComp / Math.max(1, sold.length - held.length))} (${soldComp}/${sold.length - held.length}). (Correlation, not cause: devs also sell because a coin is dying.)`);
-log(`Creator fees from other traders' volume (lower bound, 30 bps): mean ${f3(items.reduce((s, i) => s + creatorFeeLowerBound(i.coin, i.curve), 0) / items.length)} SOL/coin.`);
+log(`Creator fees from other traders' volume (**estimate**: lower bound from net curve moves between polls, 30 bps): mean ${f3(items.reduce((s, i) => s + creatorFeeLowerBound(i.coin, i.curve), 0) / items.length)} SOL/coin.`);
 
 // ---- strategies ----
 const strats = allStrategies();

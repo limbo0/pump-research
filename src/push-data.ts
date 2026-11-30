@@ -1,8 +1,10 @@
-// `npm run push-data`: upload locally recorded runs to the `data` branch, next to the GitHub Actions runs.
+// `npm run push-data`: upload locally recorded runs and real-dev ledgers to the `data` branch, next to the GitHub Actions ones.
 //   npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30] [--remote origin]
 // Takes every v1 run file in ./data that is uncompressed (*.json: written by a local `npm run collect`), finished (endedAt set),
 // and at least --min-collect minutes long (skips smoke tests). Each is gzipped to runs/local-YYYYMMDD-HHMM.json.gz (collector start, UTC).
 // Uses a temporary detached worktree, so your checkout and branches are untouched. Needs push access (your SSH key).
+// Ledgers (data/ledgers/<run id>.json, written by `npm run ledger`) go to ledgers/<run id>.json.gz, merged per coin with the copy already on the
+// branch (the most recently checked coin wins), so a push never replaces newer facts fetched by GitHub Actions.
 // `npm run fetch-data` then brings local and GitHub runs together; the backtest drops duplicate coins from overlapping runs.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
@@ -10,6 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { type LedgerFile, mergeLedgers } from "./ledger-core";
+import { runId } from "./runs";
 import type { RunFile } from "./types";
 
 const { values: a } = parseArgs({ strict: true, options: {
@@ -36,7 +40,17 @@ for (const f of existsSync("data") ? readdirSync("data").filter((x) => x.endsWit
   }
   picked.push({ src, dest: `runs/local-${stamp(rf.run.startedAt)}.json.gz`, gz: gzipSync(text, { level: 9 }), coins: rf.coins.length });
 }
-if (!picked.length) { console.log("nothing to push"); process.exit(0); }
+// Ledgers written locally by `npm run ledger` (uncompressed); fetched copies (.json.gz) came from the branch.
+const ledgers: { src: string; dest: string; lf: LedgerFile }[] = [];
+for (const f of existsSync("data/ledgers") ? readdirSync("data/ledgers").filter((x) => x.endsWith(".json")).sort() : []) {
+  const src = join("data/ledgers", f), text = readFileSync(src, "utf8");
+  let lf: LedgerFile;
+  try { lf = JSON.parse(text); } catch { console.log(`skip ${src}: not valid JSON (still being written?)`); continue; }
+  if (lf.version !== 1 || !Array.isArray(lf.coins)) { console.log(`skip ${src}: not a v1 ledger`); continue; }
+  if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error(`REFUSING ${src}: it contains a URL or "api-key"`); process.exit(1); }
+  ledgers.push({ src, dest: `ledgers/${runId(f)}.json.gz`, lf });
+}
+if (!picked.length && !ledgers.length) { console.log("nothing to push"); process.exit(0); }
 
 // 2. Check out the data branch in a temporary worktree.
 const repo = git(".", "rev-parse", "--show-toplevel");
@@ -59,11 +73,21 @@ function pushRuns() { // returns instead of exiting, so the worktree above is al
     changed.push(p.dest);
     if (!a["dry-run"]) { mkdirSync(join(wt, "runs"), { recursive: true }); writeFileSync(dest, p.gz); }
   }
+  for (const l of ledgers) {
+    const dest = join(wt, l.dest);
+    const onBranch: LedgerFile | null = existsSync(dest) ? JSON.parse(gunzipSync(readFileSync(dest)).toString("utf8")) : null;
+    const merged = mergeLedgers(l.lf.run, onBranch, l.lf), text = JSON.stringify(merged);
+    const same = onBranch !== null && JSON.stringify(mergeLedgers(l.lf.run, onBranch)) === text;
+    console.log(`${(same ? "unchanged" : onBranch ? "update" : "new").padEnd(9)} ${l.src} → ${l.dest} (${merged.coins.length} coins)`);
+    if (same) continue;
+    changed.push(l.dest);
+    if (!a["dry-run"]) { mkdirSync(join(wt, "ledgers"), { recursive: true }); writeFileSync(dest, gzipSync(text, { level: 9 })); }
+  }
   if (!changed.length || a["dry-run"]) { console.log(a["dry-run"] ? `dry run: ${changed.length} file(s) would be pushed` : "nothing new to push"); return; }
 
   // 3. Commit and push; if GitHub Actions pushed meanwhile, rebase onto it and retry.
   git(wt, "add", ...changed);
-  git(wt, "commit", "--quiet", "-m", `data: local ${changed.length === 1 ? changed[0] : `${changed.length} runs`}`);
+  git(wt, "commit", "--quiet", "-m", `data: ${changed.length === 1 ? changed[0] : `${changed.length} files (${changed.join(", ").slice(0, 200)})`}`);
   for (let i = 0; ; i++) {
     try { git(wt, "push", "--quiet", a.remote!, "HEAD:refs/heads/data"); break; }
     catch (e) {

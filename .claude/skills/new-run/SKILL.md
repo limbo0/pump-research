@@ -1,6 +1,6 @@
 ---
 name: new-run
-description: After a new collector run finishes (GitHub Actions or local), refresh the data, check run health, backtest, compare with the previous report, and update FINDINGS.md and the CLAUDE.md status. Use when the owner says a run finished, asks to "update the findings", "check the new data", or "what changed".
+description: After a new collector run finishes (GitHub Actions or local), refresh the data, check run health, backtest, build the real-dev report from the on-chain ledgers, compare with the previous reports, and update FINDINGS.md and the CLAUDE.md status. Use when the owner says a run finished, asks to "update the findings", "check the new data", or "what changed".
 ---
 
 # New run → findings
@@ -9,7 +9,10 @@ The mechanical steps are in `npm run refresh`; this skill adds the judgment: is 
 
 ## 1. Refresh
 Run `npm run refresh`. It fetches the `data` branch (falls back to HTTPS when SSH isn't available), picks the full runs, prints a health table,
-backtests them into a new report, and prints the new and previous report paths and which runs are new.
+backtests them into a new report (simulation), builds the real-dev report from the ledgers (facts), and prints the new and previous report paths and which runs are new.
+
+- **Ledgers lag the runs:** the `ledger` workflow starts when `collect` finishes and takes a while. If the newest run has no ledger yet
+  (`data/ledgers/<run id>.json.gz` missing), say so: the real-dev numbers then cover only older runs. Don't run `npm run ledger` yourself (it needs the owner's RPC key).
 
 - **Stop and tell the owner** before interpreting anything if a run is flagged (short, websocket gaps, no coins), or if "new runs since the last refresh" is "none"
   (then there's nothing to add; say so and offer to look at something else).
@@ -27,14 +30,19 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
    **The out-of-sample table is what counts:** a strategy that leads in-sample but drops on the later half is overfit. Say which ones held.
 4. **Launch features:** which "others ≥ bag" gaps grew, shrank or flipped. Ignore groups under 20 coins.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
+6. **Real devs' wins and losses** (`reports/deployers-<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
+   (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
+   Check its **Data quality** section first: the formula check must show 0 above 0, and unresolved launches should be few. Open launches are not losses.
 
 ## 3. Write it down
 - **FINDINGS.md:** add a dated section under "Backtest results" (date, runs, coins, report path), with what changed and what held, in short tables.
+  Real-dev numbers go under "Real devs: wins and losses (on-chain facts)", with the deployers report path and how many launches are still open.
   Update "How close we are to the goal" and "Learning from deployers" when their numbers change; mark replaced numbers as superseded with the date
   instead of silently overwriting them.
 - **CLAUDE.md → Status:** runs collected so far, the latest report.
 - **Honesty rules** (the owner's goal is an almost-100% win rate, so these matter most):
   - never present an in-sample or perfect-hindsight number as achievable; label which is which;
+  - keep facts and simulation apart: real-dev outcomes come from the ledger (facts); strategy results are a simulation; say which a number is;
   - overlapping CIs mean "no winner yet", not a ranking;
   - feature groups are correlations from other people's coins, not causes; under 20 coins is noise;
   - the model's known biases (no reaction to our sells, 15 s polling, dev buys possibly bundled) still apply: repeat them when they affect a conclusion.

@@ -2,6 +2,7 @@
 
 The workflow is `.github/workflows/collect.yml`, named **collect**. Each run records about 5 hours of new Pump.fun coins and saves them as one
 file on the `data` branch. It only **reads** from the chain. There are no keypairs, and it never signs or sends a transaction.
+When it completes, a second workflow, **ledger**, fetches what the real devs of those coins actually did (section 6).
 
 ```mermaid
 flowchart LR
@@ -97,10 +98,26 @@ This way every coin gets the same 2-hour history, including the ones found at th
 ## 5. Getting the results locally
 ```
 npm run push-data                                   # first, if you recorded runs locally: upload them as runs/local-*.json.gz
-npm run fetch-data                                  # copy every runs/*.json.gz (GitHub and local) from the data branch into ./data
-npm run backtest -- data/20261129-0540.json.gz      # pass full runs explicitly (see CLAUDE.md)
+npm run fetch-data                                  # copy every runs/*.json.gz (GitHub and local) into ./data, ledgers/ into ./data/ledgers
+npm run backtest -- data/20261129-0540.json.gz      # simulation: pass full runs explicitly (see CLAUDE.md)
+npm run deployers                                   # facts: real devs' wins and losses from the ledgers
 ```
 Runs that overlapped in time (a local run during a GitHub run) record the same coins; the backtest keeps one copy of each.
+
+## 6. The ledger workflow (`.github/workflows/ledger.yml`): what real devs actually did
+A second, separate workflow turns each run into on-chain facts about the real devs (see CLAUDE.md → Real-dev ledger).
+1. **Triggers:** when a `collect` run completes (also a failed one), daily at 12:00 UTC, or by hand (**Actions → ledger → Run workflow**;
+   the optional `args` box passes extra options, e.g. `--refetch` after a parser change, or `--limit 100` for a test).
+   `concurrency: ledger` lets one run at a time; it doesn't block `collect`.
+2. **Steps:** checkout, Node 24, `npm ci`, `npm run fetch-data` (all runs and existing ledgers from `data`), then
+   `npm run ledger -- --concurrency 8` with the `SOLANA_RPC_URL` secret. It needs an RPC with transaction history; the public RPC rate-limits heavily (HTTP 429).
+3. **Which coins:** every coin of every full run, except coins already settled: a coin is re-checked while it is younger than 7 days, and while its dev still
+   holds tokens (or moved them, or its facts are incomplete) up to 30 days. Each dev token account keeps the newest signature fetched, so a re-check asks only for newer ones.
+   Cost per new coin: ~4 RPC calls (signatures per token account, then one `getTransaction` per signature); a 3,000-coin run is ~12,000 calls.
+   Failed signatures are fetched only when a check finds ≤ 25 for a coin; bots can send thousands to a pumping coin's dev account, which are only counted.
+4. **Saving:** `npm run push-data` (as `github-actions[bot]`) writes `ledgers/<run id>.json.gz` to the `data` branch, merged per coin with the copy already there
+   (the most recently checked coin wins), and retries on a moved branch. Runs and ledgers never conflict: they are different files.
+5. **Getting them:** `npm run fetch-data` copies them to `data/ledgers/`; `npm run deployers` (or `npm run refresh`) builds `reports/deployers-<ts>.md`.
 
 ## Example: the first full run (2026-11-29)
 Started 05:40 UTC, ended 10:40 UTC (5.0 h), Helius RPC, 0 websocket gaps. 3,016 coins created: 1,560 Mayhem, 332 other quote, 318 holder-reward,

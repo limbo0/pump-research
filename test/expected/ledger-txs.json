@@ -1,0 +1,199 @@
+[
+ {
+  "why": "create with the dev buy (plain)",
+  "parsed": {
+   "sig": "4rgpSJsB1NNKJjsGre9fMbK4x89n7rcgzrVTaPwokn24sj1i2rSsoJDqy7UrCumYR4sshRC54SCeggztXmaF8REc",
+   "slot": 475243498,
+   "time": 1795930854,
+   "idx": 55,
+   "err": false,
+   "payer": "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU",
+   "fee": 10000,
+   "sol": {
+    "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU": -1020431880
+   },
+   "tok": {
+    "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU": [
+     0,
+     34199203120618
+    ]
+   },
+   "otherMints": 0,
+   "programs": [
+    "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+   ],
+   "ev": [
+    {
+     "e": "create",
+     "user": "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU",
+     "creator": "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU"
+    },
+    {
+     "e": "trade",
+     "user": "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU",
+     "buy": true,
+     "sol": 987654320,
+     "tok": 34199203120618,
+     "fee": 9382717,
+     "cfee": 2962963,
+     "ix": "buy_exact_sol_in",
+     "extra": {
+      "buyback_fee": 4691358
+     }
+    }
+   ]
+  }
+ },
+ {
+  "why": "dev sells everything (plain)",
+  "parsed": {
+   "sig": "54HH2ft3ZqKwXfLVfyWFfR9iXJhJwiXbY1ghPEk9Q2pXbTa4UbxGLPQRnYjY2AfJR3AWNshqURUa8q9zbrfPLkot",
+   "slot": 475243501,
+   "time": 1795930855,
+   "idx": 51,
+   "err": false,
+   "payer": "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU",
+   "fee": 105000,
+   "sol": {
+    "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU": 977102529
+   },
+   "tok": {
+    "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU": [
+     34199203120618,
+     0
+    ]
+   },
+   "otherMints": 0,
+   "programs": [
+    "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+   ],
+   "ev": [
+    {
+     "e": "trade",
+     "user": "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU",
+     "buy": false,
+     "sol": 992615220,
+     "tok": 34199203120618,
+     "fee": 9429845,
+     "cfee": 2977846,
+     "ix": "sell",
+     "extra": {
+      "buyback_fee": 4714922
+     }
+    }
+   ]
+  }
+ },
+ {
+  "why": "wallet tool closes 14 empty token accounts at once (mixed)",
+  "parsed": {
+   "sig": "2JUqjBJnXcwk6pBWLc6DeRmtf4PwPqTRS6V5gJLNNusmTD1EiH6VHGPVnwoM4fvbSt4RETRdAXdyGVnbVxU1cpZM",
+   "slot": 475254468,
+   "time": 1795933188,
+   "idx": 31,
+   "err": false,
+   "payer": "AxiomRYAid8ZDhS1bJUAzEaNSr69aTWB9ATfdDLfUbnc",
+   "fee": 51826,
+   "sol": {
+    "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU": 21619145
+   },
+   "tok": {
+    "9j5hh7GdkVpNdQarQtjpULzXpR4tPDGQdydSTQtqqboU": [
+     0,
+     0
+    ]
+   },
+   "otherMints": 13,
+   "programs": [],
+   "ev": []
+  }
+ },
+ {
+  "why": "Mayhem tx whose log is truncated (events from self-CPI)",
+  "parsed": {
+   "sig": "jNVmz9tfF28inYCazY27nYQCY5kJ9heF1KP6arV1meHMgbUEYL7pczyXs4D2hZrEP4SpzguBKy7KHzpeJFo4r2P",
+   "slot": 475464290,
+   "time": 1795978005,
+   "idx": 149,
+   "err": false,
+   "payer": "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy",
+   "fee": 15000,
+   "sol": {
+    "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy": -8630520
+   },
+   "tok": {
+    "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy": [
+     0,
+     2416531888486
+    ]
+   },
+   "otherMints": 1,
+   "programs": [
+    "6Vo3245eszAb5wuqEMw8mGdbfRUdKbHhDHP5LcaGuTAB"
+   ],
+   "ev": [
+    {
+     "e": "create",
+     "user": "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy",
+     "creator": "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy"
+    },
+    {
+     "e": "trade",
+     "user": "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy",
+     "buy": true,
+     "sol": 67716306,
+     "tok": 2416531888486,
+     "fee": 643305,
+     "cfee": 203149,
+     "ix": "buy_exact_quote_in"
+    }
+   ]
+  }
+ },
+ {
+  "why": "holder-reward create: deployer is not the creator",
+  "parsed": {
+   "sig": "KgZHSEaghqTuygPnnTspRTpZB6yeqsFVxr2zaNk3AWHAhj4yDAhoSTdJ8ntMnB1PibTSj9gRgwjPwUhjQsG7gHH",
+   "slot": 475464497,
+   "time": 1795978049,
+   "idx": 62,
+   "err": false,
+   "payer": "8uo5Gp28Li9ZnogSt1r8yaUx6EhjHdhai4i47Ty3EWtb",
+   "fee": 410000,
+   "sol": {
+    "8uo5Gp28Li9ZnogSt1r8yaUx6EhjHdhai4i47Ty3EWtb": -3032009680
+   },
+   "tok": {
+    "8uo5Gp28Li9ZnogSt1r8yaUx6EhjHdhai4i47Ty3EWtb": [
+     0,
+     96449438144093
+    ]
+   },
+   "otherMints": 0,
+   "programs": [
+    "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+   ],
+   "ev": [
+    {
+     "e": "create",
+     "user": "8uo5Gp28Li9ZnogSt1r8yaUx6EhjHdhai4i47Ty3EWtb",
+     "creator": "5bWzucKNBcAmrwYwQcSSSnLR44CMR8tcGJCLBRvnccMv"
+    },
+    {
+     "e": "trade",
+     "user": "8uo5Gp28Li9ZnogSt1r8yaUx6EhjHdhai4i47Ty3EWtb",
+     "buy": true,
+     "sol": 2962962962,
+     "tok": 96449438144093,
+     "fee": 28148149,
+     "cfee": 8888889,
+     "ix": "buy_exact_quote_in",
+     "extra": {
+      "buyback_fee": 14074074,
+      "holder_rewards": 8888889
+     }
+    }
+   ]
+  }
+ }
+]
