@@ -5,14 +5,15 @@ import type { AddressInfo } from "node:net";
 import { defaultConcurrency, mapLimit, publicOnly, resetPool, rpc, rpcHosts, rpcUrls } from "../src/rpc";
 
 const counts: Record<string, number> = { A: 0, B: 0, C: 0 };
-function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean } = {}): Promise<Server> {
-  let n = 0;
+function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean; maxAtOnce?: number } = {}): Promise<Server> {
+  let n = 0, open = 0;
   const srv = createServer((req, res) => {
     let body = "";
     req.on("data", (d) => (body += d));
+    open++; res.on("finish", () => open--);
     req.on("end", () => setTimeout(() => {
       const { method, params } = JSON.parse(body);
-      if (++n <= (opts.limitFirst ?? 0)) { res.writeHead(429).end(); return; }
+      if (++n <= (opts.limitFirst ?? 0) || open > (opts.maxAtOnce ?? Infinity)) { res.writeHead(429).end(); return; }
       counts[name]++;
       const reply = (x: object) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: 1, ...x }));
       if (method === "getTransaction") reply({ result: opts.noTx || params[0] === "missing" ? null : { slot: 1, from: name } });
@@ -54,6 +55,15 @@ const check = (name: string, ok: boolean, detail = "") => results.push([name, ok
   let thrown = "";
   try { await rpc("badParams", []); } catch (e) { thrown = (e as Error).message; }
   check("a permanent error is thrown at once", thrown.includes("-32602"), thrown);
+
+  // An endpoint that answers 429 whenever more than 3 requests are open at once (a provider's rate limit): the pool learns it and nothing fails.
+  counts.D = 0;
+  const d = await fake("D", 20, { maxAtOnce: 3 });
+  env["SOLANA_RPC_URL"] = url(d); delete env["SOLANA_RPC_URL_2"]; resetPool();
+  let lost = 0;
+  await mapLimit(Array.from({ length: 120 }, (_, i) => i), 16, () => rpc("getSlot", []).catch(() => { lost++; }));
+  check("a strict rate limit is learned: all 120 requests answered, 16 at a time against a limit of 3", lost === 0 && counts.D === 120, `lost ${lost}, served ${counts.D}`);
+  d.close();
 
   env["SOLANA_RPC_URL"] = "0123456789abcdef"; resetPool();
   let bad = ""; try { rpcUrls(); } catch (e) { bad = (e as Error).message; }

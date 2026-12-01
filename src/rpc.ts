@@ -54,11 +54,15 @@ export async function fetchPumpParams() {
 
 // ---------- the pool ----------
 // Every request goes to the ready endpoint with the lowest (requests in flight + 1) × recent latency: a faster or idler endpoint gets more of
-// the work, a slower one less; equal endpoints alternate. An endpoint that answers 429/5xx, times out or fails cools down (0.5 s, doubling up to
-// 30 s while it keeps failing) and the retry goes to another one. A getTransaction that one endpoint can't find (null: not indexed there, or
-// not yet) is asked of the others before it counts as missing. Permanent errors (invalid request, unsupported tx version) are thrown at once.
-interface Endpoint { url: string; host: string; inFlight: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
-const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), inFlight: 0, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
+// the work, a slower one less; equal endpoints alternate. Each endpoint also learns how many requests it takes at once (`limit`, like TCP's
+// congestion window): a rate limit (429) halves it, each success raises it a little (+1/limit), so a provider's real rate limit is found
+// and respected, and requests wait for capacity instead of failing. An endpoint that answers 429/5xx, times out or fails also cools down
+// (0.5 s, doubling up to 30 s while it keeps failing; a burst of failures from requests already in flight counts once) and the retry goes
+// to another one. A getTransaction that one endpoint can't find (null: not indexed there, or not yet) is asked of the others before it counts
+// as missing. Permanent errors (invalid request, unsupported tx version) are thrown at once.
+interface Endpoint { url: string; host: string; inFlight: number; limit: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
+const START_LIMIT = 16, MAX_LIMIT = 64;
+const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), inFlight: 0, limit: START_LIMIT, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
 let pool: Endpoint[] | null = null;
 const endpoints = () => (pool ??= rpcUrls().map(endpoint));
 /** For tests: forget the endpoints, so the next request reads the environment again. */
@@ -66,18 +70,26 @@ export function resetPool() { pool = null; rpcCalls = 0; }
 
 const score = (e: Endpoint) => (e.inFlight + 1) * e.ewma;
 function pick(skip: Set<Endpoint>): Endpoint | { waitMs: number } {
-  const t = Date.now(), eps = endpoints().filter((e) => !skip.has(e)), ready = eps.filter((e) => e.coolUntil <= t);
-  if (!ready.length) return { waitMs: Math.max(1, Math.min(...eps.map((e) => e.coolUntil)) - t) };
+  const t = Date.now(), eps = endpoints().filter((e) => !skip.has(e));
+  const ready = eps.filter((e) => e.coolUntil <= t && e.inFlight < Math.max(1, Math.floor(e.limit)));
+  if (!ready.length) { // all cooling, or all at their limit: wait for the first to cool down, or for a request to finish
+    const cooling = eps.filter((e) => e.coolUntil > t);
+    return { waitMs: cooling.length === eps.length ? Math.max(1, Math.min(...cooling.map((e) => e.coolUntil)) - t) : 20 };
+  }
   return ready.reduce((b, e) => (score(e) < score(b) || (score(e) === score(b) && e.requests < b.requests) ? e : b));
 }
 // A failure that arrives while the endpoint is already cooling came from a request sent before: a burst counts as one strike.
-const cool = (e: Endpoint) => { if (Date.now() < e.coolUntil) return; e.strikes++; e.coolUntil = Date.now() + Math.min(30_000, 500 * 2 ** (e.strikes - 1)); };
+const cool = (e: Endpoint, rateLimited: boolean) => {
+  if (Date.now() < e.coolUntil) return;
+  e.strikes++; e.coolUntil = Date.now() + Math.min(30_000, 500 * 2 ** (e.strikes - 1));
+  if (rateLimited) e.limit = Math.max(1, e.limit / 2);
+};
 
 export let rpcCalls = 0;
 /** An error the RPC returned that retrying can't fix (invalid request/params, unsupported tx version, skipped slot): rpc() throws it at once. */
 export class RpcError extends Error { constructor(msg: string, readonly code: number) { super(msg); } }
 const PERMANENT = new Set([-32600, -32601, -32602, -32015, -32009, -32007]);
-const ATTEMPTS = 8;
+const ATTEMPTS = 10;
 
 /** One JSON-RPC request through the pool (or only to `url`, if given). */
 export async function rpc<T = any>(method: string, params: unknown[], url?: string): Promise<T> {
@@ -94,20 +106,21 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
       const r = await fetch(e.url, { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(30_000) });
       e.ewma = 0.8 * e.ewma + 0.2 * (Date.now() - t0);
-      if (r.status === 429 || r.status >= 500) { e.limited++; cool(e); failures++; last = new Error(`HTTP ${r.status} from ${e.host}`); continue; }
+      if (r.status === 429 || r.status >= 500) { e.limited++; cool(e, r.status === 429); failures++; last = new Error(`HTTP ${r.status} from ${e.host}`); continue; }
       const j: any = await r.json();
       if (j.error) {
         const err = new RpcError(`${method}: ${j.error.code} ${j.error.message}`, j.error.code);
         if (PERMANENT.has(j.error.code)) { e.ok++; throw err; }
-        if ([-32005, -32429, 429].includes(j.error.code)) e.limited++; else e.failed++;
-        cool(e); failures++; last = err; continue; // rate limit, or a server error that may pass
+        const limitedErr = [-32005, -32429, 429].includes(j.error.code);
+        if (limitedErr) e.limited++; else e.failed++;
+        cool(e, limitedErr); failures++; last = err; continue; // rate limit, or a server error that may pass
       }
-      e.ok++; e.strikes = 0;
+      e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit);
       if (j.result === null && method === "getTransaction" && !only) { nulls.add(e); if (nulls.size < endpoints().length) continue; }
       return j.result as T;
     } catch (err) {
       if (err instanceof RpcError) throw err;
-      e.failed++; cool(e); failures++; last = err; // network error or timeout: another endpoint
+      e.failed++; cool(e, false); failures++; last = err; // network error or timeout: another endpoint
     } finally {
       e.inFlight--;
     }
@@ -118,7 +131,7 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
 
 /** Per-endpoint request counts (hosts only), for the end of a job. */
 export function poolSummary(): string {
-  return endpoints().map((e) => `${e.host}: ${e.requests} requests (${e.ok} ok, ${e.limited} rate-limited, ${e.failed} failed, ~${Math.round(e.ewma)} ms)`).join("; ");
+  return endpoints().map((e) => `${e.host}: ${e.requests} requests (${e.ok} ok, ${e.limited} rate-limited, ${e.failed} failed, ~${Math.round(e.ewma)} ms, takes ~${Math.floor(e.limit)} at once)`).join("; ");
 }
 
 /** Runs `fn` over `items` with at most `limit` at once; results in input order. */
