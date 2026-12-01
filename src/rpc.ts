@@ -52,6 +52,9 @@ export async function fetchPumpParams() {
   }
 }
 
+/** Error text safe to print: URLs (which may hold API keys) and long tokens removed. */
+const clean = (t: string) => t.replace(/(https?|wss?):\/\/\S+/g, "<url>").replace(/[A-Za-z0-9_-]{24,}/g, "<…>").replace(/\s+/g, " ").trim();
+
 // ---------- the pool ----------
 // Every request goes to the ready endpoint with the lowest (requests in flight + 1) × recent latency: a faster or idler endpoint gets more of
 // the work, a slower one less; equal endpoints alternate. Each endpoint also learns how many requests it takes at once (`limit`, like TCP's
@@ -60,7 +63,7 @@ export async function fetchPumpParams() {
 // (0.5 s, doubling up to 30 s while it keeps failing; a burst of failures from requests already in flight counts once) and the retry goes
 // to another one. A getTransaction that one endpoint can't find (null: not indexed there, or not yet) is asked of the others before it counts
 // as missing. Permanent errors (invalid request, unsupported tx version) are thrown at once.
-interface Endpoint { url: string; host: string; inFlight: number; limit: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
+interface Endpoint { url: string; host: string; lastError?: string; inFlight: number; limit: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
 const START_LIMIT = 16, MAX_LIMIT = 64;
 const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), inFlight: 0, limit: START_LIMIT, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
 let pool: Endpoint[] | null = null;
@@ -106,13 +109,14 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
       const r = await fetch(e.url, { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(30_000) });
       e.ewma = 0.8 * e.ewma + 0.2 * (Date.now() - t0);
-      if (r.status === 429 || r.status >= 500) { e.limited++; cool(e, r.status === 429); failures++; last = new Error(`HTTP ${r.status} from ${e.host}`); continue; }
+      if (r.status === 429 || r.status >= 500) { e.limited++; cool(e, r.status === 429); failures++; last = new Error(`HTTP ${r.status} from ${e.host}`); e.lastError = `HTTP ${r.status}`; continue; }
+      if (!r.ok) { e.failed++; cool(e, false); failures++; e.lastError = `HTTP ${r.status} ${clean((await r.text()).slice(0, 120))}`; last = new Error(`${e.lastError} from ${e.host}`); continue; }
       const j: any = await r.json();
       if (j.error) {
         const err = new RpcError(`${method}: ${j.error.code} ${j.error.message}`, j.error.code);
         if (PERMANENT.has(j.error.code)) { e.ok++; throw err; }
         const limitedErr = [-32005, -32429, 429].includes(j.error.code);
-        if (limitedErr) e.limited++; else e.failed++;
+        if (limitedErr) e.limited++; else { e.failed++; e.lastError = clean(`${method}: ${j.error.code} ${j.error.message}`.slice(0, 160)); }
         cool(e, limitedErr); failures++; last = err; continue; // rate limit, or a server error that may pass
       }
       e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit);
@@ -120,7 +124,7 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
       return j.result as T;
     } catch (err) {
       if (err instanceof RpcError) throw err;
-      e.failed++; cool(e, false); failures++; last = err; // network error or timeout: another endpoint
+      e.failed++; cool(e, false); failures++; last = err; e.lastError = clean(String((err as Error)?.message ?? err).slice(0, 160)); // network error or timeout
     } finally {
       e.inFlight--;
     }
@@ -129,9 +133,10 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
   throw new Error(`${method}: retries exhausted (${(last as Error)?.message})`);
 }
 
-/** Per-endpoint request counts (hosts only), for the end of a job. */
+/** Per-endpoint request counts (hosts only; the last error with any URL removed), for the end of a job. */
 export function poolSummary(): string {
-  return endpoints().map((e) => `${e.host}: ${e.requests} requests (${e.ok} ok, ${e.limited} rate-limited, ${e.failed} failed, ~${Math.round(e.ewma)} ms, takes ~${Math.floor(e.limit)} at once)`).join("; ");
+  return endpoints().map((e) => `${e.host}: ${e.requests} requests (${e.ok} ok, ${e.limited} rate-limited, ${e.failed} failed, ~${Math.round(e.ewma)} ms, takes ~${Math.floor(e.limit)} at once`
+    + `${e.failed && e.lastError ? `; last error: ${e.lastError}` : ""})`).join("; ");
 }
 
 /** Runs `fn` over `items` with at most `limit` at once; results in input order. */
