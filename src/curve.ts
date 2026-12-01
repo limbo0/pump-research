@@ -55,6 +55,11 @@ export class Curve {
     const tokens = (input * vT) / (vS + input);
     return tokens < this.R0 ? tokens : this.R0;
   }
+  /** SOL a first buy costs in total (fees included) when it sends `solToCurve` SOL into a fresh curve (the inverse of firstBuyTokens' fee step). */
+  firstBuyCost(solToCurve: number): number {
+    const f = this.feeBps(this.V0, this.T0);
+    return solToCurve * (1 + Number(f.p + f.c) / 10_000);
+  }
   /** Selling `tokens` at `progress`: lamports received (after all fees) and the creator-fee part of the fees. */
   sell(progress: number, tokens: bigint): { net: bigint; creatorFee: bigint } {
     if (tokens <= 0n) return { net: 0n, creatorFee: 0n };

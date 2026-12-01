@@ -6,10 +6,12 @@
 const path = require("node:path");
 const { SIGNING, FORBIDDEN_FILE, findSecret } = require("./patterns.cjs");
 
-const SECRET_VARS = "SOLANA_RPC_URL|SOLANA_WS_URL|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|HELIUS_[A-Z_]*";
+// Every RPC endpoint variable (SOLANA_RPC_URL, SOLANA_RPC_URL_2, …), the websocket one, and API keys.
+const SECRET_VARS = "SOLANA_RPC_URL\\w*|SOLANA_WS_URL\\w*|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|HELIUS_[A-Z_]*";
 const BASH_RULES = [
   // $VAR, ${VAR}, ${VAR:-x} print the value; ${VAR:+yes} only says whether it is set, so it is allowed.
-  [new RegExp(`\\$\\{(${SECRET_VARS})(?!:\\+)|\\$(${SECRET_VARS})\\b|process\\.env(\\.|\\[["'])(${SECRET_VARS})`), "reads a secret environment variable (use hostOf(url) or ${VAR:+set})"],
+  // (?![\w]…): the whole name must be taken, so ${SOLANA_RPC_URL_2:+set} isn't read as ${SOLANA_RPC_URL followed by "_2".
+  [new RegExp(`\\$\\{(${SECRET_VARS})(?![\\w]|:\\+)|\\$(${SECRET_VARS})\\b|process\\.env(\\.|\\[["'])(${SECRET_VARS})`), "reads a secret environment variable (use hostOf(url) or ${VAR:+set})"],
   [new RegExp(`\\bprintenv\\b\\s*($|[;&|)]|(${SECRET_VARS})\\b)`), "prints the environment"],
   [/(^|[;&|(]\s*|\s)env\s*($|[;&|)])/, "dumps the environment"],
   [/(^|[;&|(]\s*)(set|export\s+-p|declare\s+-[px])\s*($|[;&|)])/, "dumps shell variables"],

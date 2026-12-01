@@ -1,0 +1,55 @@
+name: early-buyers
+
+# Read-only: who bought each recorded coin in its first seconds, and are they linked to the deployer (npm run early-buyers).
+# Saves to the `data` branch as early/<run id>.json.gz. Never signs or sends a transaction; no keypairs exist in this repo.
+# Manual only: it costs roughly 30–600 RPC requests per coin (busy coins have hundreds of bot transactions in their first seconds),
+# so the owner starts it with the arguments for the coins wanted. Re-running continues: coins already fetched are skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "Arguments for npm run early-buyers (e.g. --min-dev-sol 2 --max-dev-sol 5, or --min-dev-sol 0.5 --max-dev-sol 2 --sample 300)"
+        default: "--min-dev-sol 2 --max-dev-sol 5"
+
+permissions:
+  contents: write   # push early-buyer files to the `data` branch
+
+concurrency:
+  group: early-buyers
+  cancel-in-progress: false
+
+jobs:
+  early-buyers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fetch runs, ledgers and early-buyer files from the data branch
+        run: npm run fetch-data
+
+      - name: Early buyers
+        env:
+          # Needs RPCs with transaction history. Every endpoint set here shares the requests. Only hosts are printed, never URLs.
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          SOLANA_RPC_URL_2: ${{ secrets.SOLANA_RPC_URL_2 }}
+          SOLANA_RPC_URL_3: ${{ secrets.SOLANA_RPC_URL_3 }}
+          ARGS: ${{ inputs.args }}
+        # Stops taking new coins after 270 min (job timeout 300) and saves; the next run continues.
+        run: npm run early-buyers -- --max-minutes 270 $ARGS
+
+      - name: Save early-buyer files to the data branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # push-data merges each file per coin with the copy on the branch (most recently checked wins) and retries if the branch moved.
+          npm run push-data

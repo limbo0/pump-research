@@ -1,13 +1,13 @@
 // `npm run curve`: checks src/curve.ts against the SDK on live mainnet parameters, then prints the bag-value table.
 // (`npm run check` runs the same comparison offline on the accounts snapshot in test/fixtures/pump-accounts.json.)
 import { compareWithSdk, curveFromParams } from "./curve-sdk";
-import { fetchPumpParams, hostOf, rpcUrl } from "./rpc";
+import { fetchPumpParams, rpcHosts } from "./rpc";
 
 (async () => {
   const params = await fetchPumpParams();
   const { fc } = params;
   const curve = curveFromParams(params);
-  console.log(`rpc host ${hostOf(rpcUrl())}; fee tiers: ${fc.feeTiers.map((t) => `≥${Number(t.marketCapLamportsThreshold.toString()) / 1e9} SOL ${t.fees.protocolFeeBps}+${t.fees.creatorFeeBps}+${t.fees.lpFeeBps}`).join("; ")}`);
+  console.log(`rpc host ${rpcHosts()}; fee tiers: ${fc.feeTiers.map((t) => `≥${Number(t.marketCapLamportsThreshold.toString()) / 1e9} SOL ${t.fees.protocolFeeBps}+${t.fees.creatorFeeBps}+${t.fees.lpFeeBps}`).join("; ")}`);
 
   const { mismatches, buys, sells } = compareWithSdk(params);
   for (const m of mismatches.slice(0, 5)) console.log(`MISMATCH ${m}`);

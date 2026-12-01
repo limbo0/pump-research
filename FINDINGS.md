@@ -4,16 +4,71 @@ Goal (owner, 2026-11-29): record live Pump.fun deployments, learn from other dep
 (win = more SOL back than the dev buy cost). So far the strategies are sell plans after a **1 SOL dev buy at launch**, finishing before migration.
 
 ## How close we are to the goal
-| | Win rate (806 coins, `runs/20261129-0540`) |
-|---|---|
-| Sell immediately (counting creator fees from others' volume) | 30.9% |
-| Best real sell strategy (`all-at 10%`, incl. creator fees) | 38.2% |
-| **Ceiling for any sell strategy:** perfect-hindsight single sell at the best recorded moment | **45.8%** |
+All numbers here are **simulation** (`backtest`), except where marked. "Incl. creator fees" adds the *estimated* creator fees from others' volume (lower bound).
 
-In 62% of coins (497 of 806), other traders never net-buy more than our bag (4.3 points of progress), so no sell timing can win those. `backtest`
-**Sell timing alone can't reach the goal.** The rest has to come from the launch side: which deployments attract buyers, and when not to launch.
+| 1 SOL dev buy on every plain SOL coin | 2026-11-30: 4,548 coins, 4 runs | 2026-11-29: 806 coins, 1 run (superseded) |
+|---|---|---|
+| Sell immediately (incl. creator fees) | 29.1% | 30.9% |
+| Best sell strategy (`all-at 10%`): without / incl. creator fees | 31.0% / 36.0% | – / 38.2% |
+| Same, out of sample (picked on the earlier half of coins, scored on the later half) | 28.4% (27–30%) | – |
+| **Ceiling for any sell strategy:** perfect-hindsight single sell (incl. creator fees; not achievable) | **46.3%** | 45.8% |
+| Others' net buying ever beat our bag (a win was possible at all) | 34.2% | 39.2% |
 
-## Learning from deployers: launch features (2026-11-29, 806 coins, `src/features.ts`) `data`
+**Sell timing alone can't reach the goal** (confirmed on 5.6× the data). The launch side decides it. The strongest lead so far is *what size of dev buy* to make
+(next section), now checked against **on-chain facts** (2026-12-01, "Real devs: wins and losses"):
+
+| plain SOL, real dev buy 2–5 SOL (closed launches) | simulation (ladder 15%/20%/25%) | real devs (facts) |
+|---|---|---|
+| all launches | 79.4% | 81.0% (78–84%) |
+| without co-buyers in the create tx (no bundle in that tx) | – | 76.2% (73–79%) |
+| same, deployers with a single 2–5 SOL launch (closest to our case) | – | 66.9% (60–73%) |
+| others bought < 10 points of the curve by ~11 s (no co-buyers) | 35% | 51.7% (46–58%) |
+
+So a 2–5 SOL dev buy wins about **2 in 3 to 3 in 4** for devs like us: real, but not near 100%, and the remainder depends on fast buyers we can't yet identify.
+
+## Like for like: copy the real dev's buy size (simulation, 2026-11-30) `backtest`
+Our dev buys exactly what each coin's real dev bought in the create tx (same tokens, same SOL + fees), so the bag we replace is identical and other traders'
+recorded trading stays consistent with the bag they saw (`npm run backtest -- <runs> --dev-buy real [--min-dev-sol 2 --max-dev-sol 5]`).
+Report: `reports/20261130-1948-real.md` (2–5 SOL, 690 coins).
+
+| real dev buy (plain SOL, 4 runs) | coins | best plan by P(profit) | P(profit) | out of sample (train → test, both directions) |
+|---|---|---|---|---|
+| 0.5–2 SOL | 962 | all-at 10% | 44.9% | 54% → 39%, 39% → 54% (day-dependent) |
+| **2–5 SOL** | 660 | **ladder 15%/20%/25%** | **79.4%** | **78% → 80% (77–84%), 80% → 78% (74–82%)**, #1 of 281 both ways |
+| > 5 SOL | 366 | deadline 1 min | 45.1% | 38% → 55%, 56% → 33% (unstable) |
+
+- **By run** (ladder 15%/20%/25%, 2–5 SOL): 81% / 75% / 85% / 77%. Stable across days and hours so far. Mean 1.59 SOL back per SOL; a losing coin loses about the fees (median −2 to −3% of the buy).
+- **It depends on the exact size:** win rate 44% at 1.5–2 SOL, 54% at 2–2.5, 79% at 2.5–3, **92% at 3–3.5** (205 coins), 71% at 3.5–4, 77–90% at 4–5, then falls
+  (the ladder's levels are absolute progress, so a bag above 15% sells at once). Single sells robust to others reacting (all-at 15–20%) do as well.
+- **Answered in part by the ledger (2026-12-01):** the 3–3.5 SOL peak is bundles (76% have co-buyers in the create tx; without them 65%), and the real devs'
+  outcomes match the simulation overall (81% vs 79%). See "Real devs: wins and losses". The rest of this bullet is the question as asked on 2026-11-30.
+- **The open question: who are the early buyers?** In 2–5 SOL coins, other wallets had bought a median **20.6% of the curve by the first poll (~11 s)**,
+  ≥ 30 points in 39% of coins (0.5–2 SOL: 2.0%; > 5 SOL: 2.5%). The exact amounts repeat across many fresh deployers (3.457 SOL × 86 coins, 3.486 × 68, 2.963 × 55,
+  most of them the Pump UI's "N SOL incl. fees"). That fast buying is either **the deployer's own extra wallets (a bundle)**, which we would not have,
+  or **bots that buy after a dev buy of this size**, which would also buy ours. Our 15 s samples can't tell them apart. Until trade-level facts do
+  (roadmap: early buyers), this ~80% is **not** an achievable win rate: if the early buyers are bundles, the simulation sells our bag into the deployer's own wallets.
+- Model caveats as always: other traders don't react to our sells (single-sell plans do as well here, so this matters less), 15 s polling.
+
+## Learning from deployers: launch features
+### Known at launch vs hindsight (2026-11-30, 4,548 plain SOL coins) `backtest`
+**Correction:** four features in the table below (ticker reuse ±60 min, trend role, deployer's coins in the data, deployer rank) count coins created *after* the
+launch, e.g. copycats of a coin that pumped. They describe what happened but **a launch rule can't use them**: "first with a ticker that others reuse" is partly
+an *effect* of pumping. New launch-time versions look only at the 60 min before (`tickerBefore`, `deployerBefore`; a run's first hour is "history unknown").
+With them the edges shrink but stay (all-at 10%, P(profit) incl. creator-fee estimate):
+
+| known at launch | coins | others ≥ bag | P(profit) |
+|---|---|---|---|
+| Deployer launched nothing in the previous 60 min | 1,797 | 38.5% | 40.3% |
+| Deployer launched 1–3 coins in the previous 60 min | 603 | 30.2% | 30.5% |
+| Deployer launched 4+ coins in the previous 60 min | 602 | 19.3% | 19.8% |
+| Ticker used by 1–4 coins in the previous 60 min | 641 | 42.0% | 42.9% |
+| New ticker | 1,499 | 34.2% | 34.6% |
+| Ticker used by 5+ coins in the previous 60 min (crowded) | 862 | 24.0% | 27.0% |
+
+Dev buy size (1 SOL bag on every coin) stays the strongest: no buy 18.6%, < 0.5 SOL 12.9%, 0.5–2 SOL 44.1%, 2–5 SOL 78.9%, > 5 SOL 86.9% (the last two mostly from the
+creator-fee estimate and big early buying: see "Like for like" above).
+
+### First look (2026-11-29, 806 coins, `src/features.ts`) `data`
 Rule-based features, no API. "Others ≥ bag" = other traders' net buying ever exceeded our 1 SOL bag (4.3 points of progress),
 the share of launches where any sell plan could win at all. Baseline: **39.2%**.
 
@@ -81,8 +136,43 @@ What each coin's own dev wallets actually won and lost, from their finalized tra
 Facts only: a launch is a **win/loss** only once the dev holds none of the coin; still holding is **open** (never valued), transfers are **moved**.
 Results exclude creator fees (vault, claimed separately). A **successful deployer** is net positive over ≥ 3 closed launches.
 
-**Status (2026-11-30):** pipeline built and tested on real transactions; numbers for the full runs come with the first `ledger` workflow run (Helius).
-Facts established while building it (not results):
+### First full ledgers (2026-12-01, `reports/deployers-20261130-2210.md`): 13,018 launches of the 4 full runs
+Ledger workflow run of 2026-11-30 17:05–22:01 UTC (Helius, 146,111 RPC calls, ~11 per coin): 9,411 closed launches (3,838 wins, 5,573 losses), 766 open, 209 moved,
+611 no trade, 33 unresolved, 1,988 skipped (other quote). Win rate of closed launches: plain SOL **36.7%**, Mayhem 40.4%, holder reward 52.9%.
+Winners bought more (median 0.76 vs 0.15 SOL) and sold sooner (first sell 9 s vs 36 s; flat by 13 s vs 43 s).
+
+**Plain SOL by the real dev's buy** (closed launches; 90% Wilson interval; "co-buyers" = other wallets that bought inside the create tx, i.e. signed it with
+the deployer: a bundle by definition):
+
+| real dev buy | closed | win rate | with co-buyers | no co-buyers: win rate | median result per SOL spent (no co-buyers) |
+|---|---|---|---|---|---|
+| < 0.5 SOL | 1,379 | 7.5% | 1% | 7.1% | −0.111 |
+| 0.5–2 SOL | 837 | 42.4% | 0% | 42.3% (39–45%) | −0.021 |
+| 2–2.5 SOL | 54 | 55.6% | 0% | 55.6% (44–66%) | +0.090 |
+| 2.5–3 SOL | 188 | 79.3% | 0% | 79.3% (74–84%) | +0.245 |
+| **3–3.5 SOL** | 163 | **90.2%** | **76%** | **65.0% (52–76%)**, 40 closed | +0.229 |
+| 3.5–4 SOL | 37 | 73.0% | 0% | 73.0% (60–83%) | +0.120 |
+| 4–5 SOL | 122 | 85.2% | 0% | 85.2% (79–90%) | +0.283 |
+| > 5 SOL | 263 | 79.1% | 0% | 79.1% (75–83%) | +0.046 |
+| **2–5 SOL** | 564 | **81.0% (78–84%)** | 22% | **76.2% (73–79%)** | +0.238 |
+
+- **Real 2–5 SOL devs did win ~80%, as the simulation said** (81.0% real vs 79.4% simulated; on the same 564 coins the ladder simulation and the real dev agree on 82%).
+  By run (no co-buyers): 79% on the 11-29 runs, 72% on the 11-30 runs. If every open, moved or unresolved 2–5 SOL launch ended a loss, the real rate would be 74.7% (69.4% without co-buyers).
+- **The 3–3.5 SOL peak (simulated 92%, real 90%) is bundles:** 76% of those launches had other wallets buying in the create tx itself (the Pump UI's fixed "N SOL" amounts,
+  repeated across many fresh deployers). Without co-buyers, 3–3.5 SOL wins 65%. A dev wallet's win in a bundle leaves out its co-buyers' SOL (deployer-funded),
+  so it isn't a win we could copy.
+- **Others' buying by ~11 s decides it** (2–5 SOL, no co-buyers): < 10 points → real devs win **51.7%** (median result +1%); 10–30 points → **95.3%**; ≥ 30 points → 88.2%.
+  That buying comes in separate txs, so it is still either bots reacting to the dev buy or the deployer's wallets in separate txs (Jito bundles); only the
+  early-buyers data (roadmap) can tell. It is seen after launch, so it can't choose launches.
+- **What's closest to our own case** (one-off deployer, no bundle): deployers with a single 2–5 SOL launch in the data and no co-buyers won **66.9% (60–73%)**, 157 closed
+  (hindsight grouping); deployers with no coin in the previous 60 min (known at launch) won 71.9% (65–78%). Deployers with 2+ such launches win more (84%, bundles incl.): some run many
+  launches at fixed sizes (e.g. 30 of 30 wins at 4.94 SOL by one deployer).
+- **Losses are small, wins moderate:** losing 2–5 SOL devs (no co-buyers) lost a median 2.7% of what they spent (10th pct −39%); the median closed launch made +24%.
+- **Real devs sell faster than our model can:** median first sell 3–4 s after create in 2–5 SOL coins, before our first poll (~11 s). Where others bought < 10 points,
+  real devs won 52% but the simulation 35%: speed matters, and the 15 s samples understate it. At > 5 SOL real devs win 79% while the absolute-level ladder
+  simulates 8% (the bag starts above the ladder's levels): sell levels must be relative to the bag (roadmap).
+
+Facts established while building it (not results), with what the full ledgers added (2026-12-01):
 - **The event formula matches exact balances.** In 93 clean single-trade txs (and 69 sent straight to Pump in the 57-coin test ledgers), the dev wallet's exact SOL change was never above the Pump-logged net
   (buy pays sol + fee + creator fee; sell gets sol − fee − creator fee); one sell matched to the lamport. The rest are costs paid elsewhere in the same tx:
   round bot fees/tips (0.02, 0.003 SOL) and account rent. Every report repeats this check.
@@ -95,8 +185,34 @@ Facts established while building it (not results):
   the dev accounts of 8 launches, all 8 wins; 11 failed txs in all were the devs' own (fees 0.000006–0.005 SOL). Small sample: a pointer, not a finding.
   The ledger now fetches failed signatures only when a check finds ≤ 25 (else counts them): one `getTransaction` call saved per skipped tx (12,793 in that sample).
 - **Wallet tools sweep many token accounts in one tx** (e.g. 14 empty accounts closed at once). The ledger counts such *mixed* txs only by this coin's Pump amounts.
+  Sweeps of hundreds of accounts get their log cut ("Log truncated") although Pump isn't in them: 931 launches were wrongly unresolved for that until
+  2026-12-01 (unresolved 964 → 33; a cut log now counts only when Pump may have run).
+- **Sells that close accounts give rent back** (full ledgers, 2026-12-01): of 12,178 clean direct-Pump single-trade txs, 318 got more than the Pump-logged net, all sells,
+  317 of them emptying the dev's balance: the dev's token account closed in the same tx (1,513,840 lamports, Token-2022), plus Pump's `CloseUserVolumeAccumulator`
+  (1,346,200) or an empty wrapped-SOL account (1,488,440); checked on 3 raw txs. Real SOL back to the dev, so it stays in the result; the ledger records
+  `closed` (lamports of emptied accounts) per tx from now on, and the check subtracts it. The rent-exempt minimum is now **5,080 lamports per byte** (incl. the 128-byte overhead; it was 6,960).
+- **Bot traffic at scale:** 411,208 failed txs on 540 launches were counted, not fetched (446 of those launches are wins).
 
 ## Backtest results (simulation)
+### Four runs (2026-11-30, `reports/20261130-1949.md`): 4,548 plain SOL coins from `runs/20261129-0540`, `-1846`, `20261130-0224`, `-1205`, 1 SOL dev buy `backtest`
+Coverage: 00–24 UTC except 08–12 (158 coins). The 1205 run had 2 ws gaps (12 s in all); all runs healthy.
+
+| run | coins | others ≥ bag | all-at 10% mean / P(profit)* | trail arm 20% drop 5pt mean | hindsight ceiling* |
+|---|---|---|---|---|---|
+| 11-29 05:40 | 806 | 39.2% | 1.290 / 38.2% | 1.331 | 47.8% |
+| 11-29 18:46 | 1,068 | 37.3% | 1.376 / 45.3% | 1.217 | 54.8% |
+| 11-30 02:24 | 1,165 | 28.3% | 1.198 / 29.4% | 1.168 | 40.8% |
+| 11-30 12:05 | 1,509 | 33.9% | 1.233 / 33.4% | 1.155 | 43.7% |
+| all | 4,548 | 34.2% | 1.268 / 36.0% | 1.204 | 46.3% |
+
+\* incl. the creator-fee estimate.
+- **Sessions differ a lot** (P(profit) 29–45% for the same plan): never judge a rule on one run. Hours can't be separated from days yet (one run per window).
+- **The first run's "best rule" was overfit (superseded):** *trail arm 20% drop 5pt* led on 806 coins (1.331) but scores 1.204 on all 4,548 and falls far down the ranking.
+  The leaders now are ladders 50/60/70% or 30/50/70% + a trailing stop (~1.27, CIs overlap: no winner) and the fixed `all-at 10%` (1.268), which also has the best P(profit).
+- **The later coins are worse:** the mean leaders score 1.33 on the earlier half and ~1.21 on the later half (11-30 runs), and the ranking at the top is partly luck: some stay near the top on the later half
+  (ladder 30%/50%/70% + trail arm 10% drop 5pt: rank 2), others fall (ranks 48–150).
+- The backtest now also ranks by **P(profit)** (the goal metric) with its own out-of-sample check, since the mean leaders win only 19–24% of the time.
+
 ### First backtest (2026-11-29, `reports/20261129-1345.md`): 806 coins from `runs/20261129-0540`, 1 SOL dev buy, 281 strategies `backtest`
 SOL back per 1 SOL dev buy, creator fees excluded. The two 10-minute test runs (0510, 0526) are left out: they followed each coin for only 5 minutes.
 Run with both of them included (`reports/20261129-1344.md`, 863 coins), the results are the same within 0.01.

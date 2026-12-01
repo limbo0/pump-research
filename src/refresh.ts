@@ -6,6 +6,7 @@
 // 3. Print a health table and flag problems (websocket gaps, short runs, no coins).
 // 4. Backtest the picked runs → reports/<ts>.md (simulation; duplicates across overlapping runs are dropped by the backtest).
 // 5. If there are real-dev ledgers (data/ledgers, from the data branch or `npm run ledger`): `npm run deployers` → reports/deployers-<ts>.md (facts).
+// 5b. If there are early-buyer files (data/early): `npm run early-report` → reports/early-<ts>.md (facts).
 // 6. Say what's new since the last refresh (state in data/.refresh-state.json) and which reports to compare with.
 // The /new-run skill (.claude/skills/new-run) runs this, then interprets the report and updates FINDINGS.md.
 import { spawnSync } from "node:child_process";
@@ -20,7 +21,7 @@ const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).r
 
 // 1. Fetch
 if (!a["no-fetch"]) {
-  try { const via = fetchDataBranch(); console.log(`fetched the data branch via ${via}: ${copyRuns().length} run files → ./data, ${copied.ledgers} ledgers → ./data/ledgers`); }
+  try { const via = fetchDataBranch(); console.log(`fetched the data branch via ${via}: ${copyRuns().length} run files → ./data, ${copied.ledgers} ledgers → ./data/ledgers, ${copied.early} early-buyer files → ./data/early`); }
   catch (e) { console.log(`WARNING: could not fetch the data branch (${(e as Error).message.split("\n")[0]}); using ./data as it is`); }
 }
 
@@ -65,16 +66,26 @@ if (hasLedgers) {
   else depReport = readdirSync("reports").filter((f) => isDeployers(f) && !before.has(f)).sort().at(-1);
 }
 const depPrevious = [...before].filter(isDeployers).sort().at(-1);
+// 5b. Early buyers (facts), when early-buyer files exist (from `npm run early-buyers` or the data branch)
+const isEarly = (f: string) => /^early-\d{8}-\d{4}\.md$/.test(f);
+const hasEarly = existsSync("data/early") && readdirSync("data/early").some((f) => /\.json(\.gz)?$/.test(f));
+let earlyReport: string | undefined;
+if (hasEarly) {
+  const er = spawnSync("node_modules/.bin/tsx", ["src/early-report.ts", "data/early", "--ledgers", "data/ledgers"], { encoding: "utf8", maxBuffer: 1 << 26 });
+  if (er.status !== 0) console.log(`\nearly-report failed:\n${er.stderr}`);
+  else earlyReport = readdirSync("reports").filter((f) => isEarly(f) && !before.has(f)).sort().at(-1);
+}
 const coinsLine = bt.stdout.split("\n").find((l) => l.startsWith("**")) ?? "";
 
 // 6. What's new
 const state: { runs: string[] } = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { runs: [] };
 const fresh = runs.map((r) => r.file).filter((f) => !state.runs.includes(f));
-writeFileSync(STATE, JSON.stringify({ runs: runs.map((r) => r.file), report, depReport, at: new Date().toISOString() }, null, 1));
+writeFileSync(STATE, JSON.stringify({ runs: runs.map((r) => r.file), report, depReport, earlyReport, at: new Date().toISOString() }, null, 1));
 console.log(`\n## Backtest\n${coinsLine}`);
 console.log(`report:   reports/${report}`);
 console.log(`previous: ${previous ? `reports/${previous}` : "(none)"}`);
 console.log(`\n## Real devs (on-chain facts)`);
 if (!hasLedgers) console.log("no ledgers yet (the ledger workflow writes them to the data branch; locally: npm run ledger)");
 else { console.log(`report:   ${depReport ? `reports/${depReport}` : "(failed)"}`); console.log(`previous: ${depPrevious ? `reports/${depPrevious}` : "(none)"}`); }
+if (hasEarly) console.log(`\n## Early buyers (on-chain facts)\nreport:   ${earlyReport ? `reports/${earlyReport}` : "(failed)"}`);
 console.log(`new runs since the last refresh: ${fresh.length ? fresh.join(", ") : "none"}`);

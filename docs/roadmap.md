@@ -3,15 +3,35 @@
 Everything planned or proposed but not built yet, and the decisions waiting for the owner. When an item is done, delete it here and record
 the result in `FINDINGS.md` (results) or `CLAUDE.md` (how things work). Dates are when the item was raised.
 
+## Next: who are the early buyers? (2026-11-30, highest priority; narrowed 2026-12-01)
+**Known from the ledger now (facts, 2026-12-01):** real plain SOL devs with a 2–5 SOL buy won 81.0% of closed launches; 22% of those launches had other wallets
+buying **inside the create tx** (a bundle), concentrated at 3–3.5 SOL (76%). Without them: 76.2%, and the split is sharp: where others had bought < 10 points by
+~11 s, real devs won 51.7%; ≥ 10 points, 88–95%. **Still unknown:** who those fast buyers are in the 263 launches with ≥ 10 points and no co-buyers
+(bots reacting to the dev buy, or the deployer's wallets in separate txs, e.g. Jito bundles). That decides whether ~76% (or more) is achievable for us.
+**Built 2026-12-01:** `npm run early-buyers` + `npm run early-report` + the manual `early-buyers` workflow (CLAUDE.md → Early buyers). **Owner: run it**
+(Actions → early-buyers, default args = all 2–5 SOL coins; then a 0.5–2 SOL control with `--sample 300`). What was built, against the plan below:
+1. For each sampled coin, `getSignaturesForAddress(bonding curve)` back to the create tx, then `getTransaction` for the trades in the first 30 s.
+2. Per early trade, record facts: wallet, seconds and slots after create, position in the block, SOL in/out, fee payer and signers (does the deployer sign or pay?),
+   and the wallet's funding source one hop back (`getSignaturesForAddress(wallet)` just before its buy: SOL sent by the deployer or the dev wallet?).
+3. Label each early buyer **linked** (paid, signed or funded by the deployer/dev wallets) or **not linked**; unknown stays unknown.
+4. Report the share of early buying that is linked, by dev-buy size, and the real devs' win rate counting linked wallets' SOL as the deployer's (a bundle's true result).
+Cost: planned 50–80 calls per coin; **measured on the public RPC (8 fixture coins): see FINDINGS / the fixture note** — busy coins need
+300–600 because their first seconds carry hundreds of bot txs that succeed without trading (no per-coin account separates them; all are fetched). The 2–5 SOL launches without co-buyers (~480) ≈ 25–40k calls; the 128 with co-buyers (their wallets'
+sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5–2 SOL ≈ 20k. Run by the owner (`npm run local`-style, needs the Helius key) or as a workflow input.
+
 ## Open decisions (owner)
+- **Extra RPC endpoints** (2026-12-01): the pool is built (`SOLANA_RPC_URL_2`, `_3`, …; CLAUDE.md → RPC endpoints). Add the second endpoint as a shell variable
+  and as the Actions secret `SOLANA_RPC_URL_2`: polling, ledger and early-buyers then share the load, and the collector's websocket runs on both.
 - **Follow window 240/60 instead of 180/120** (2026-11-29). Nothing happens after 30–60 min (all completions within 30 min; cutting coins to 60 min leaves
   the top 25 strategies and their means unchanged within 0.01), so 240 min discovery + 60 min follow gives ~33% more coins in the same ~5 h job.
   Needs only the workflow defaults and inputs. Catch: "hold to end" then means 60 min.
 - **CI job for `npm run check`** on every push to `main` (2026-11-29): catches a broken change that skipped the local check. ~1 min of Actions per push.
   With an `npm ci` step it would have caught the 2026-11-29 lockfile failure (see CLAUDE.md → Stack) on push instead of at the next collector run.
-- **Helius budget for the ledger** (2026-11-30): ~4 RPC calls per new coin (~12,000 per 3,000-coin run) plus daily re-checks of open coins.
-  Bulk failed txs (bots, thousands per pumping coin) are counted, not fetched; without that, 8 such coins in the fixture build needed 12,793 extra `getTransaction` calls.
-  Check the first ledger run's call count (printed at the end) against the plan's monthly credits; lower `--settle-days` if re-checks cost too much.
+- **Helius budget for the ledger** (2026-11-30; measured 2026-12-01): the first run used **146,111 calls for 13,018 coins (~11 per coin**, not the ~4 planned:
+  more token accounts and txs per dev than in the fixture). Bulk failed txs (411,208 on 540 launches) were counted, not fetched. **Daily re-checks:** the 12:00 cron
+  re-checks every coin younger than `--since-days 7` (≥ 1 `getSignaturesForAddress` per dev token account, ~28,000 coins at 4,000/day). Facts: once a dev's
+  balance reached 0, a later token change came after 6 h in 9 of 9,684 launches and after 1 day in none (≤ 1.6 days observed). **Recommendation:** `--since-days 2`
+  (about 3.5× fewer re-check calls; open/moved coins keep `--settle-days 30`). Owner: compare with the plan's monthly credits.
 - **Scheduled local runs** (2026-11-29): a systemd user timer that runs the collector between GitHub runs, then `npm run push-data`. Do a few manual
   long local runs first to see that the laptop keeps them alive (`systemd-inhibit`).
 
@@ -19,22 +39,29 @@ the result in `FINDINGS.md` (results) or `CLAUDE.md` (how things work). Dates ar
 1. **Reaction to our sells:** calibrate from the 115+ real dev sells (others' net buying fell ~11 pts in 60 s after a dev sold ≥ half), apply it after
    each of our sells. Also report results by what the original dev did, or only on coins where the original dev held until our exit.
 2. **Execution delay:** fill a sell at the next sample's price instead of the current one.
-3. **Match the scenario:** by default, score coins whose creator bought ~0.5–2 SOL; leave out coins with no creator buy.
-4. **Validate across runs:** rank strategies on some days, score on others, once the week of runs is in. Strategy ranking waits until then.
+3. ~~Match the scenario~~ Done 2026-11-30: `--dev-buy real` (like for like) with `--min-dev-sol`/`--max-dev-sol`.
+4. **Validate across runs:** rank strategies on some days, score on others (done by hand for the like-for-like result, 2026-11-30: train 11-29 → test 11-30
+   and back). Build it into the backtest as a per-run (leave-one-run-out) table once there are ≥ 5 runs.
 
 ## Data collection
-- **Record the first minutes properly:** the first change is seen at a median of 13 s and many peaks come before that.
+- **Fast lane** (2026-12-01, after the RPC pool): poll coins younger than 2 min every 2 s (~34 coins → one `getMultipleAccounts` per 2 s, ~0.5 requests/s
+  on top of ~2.7), the rest every 15 s. Cheap on one endpoint; with several, the pool spreads it.
+- **Record the first minutes properly:** the first change is seen at a median of 13 s and many peaks come before that. Real 2–5 SOL devs make their
+  first sell at a median **3–4 s** (ledger, 2026-12-01), before our first poll: where others bought < 10 points, real devs won 52%, the simulation 35%.
   Either poll coins every 1–2 s for their first 2 min, or decode every `TradeEvent` from the websocket (exact prices, times and traders).
-- **Ledger phase 2, all trades per coin:** the ledger (2026-11-30) has each coin's *dev* transactions. `getSignaturesForAddress(bonding curve)` would add every
-  trader's: exact creator fees earned per coin, wallets buying in the create slot (facts toward telling bundles from organic buyers; the dev-buy-size
-  signal is partly circular without it), and buyer behaviour. Completed coins have thousands of trades: cost first.
+- **Ledger phase 2, all trades per coin:** after "early buyers" (above, the first 30 s only), every trader's trades: exact creator fees earned per coin,
+  and buyer behaviour. Completed coins have thousands of trades: cost first.
 - **Creator fees in the ledger:** claimed fees (`CollectCreatorFeeEvent` in the creator's txs) and the vault balance, per creator. Today results exclude them.
 - **Follow moved tokens:** for "moved" launches, follow the receiving wallet one hop to see whether it sold (needs the receivers' token accounts).
 - **Metadata:** fetch each coin's metadata JSON (description, socials) from its URI as extra launch features. Off-chain, many fetches: optional.
 
 ## Strategies to try
 - **Launch filter + sell rule:** "launch only when X, then sell with rule Y", scored on the win rate of the launches it allows. This is the path to the goal
-  (sell timing alone tops out at a 45.8% win rate even with hindsight).
+  (sell timing alone tops out at a 46% win rate even with hindsight). Use only features **known at launch** (`tickerBefore`, `deployerBefore`, our own dev buy,
+  name/ticker, hour), never the hindsight ones. First candidate (revised 2026-12-01): dev buy 2.5–3 or 4–5 SOL with no bundle, sell fast (real devs: 79% / 85% closed wins without co-buyers);
+  3–3.5 SOL dropped (its 90% is bundles). Pending "early buyers".
+- **Bag-relative levels** (priority up, 2026-12-01: real > 5 SOL devs win 79%, the absolute ladder simulates 8% on the same coins): today's ladder levels are absolute curve progress, so the right level depends on the bag (a 4.5 SOL bag starts at ~19%). Levels
+  relative to our entry (sell when others' buying adds x points above our bag) would carry over between buy sizes.
 - **Early rules:** decide at the first poll (e.g. sell unless market ≥ x by 15 s), momentum (Δ market per poll) and stall (no new buying for n polls).
 - **Other coin types:** strategies for Mayhem / other-quote / holder-reward coins need their own curve math first.
 

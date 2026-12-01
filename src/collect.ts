@@ -9,7 +9,7 @@ import { PUMP_SDK, pumpIdl } from "@pump-fun/pump-sdk";
 import { parseArgs } from "node:util";
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { LogsStream, fetchPumpParams, hostOf, rpc, rpcCalls, rpcUrl, sdkInfo, sleep, wsUrl } from "./rpc";
+import { LogsStream, fetchPumpParams, mapLimit, poolSummary, publicOnly, rpc, rpcCalls, rpcHosts, rpcUrls, sdkInfo, sleep, wsUrls } from "./rpc";
 import { ataOf } from "./pda";
 import type { CoinRecord, RunFile } from "./types";
 
@@ -22,6 +22,7 @@ const { values: a } = parseArgs({ options: {
   "poll-sec": { type: "string", default: "15" }, out: { type: "string" },
 }, strict: true });
 const COLLECT_S = Number(a["collect-min"]) * 60, FOLLOW_S = Number(a["follow-min"]) * 60, POLL_S = Number(a["poll-sec"]);
+const POLL_CONC = publicOnly() ? 2 : 4 * rpcUrls().length; // getMultipleAccounts requests in flight at once during a poll
 const startedAt = Math.floor(Date.now() / 1000);
 const OUT = a.out ?? `data/${new Date(startedAt * 1000).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.json`;
 const now = () => Date.now() / 1000;
@@ -32,7 +33,7 @@ async function main() {
 
   const file: RunFile = {
     version: 1,
-    run: { startedAt, endedAt: null, collectMin: COLLECT_S / 60, followMin: FOLLOW_S / 60, pollSec: POLL_S, rpcHost: hostOf(rpcUrl()),
+    run: { startedAt, endedAt: null, collectMin: COLLECT_S / 60, followMin: FOLLOW_S / 60, pollSec: POLL_S, rpcHost: rpcHosts(),
       wsGaps: [], wsReconnects: 0, counts: { creates: 0, tracked: 0, mayhem: 0, nonSolQuote: 0, holderReward: 0, noDevBuy: 0 } },
     params: {
       initialVirtualSolReserves: g.initialVirtualSolReserves.toString(),
@@ -89,7 +90,7 @@ async function main() {
       c.tracked++;
     }
   };
-  const stream = new LogsStream(wsUrl(), MINT_AUTHORITY, (v) => { onLogs(v).catch((e) => console.error(`create decode error: ${(e as Error).message}`)); });
+  const stream = new LogsStream(wsUrls(), MINT_AUTHORITY, (v) => { onLogs(v).catch((e) => console.error(`create decode error: ${(e as Error).message}`)); });
   stream.start();
 
   const save = (final = false) => {
@@ -102,7 +103,7 @@ async function main() {
   let stopping = false;
   for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => { if (stopping) return; stopping = true; save(true); console.log(`${sig}: saved ${OUT}`); process.exit(0); });
 
-  console.log(`collector: rpc host ${file.run.rpcHost}, collect ${COLLECT_S / 60} min, follow ${FOLLOW_S / 60} min, poll ${POLL_S} s → ${OUT}`);
+  console.log(`collector: rpc ${file.run.rpcHost} (websocket on ${stream.connections}, polls ${POLL_CONC} requests at a time), collect ${COLLECT_S / 60} min, follow ${FOLLOW_S / 60} min, poll ${POLL_S} s → ${OUT}`);
   console.log(`fee tiers: ${file.params.feeTiers.map((t) => `≥${Number(t.thresholdLamports) / 1e9} SOL ${t.protocolBps}+${t.creatorBps}+${t.lpBps}`).join("; ")}`);
   let lastLog = 0;
   const hardStop = startedAt + COLLECT_S + FOLLOW_S + 120;
@@ -112,8 +113,10 @@ async function main() {
     const live = [...coins.values()].filter((x) => !x.done);
     for (const x of live) if (t - x.t0 > FOLLOW_S) x.done = true;
     const todo = live.filter((x) => !x.done);
-    for (let i = 0; i < todo.length; i += 50) {
-      const chunk = todo.slice(i, i + 50);
+    // Chunks of 50 coins (curve + dev token account = 100 accounts, the RPC's limit), sent in parallel across the endpoint pool.
+    const chunks: (typeof todo)[] = [];
+    for (let i = 0; i < todo.length; i += 50) chunks.push(todo.slice(i, i + 50));
+    await mapLimit(chunks, POLL_CONC, async (chunk) => {
       try {
         const res: any = await rpc("getMultipleAccounts", [chunk.flatMap((x) => [x.curve, x.devAta]), { encoding: "base64", commitment: "confirmed" }]);
         const ts = now();
@@ -130,7 +133,7 @@ async function main() {
           if (bc.complete && x.completeAt === null) { x.completeAt = rel; x.done = true; }
         });
       } catch (e) { console.error(`poll error: ${(e as Error).message}`); }
-    }
+    });
     if (t - lastLog >= 60) {
       lastLog = t; save();
       const all = [...coins.values()];
@@ -142,6 +145,7 @@ async function main() {
   }
   save(true);
   console.log(`done: ${coins.size} coins → ${OUT}`);
+  console.log(`rpc: ${poolSummary()}`);
   process.exit(0);
 }
 main().catch((e) => { console.error((e as Error).message); process.exit(1); });

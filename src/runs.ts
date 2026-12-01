@@ -13,6 +13,10 @@ export function readJson<T = unknown>(file: string): T {
 /** A run's id: its file name without extension and without the `local-` prefix push-data adds, so a local run and its pushed copy share it. */
 export const runId = (file: string) => basename(file).replace(/\.json(\.gz)?$/, "").replace(/^local-/, "");
 
+/** Minutes the run actually discovered coins: the configured --collect-min, or less if it was stopped early (Ctrl-C, a cancelled job). */
+export const discoveryMin = (r: RunFile["run"]) =>
+  r.endedAt === null ? r.collectMin : Math.min(r.collectMin, Math.floor((r.endedAt - r.startedAt) / 60));
+
 export interface PickedRun { file: string; rf: RunFile }
 const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).replace("T", " ");
 
@@ -25,7 +29,7 @@ export function pickFullRuns(dir = "data", minCollect = 30): { runs: PickedRun[]
     let rf: RunFile;
     try { rf = readJson<RunFile>(file); } catch { skipped.push(`${file}: unreadable`); continue; }
     if (rf.version !== 1 || !rf.run || !Array.isArray(rf.coins)) { skipped.push(`${file}: not a v1 run file`); continue; }
-    if (rf.run.collectMin < minCollect) { skipped.push(`${file}: test run (${rf.run.collectMin} min discovery)`); continue; }
+    if (discoveryMin(rf.run) < minCollect) { skipped.push(`${file}: test run or stopped early (${discoveryMin(rf.run)} min discovery)`); continue; }
     if (rf.run.endedAt === null) { skipped.push(`${file}: unfinished (still recording, or crashed) — started ${iso(rf.run.startedAt)} UTC, ${rf.coins.length} coins so far`); continue; }
     const twin = seenStart.get(rf.run.startedAt);
     if (twin) { skipped.push(`${file}: same run as ${twin}`); continue; }

@@ -1,0 +1,269 @@
+
+**Simulation, not facts.** Our dev replaces each coin's real dev in the recorded curve history. Assumes: other traders don't react to our sells,
+prices are known only at the ~15 s polls, and the recorded market still includes others' reactions to the real dev's sells. What real devs actually
+won and lost, from their own transactions: `npm run deployers` (on-chain facts).
+
+Dev buy **like for like**: our dev buys exactly what each coin's real dev bought in the create tx (same tokens; cost = its SOL + fees), so the bag we replace is identical. **Results are per 1 SOL spent.** Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤30s after create, followed for the full window, real dev buy 0–any SOL.
+**140 coins** (skipped: 20 duplicate copies, 0 seen late, 0 not followed long enough, 67 other coin types, 32 below dev-buy filter).
+
+Runs:
+- test/fixtures/runs/all-types-sample.json.gz (2026-11-29T14:35Z, 77 creates, 77 tracked, 0 ws reconnects)
+- test/fixtures/runs/overlap-copy.json.gz (2026-11-29T05:40Z, 3016 creates, 806 tracked, 0 ws reconnects)
+- test/fixtures/runs/plain-sample.json.gz (2026-11-29T05:40Z, 3016 creates, 806 tracked, 0 ws reconnects)
+
+## Every coin type
+Peak = highest recorded curve progress (each coin's own starting reserves). Dev = the wallet that bought in the create tx (creator, or the deployer for holder-reward coins). Dev sold = its balance fell within 30 s.
+
+| type | coins | dev bought | peak ≥10% | peak ≥50% | completed | min to complete (median) | dev sold ≤30 s |
+|---|---|---|---|---|---|---|---|
+| plain SOL | 172 | 81.4% | 44.2% | 12.8% | 2.9% | 0.9 | 40.0% |
+| mayhem | 39 | 100.0% | 35.9% | 0.0% | 0.0% | — | 48.7% |
+| holder reward | 19 | 100.0% | 94.7% | 15.8% | 0.0% | — | 100.0% |
+| other quote | 9 | 88.9% | 22.2% | 0.0% | 0.0% | — | 37.5% |
+
+## By deployment feature (all coin types)
+What the deployer chose vs. what happened, from rules in `src/features.ts` (no API). "Others ≥ bag" = other traders' net buying ever exceeded the coin's own dev bag (without a dev buy: any net buying): below that no sell plan can win. Rows under 20 coins are noise.
+
+| coin type | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| plain SOL | 172 | 48.8% | 12.8% | 2.9% |
+| mayhem | 39 | 48.7% | 0.0% | 0.0% |
+| holder reward | 19 | 73.7% | 15.8% | 0.0% |
+| other quote | 9 | 44.4% | 0.0% | 0.0% |
+
+| dev buy | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| < 0.5 SOL | 92 | 44.6% | 3.3% | 1.1% |
+| 2–5 SOL | 54 | 57.4% | 16.7% | 0.0% |
+| 0.5–2 SOL | 40 | 60.0% | 10.0% | 0.0% |
+| no dev buy | 33 | 39.4% | 6.1% | 3.0% |
+| > 5 SOL | 12 | 66.7% | 58.3% | 25.0% |
+| dev buy (other quote) | 8 | 50.0% | 0.0% | 0.0% |
+
+| ticker used in the previous 60 min (known at launch) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| history unknown | 126 | 57.9% | 11.1% | 1.6% |
+| new ticker | 89 | 49.4% | 11.2% | 3.4% |
+| 1–4 before | 14 | 14.3% | 7.1% | 0.0% |
+| 5+ before | 10 | 20.0% | 0.0% | 0.0% |
+
+| deployer's coins in the previous 60 min (known at launch) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| history unknown | 126 | 57.9% | 11.1% | 1.6% |
+| none before | 89 | 46.1% | 11.2% | 3.4% |
+| 1–3 before | 23 | 26.1% | 0.0% | 0.0% |
+| 4+ before | 1 | 100.0% | 100.0% | 0.0% |
+
+| ticker reuse ±60 min (hindsight: counts later copycats) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| unique ticker | 154 | 52.6% | 10.4% | 1.9% |
+| 1–4 others | 60 | 51.7% | 10.0% | 1.7% |
+| 5+ others | 25 | 36.0% | 12.0% | 4.0% |
+
+| trend role (hindsight: counts later copycats) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| unique ticker | 154 | 52.6% | 10.4% | 1.9% |
+| follower | 57 | 40.4% | 3.5% | 0.0% |
+| first with ticker | 28 | 60.7% | 25.0% | 7.1% |
+
+| known memecoin ticker | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| other ticker | 235 | 51.1% | 10.6% | 2.1% |
+| reuses a known ticker | 4 | 25.0% | 0.0% | 0.0% |
+
+| deployer's coins in data (hindsight: counts later coins) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| 1 coin | 153 | 55.6% | 12.4% | 3.3% |
+| 2–4 coins | 59 | 44.1% | 8.5% | 0.0% |
+| 5+ coins | 27 | 37.0% | 3.7% | 0.0% |
+
+| deployer rank (hindsight: counts later coins) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| only coin | 153 | 55.6% | 12.4% | 3.3% |
+| deployer's later | 58 | 37.9% | 5.2% | 0.0% |
+| deployer's first | 28 | 50.0% | 10.7% | 0.0% |
+
+| spam / test name | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| normal name | 236 | 50.8% | 10.6% | 2.1% |
+| looks spam/test | 3 | 33.3% | 0.0% | 0.0% |
+
+| ticker from name | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| ticker matches name | 187 | 54.5% | 11.8% | 2.1% |
+| ticker unrelated | 52 | 36.5% | 5.8% | 1.9% |
+
+| theme (keywords) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| no keyword | 179 | 52.0% | 11.7% | 1.7% |
+| animal | 27 | 48.1% | 3.7% | 3.7% |
+| crypto/money | 22 | 50.0% | 13.6% | 4.5% |
+| celebrity | 5 | 0.0% | 0.0% | 0.0% |
+| ai/tech | 3 | 33.3% | 0.0% | 0.0% |
+| food | 2 | 100.0% | 0.0% | 0.0% |
+| politics | 1 | 100.0% | 0.0% | 0.0% |
+
+| script | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| Latin | 238 | 50.8% | 10.5% | 2.1% |
+| Latin + emoji | 1 | 0.0% | 0.0% | 0.0% |
+
+| hour (UTC) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| 04–08 UTC | 130 | 44.6% | 12.3% | 2.3% |
+| 12–16 UTC | 77 | 59.7% | 9.1% | 2.6% |
+| 08–12 UTC | 32 | 53.1% | 6.3% | 0.0% |
+
+| metadata URI | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| not recorded | 162 | 46.3% | 11.1% | 1.9% |
+| has URI | 77 | 59.7% | 9.1% | 2.6% |
+
+Bag: each coin's real dev buy; median 0.800 SOL (fees incl.) = 3.47% curve progress.
+Model: our dev replaces each coin's original dev; other traders act exactly as recorded (they do NOT react to our sells — optimistic). Everything is sold before migration.
+
+## How far coins get
+`observed` = recorded peak progress (includes the original dev's own bag). `market` = peak of other traders' net buying only; with our bag on top, the curve would sit that much higher.
+
+| progress ≥ | observed | market |
+|---|---|---|
+| 5% | 57.1% | 44.3% |
+| 10% | 49.3% | 36.4% |
+| 15% | 37.1% | 32.1% |
+| 20% | 31.4% | 28.6% |
+| 30% | 26.4% | 22.1% |
+| 40% | 18.6% | 17.1% |
+| 50% | 14.3% | 11.4% |
+| 60% | 8.6% | 8.6% |
+| 70% | 7.1% | 6.4% |
+| 80% | 5.7% | 5.0% |
+| 90% | 2.9% | 2.9% |
+| 100% | 2.9% | 2.9% |
+
+Completed (migrated): **4 / 140 = 2.9%**; minutes to complete: median 0.9, range 0.1–5.4.
+Time of peak (min): median 0.2, 90th percentile 2.7.
+
+## What the real devs did (from 15 s balance samples: a drop may be a sell or a transfer; exact facts: `npm run deployers`)
+Of 140 creators who bought in the create tx: sold/moved within 30 s **40.0%**, within 5 min 77.9%, ever 88.6%.
+Devs whose first sell came at ≥10% progress: 33; the curve climbed ≥10 more points afterwards in 9 (27.3%).
+Completion rate when the dev never sold: 12.5% (2/16); when the dev sold: 1.6% (2/124). (Correlation, not cause: devs also sell because a coin is dying.)
+Creator fees from other traders' volume (**estimate**: lower bound from net curve moves between polls, 30 bps): mean 0.046 SOL/coin.
+
+Other wallets' net buying at the first poll after create (curve progress), by the real dev's buy: heavy early buying may be the deployer's own wallets (bundle) or bots; samples can't tell.
+
+| real dev buy | coins | first poll (median s) | others' buying, median | ≥ 10 pts | ≥ 30 pts |
+|---|---|---|---|---|---|
+| < 0.5 SOL | 65 | 26 | 0.0% | 6.2% | 3.1% |
+| 0.5–2 SOL | 28 | 8 | 5.2% | 35.7% | 10.7% |
+| 2–5 SOL | 36 | 10 | 14.2% | 58.3% | 25.0% |
+| > 5 SOL | 9 | 11 | 15.0% | 55.6% | 44.4% |
+
+## All coins — top 25 of 281 strategies by mean SOL back (per 1 SOL)
+Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev buy on average if mean > 1.
+
+| strategy | mean SOL back | median | P(profit) | 90th pct | sells |
+|---|---|---|---|---|---|
+| deadline 1min | 1.257 (1.147–1.392) | 0.978 | 28% | 1.863 | 1.0 |
+| trail arm 5% drop 2pt | 1.253 (1.145–1.387) | 0.978 | 34% | 1.770 | 1.0 |
+| trail arm 10% drop 2pt | 1.250 (1.135–1.379) | 0.978 | 29% | 1.770 | 1.0 |
+| time 2×1min | 1.249 (1.139–1.370) | 0.978 | 26% | 1.902 | 1.5 |
+| trail arm 20% drop 2pt | 1.248 (1.139–1.378) | 0.978 | 26% | 1.770 | 1.0 |
+| time 4×1min | 1.234 (1.128–1.361) | 0.978 | 25% | 2.017 | 2.1 |
+| trail arm 30% drop 2pt | 1.232 (1.114–1.364) | 0.978 | 20% | 1.841 | 1.0 |
+| ladder 30%/50%/70% + trail arm 10% drop 5pt | 1.231 (1.151–1.319) | 0.978 | 29% | 1.930 | 1.3 |
+| trail arm 5% drop 5pt | 1.231 (1.130–1.350) | 0.978 | 29% | 1.770 | 1.0 |
+| trail arm 10% drop 5pt | 1.230 (1.131–1.345) | 0.978 | 29% | 1.770 | 1.0 |
+| ladder 30%/40%/50% + trail arm 10% drop 5pt | 1.230 | 0.978 | 29% | 2.115 | 1.2 |
+| ladder 50%/70%/90% + trail arm 10% drop 5pt | 1.229 | 0.978 | 29% | 1.868 | 1.2 |
+| ladder 50%/60%/70% + trail arm 10% drop 5pt | 1.229 | 0.978 | 29% | 2.009 | 1.1 |
+| ladder 30%/50%/70%/90% + trail arm 10% drop 5pt | 1.229 | 0.978 | 30% | 1.804 | 1.3 |
+| ladder 30%/50%/70% + trail arm 20% drop 5pt | 1.228 | 0.978 | 27% | 1.930 | 1.3 |
+| trail arm 20% drop 5pt | 1.227 | 0.978 | 26% | 1.770 | 1.0 |
+| ladder 30%/40%/50% + trail arm 20% drop 5pt | 1.227 | 0.978 | 27% | 2.115 | 1.2 |
+| ladder 30%/40%/50%/60% + trail arm 10% drop 5pt | 1.227 | 0.978 | 30% | 2.006 | 1.3 |
+| ladder 50%/70%/90% + trail arm 20% drop 5pt | 1.226 | 0.978 | 27% | 1.868 | 1.2 |
+| ladder 50%/60%/70% + trail arm 20% drop 5pt | 1.226 | 0.978 | 26% | 2.009 | 1.1 |
+| ladder 30%/40%/50% + trail arm 10% drop 10pt | 1.226 | 0.978 | 27% | 2.115 | 1.2 |
+| ladder 30%/50%/70%/90% + trail arm 20% drop 5pt | 1.226 | 0.978 | 28% | 1.804 | 1.3 |
+| ladder 30%/40%/50% + trail arm 20% drop 10pt | 1.225 | 0.978 | 27% | 2.115 | 1.2 |
+| all-at 30% | 1.225 | 0.978 | 26% | 1.923 | 1.0 |
+| ladder 40%/45%/50%/55% | 1.224 | 0.978 | 21% | 2.229 | 1.1 |
+
+### Best of each family
+
+| strategy | mean SOL back | median | P(profit) | 90th pct | sells |
+|---|---|---|---|---|---|
+| hold-to-end | 0.994 | 0.978 | 9% | 0.994 | 1.0 |
+| all-at 30% | 1.225 | 0.978 | 26% | 1.923 | 1.0 |
+| ladder 40%/45%/50%/55% | 1.224 | 0.978 | 21% | 2.229 | 1.1 |
+| ladder 30%/40%/50% w=1:2:3 | 1.223 | 0.978 | 26% | 2.175 | 1.2 |
+| trail arm 5% drop 2pt | 1.253 | 0.978 | 34% | 1.770 | 1.0 |
+| ladder 30%/50%/70% + trail arm 10% drop 5pt | 1.231 | 0.978 | 29% | 1.930 | 1.3 |
+| time 2×1min | 1.249 | 0.978 | 26% | 1.902 | 1.5 |
+| ladder 30%/40%/50% + deadline 5min | 1.222 | 0.978 | 27% | 2.127 | 1.2 |
+| deadline 1min | 1.257 | 0.978 | 28% | 1.863 | 1.0 |
+| recover-cost at 30% + trail arm 30% drop 5pt | 1.224 | 0.978 | 26% | 1.819 | 1.3 |
+| mcap-ladder 40/60/80/100 SOL | 1.188 | 0.978 | 30% | 1.920 | 1.4 |
+| ladder 30%/40%/50% + stop-loss 80% | 1.220 | 0.978 | 26% | 2.127 | 1.2 |
+
+### Top 10 by P(profit) (the goal metric: the share of coins where the dev gets back more than it spent)
+
+| strategy | P(profit) (90% CI) | mean SOL back | median | 10th pct | sells |
+|---|---|---|---|---|---|
+| ladder 10%/15%/20%/25%/30% | 35.0% (29%–42%) | 1.148 | 0.978 | 0.978 | 1.5 |
+| ladder 10%/15%/20%/25% | 35.0% (29%–42%) | 1.133 | 0.978 | 0.978 | 1.4 |
+| trail arm 5% drop 2pt | 34.3% (28%–41%) | 1.253 | 0.978 | 0.978 | 1.0 |
+| ladder 20%/40%/60%/80% + trail arm 10% drop 5pt | 33.6% (27%–40%) | 1.203 | 0.978 | 0.978 | 1.4 |
+| ladder 10%/20%/30% w=1:2:3 | 33.6% (27%–40%) | 1.165 | 0.978 | 0.978 | 1.4 |
+| ladder 10%/20%/30%/40% | 33.6% (27%–40%) | 1.152 | 0.978 | 0.978 | 1.5 |
+| ladder 15%/35%/55%/75%/95% | 33.6% (27%–40%) | 1.146 | 0.978 | 0.978 | 1.6 |
+| ladder 10%/20%/30% | 33.6% (27%–40%) | 1.134 | 0.978 | 0.978 | 1.5 |
+| ladder 10%/20%/30%/40% w=4:3:2:1 | 33.6% (27%–40%) | 1.125 | 0.978 | 0.978 | 1.5 |
+| ladder 10%/20%/30% w=3:2:1 | 33.6% (27%–40%) | 1.108 | 0.978 | 0.978 | 1.5 |
+
+### Reference points
+
+| strategy | mean SOL back | median | P(profit) | 90th pct | sells |
+|---|---|---|---|---|---|
+| sell-immediately | 0.972 | 0.978 | 0% | 0.978 | 1.0 |
+| hold-to-end | 0.994 | 0.978 | 9% | 0.994 | 1.0 |
+| all-at 20% | 1.166 | 0.978 | 29% | 1.716 | 1.0 |
+| all-at 50% | 1.222 | 0.978 | 19% | 2.175 | 1.0 |
+| all-at 90% | 1.103 | 0.978 | 8% | 0.988 | 1.0 |
+| ladder 30%/50%/70%/90% | 1.154 | 0.978 | 26% | 1.653 | 1.3 |
+
+## Out-of-sample check (rank on the first 70 coins, score on the later 70)
+With hundreds of strategies, the in-sample winner is partly luck. Trust strategies that stay near the top on the later coins.
+
+| strategy | train mean | test mean | test P(profit) | test rank |
+|---|---|---|---|---|
+| deadline 1min | 1.393 | 1.122 | 30% | 89 |
+| trail arm 5% drop 2pt | 1.385 | 1.121 | 29% | 93 |
+| trail arm 10% drop 2pt | 1.381 | 1.120 | 27% | 96 |
+| trail arm 20% drop 2pt | 1.379 | 1.118 | 23% | 99 |
+| time 2×1min | 1.365 | 1.133 | 27% | 50 |
+| trail arm 30% drop 2pt | 1.362 | 1.103 | 19% | 151 |
+| trail arm 5% drop 5pt | 1.352 | 1.110 | 24% | 131 |
+| trail arm 10% drop 5pt | 1.351 | 1.110 | 26% | 126 |
+| trail arm 20% drop 5pt | 1.350 | 1.105 | 23% | 143 |
+| ladder 50%/60%/70% + trail arm 10% drop 5pt | 1.347 | 1.110 | 26% | 124 |
+| ladder 50%/60%/70% + trail arm 20% drop 5pt | 1.346 | 1.106 | 23% | 142 |
+| ladder 50%/55% | 1.339 | 1.105 | 16% | 144 |
+| ladder 50%/70%/90% + trail arm 10% drop 5pt | 1.338 | 1.120 | 27% | 95 |
+| all-at 50% | 1.337 | 1.106 | 16% | 140 |
+| ladder 50%/70%/90% + trail arm 20% drop 5pt | 1.337 | 1.115 | 24% | 110 |
+
+By P(profit) (the goal metric): rank on the earlier coins, score on the later ones.
+
+| strategy | train P(profit) | test P(profit) (90% CI) | test mean | test rank by P(profit) |
+|---|---|---|---|---|
+| trail arm 5% drop 2pt | 40.0% | 28.6% (21%–38%) | 1.121 | 26 |
+| ladder 10%/15%/20%/25%/30% | 38.6% | 31.4% (23%–41%) | 1.127 | 3 |
+| ladder 10%/15%/20%/25% | 38.6% | 31.4% (23%–41%) | 1.122 | 4 |
+| ladder 20%/40%/60%/80% + trail arm 10% drop 5pt | 37.1% | 30.0% (22%–40%) | 1.133 | 18 |
+| ladder 20%/30%/40%/50% + trail arm 10% drop 5pt | 37.1% | 27.1% (19%–37%) | 1.151 | 48 |
+| ladder 20%/40%/60% + trail arm 10% drop 5pt | 37.1% | 27.1% (19%–37%) | 1.137 | 53 |
+| ladder 20%/30%/40% + trail arm 10% drop 5pt | 37.1% | 27.1% (19%–37%) | 1.157 | 45 |
+| ladder 10%/20%/30% w=1:2:3 | 37.1% | 30.0% (22%–40%) | 1.135 | 17 |
+| ladder 20%/40%/60%/80% + trail arm 20% drop 5pt | 35.7% | 28.6% (21%–38%) | 1.129 | 25 |
+| ladder 20%/30%/40%/50% + deadline 5min | 35.7% | 25.7% (18%–35%) | 1.134 | 90 |

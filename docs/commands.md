@@ -1,0 +1,181 @@
+# Commands: what each does, when to use it, in what order
+
+Everything here is read-only on Solana: no command signs or sends a transaction.
+Commands marked **RPC** call mainnet and use `SOLANA_RPC_URL` from your shell (never paste the URL into chat or files). **Several endpoints:** also set
+`SOLANA_RPC_URL_2`, `SOLANA_RPC_URL_3`, … (or put several URLs in `SOLANA_RPC_URL`, comma-separated): every command then shares its requests across
+all of them (faster endpoints get more; a rate-limited or failing one is skipped until it recovers), and the collector listens on every websocket at once. Commands marked **offline** need no network.
+Pass options after `--`, e.g. `npm run backtest -- --dev-buy 2`.
+
+## Quick order
+
+| When | Run, in this order |
+|---|---|
+| Once, after cloning | `npm ci` → `git config core.hooksPath .githooks` → `npm run check` |
+| A GitHub run finished (the usual case) | `/new-run` in Claude Code (or by hand: `npm run refresh`, then read the reports) |
+| GitHub Actions isn't running (between scheduled runs, or Actions is down/failing) | `npm run local` (does both workflows' jobs on your computer) → `/new-run` |
+| Only the ledger part (e.g. the `ledger` workflow failed) | `npm run local -- ledger` → `/new-run` |
+| Before every commit | `npm run check` |
+| You changed results on purpose (strategy, feature, parser) | `npm run check` → review the diff → `npm run check -- --update` → commit with the new `test/expected/` files |
+| You suspect the Pump fee or curve math changed | `npm run curve` |
+
+## The data flow
+
+```
+GitHub Actions: collect ──► runs/<id>.json.gz ──► (triggers) ledger ──► ledgers/<id>.json.gz      (both on the `data` branch)
+your terminal:  npm run collect ──► data/<start>.json ──► npm run push-data ──► runs/local-<id>.json.gz
+
+npm run fetch-data   data branch ──► ./data/*.json.gz and ./data/ledgers/*.json.gz
+npm run backtest     ./data runs ──► reports/<ts>.md            (SIMULATION of our strategies)
+npm run deployers    ./data/ledgers + runs ──► reports/deployers-<ts>.md, data/deployers.json   (ON-CHAIN FACTS about real devs)
+npm run early-buyers runs ──► data/early/<id>.json ──► push-data ──► early/<id>.json.gz   (by hand or the manual workflow: RPC-heavy)
+npm run early-report ./data/early + ledgers ──► reports/early-<ts>.md   (ON-CHAIN FACTS: who bought in the first seconds)
+npm run refresh      fetch-data + health check + backtest + deployers (+ early-report if early data exists), in one go
+```
+
+## Running the GitHub jobs on your computer: `npm run local`
+
+When GitHub Actions isn't running (between the scheduled runs, Actions down or failing, or you want more data), one command does the same jobs
+on your computer, in the same order, and puts the results on the same `data` branch:
+
+| Command | Does (in order) | Takes |
+|---|---|---|
+| `npm run local` | collect → push the run → fetch → ledger → push the ledgers (both workflows) | ~5 h + the ledger |
+| `npm run local -- collect` | collect → push the run (the `collect` workflow) | ~5 h |
+| `npm run local -- ledger` | fetch → ledger → push the ledgers (the `ledger` workflow) | minutes to an hour |
+
+**Before it starts**, it checks and prints: the RPC host (warns if `SOLANA_RPC_URL` isn't set: the public RPC drops coins and throttles the ledger),
+whether a GitHub `collect` or `ledger` run is going on right now (via `gh`; overlapping is safe: duplicate coins are dropped and ledgers merge per coin,
+it is just double work), and whether it can push to the `data` branch (your SSH key loaded). If it can't push, it stops before
+recording for 5 hours; load your key (`ssh-add`) or pass `--no-push` and run `npm run push-data` later.
+
+**While it runs:** keep the terminal open and the computer on power. The collector runs under `systemd-inhibit`, so the computer doesn't go to sleep
+(closing a laptop lid may still suspend it, depending on your system settings).
+**Ctrl-C once** stops collecting early: the run is saved as finished and the next steps (push, ledger) still run. A run stopped with less than 30 minutes
+of discovery counts as a test run and isn't pushed or used. **Ctrl-C twice** aborts everything.
+
+**Options:** `--collect-min 180`, `--follow-min 120` (same defaults as GitHub), `--no-push` (keep everything in `./data`),
+`--ledger-args="--limit 50"` (extra options for `npm run ledger`; write it with `=`, since the value starts with `--`).
+
+**Afterwards:** `/new-run` in Claude Code (or `npm run refresh`) builds the reports and updates `FINDINGS.md`, exactly as after a GitHub run.
+Your run is stored as `runs/local-YYYYMMDD-HHMM.json.gz`; the GitHub `ledger` workflow also picks it up on its next run.
+
+Example, a shorter 2 h + 1 h run in the evening: `npm run local -- --collect-min 120 --follow-min 60`.
+
+## Every command
+
+### `npm run refresh` (RPC-free, needs network for git): after a run finished
+**Does:** fetches the `data` branch, picks the full runs (finished, ≥ 30 min of discovery), prints a health table (websocket gaps, short runs, no coins),
+backtests them → `reports/<ts>.md`, builds the real-dev report if ledgers exist → `reports/deployers-<ts>.md`, and names the previous reports to compare with.
+**When:** each time a collect run finishes (GitHub or local). `/new-run` runs it for you and then updates `FINDINGS.md`.
+**Options:** `--no-fetch` (use what is already in `./data`), `--min-collect 30` (minimum discovery minutes for a run to count as full).
+
+### `/new-run` (Claude Code skill)
+**Does:** `npm run refresh`, then checks run health, compares the new reports with the previous ones, and writes what changed into `FINDINGS.md` and the CLAUDE.md status,
+keeping facts (ledger) and simulation (backtest) apart.
+**When:** after every finished run, ideally once the `ledger` workflow has also run for it (it starts automatically when `collect` completes).
+
+### `npm run fetch-data` (offline on Solana, uses git): get the shared data
+**Does:** copies every run file (`runs/*.json.gz`) and ledger (`ledgers/*.json.gz`) from the `data` branch into `./data` and `./data/ledgers`.
+Uses your SSH remote, falls back to public HTTPS. Never writes to the branch.
+**When:** before a manual `backtest`, `ledger` or `deployers` run. (`refresh` already does it.)
+
+### `npm run local` (RPC + git): the GitHub jobs on your computer
+See the section above. The commands below are its building blocks; use them on their own when you need one step.
+
+### `npm run collect` (RPC): record new coins yourself
+**Does:** watches mainnet for every new Pump coin (websocket), then polls each coin's curve and its dev's balance every 15 s. Writes `data/<start>.json`
+(snapshot every 60 s, and on Ctrl-C).
+**When:** to add data between the scheduled GitHub runs (Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00 UTC; each ~5 h).
+Keep the machine awake for the whole run (`npm run local -- collect` does that for you, and pushes). Ctrl-C saves the run as finished.
+**Options:** `--collect-min 180` (how long to discover new coins), `--follow-min 120` (how long to follow each coin), `--poll-sec 15`, `--out data/x.json`.
+For a quick smoke test: `--collect-min 5 --follow-min 5` (too short to be used by `refresh` or `push-data`).
+
+### `npm run push-data` (git, needs your SSH key): share your local data
+**Does:** uploads finished local runs (`data/*.json`, ≥ 30 min) as `runs/local-YYYYMMDD-HHMM.json.gz`, and local ledgers (`data/ledgers/*.json`)
+as `ledgers/<id>.json.gz`, merged per coin with the copy already there (newer facts are never replaced). Refuses a file containing a URL or API key.
+Your checkout and branches are untouched (it uses a temporary worktree).
+**When:** after a local `collect` finished, or after a local `ledger` run.
+**Options:** `--dry-run` (show what would be pushed), `--include-unfinished`, `--min-collect 30`, `--remote origin`.
+
+### `npm run ledger` (RPC with transaction history, e.g. Helius): fetch the real devs' transactions
+**Does:** for each coin of the full runs in `./data`, fetches every transaction of the coin's own dev wallets for that coin (create, buys, sells, transfers)
+and stores them as facts in `data/ledgers/<run id>.json`. Incremental: a re-run asks only for newer transactions. Re-checks coins younger than 7 days,
+and coins whose dev still holds tokens (or moved them) up to 30 days. Prints the RPC call count (~4 per new coin).
+**When:** normally never by hand: the `ledger` GitHub workflow runs it after every collect run and daily at 12:00 UTC. Run it yourself only to get facts
+sooner or to backfill; then `push-data` so the workflow and you share them.
+**Options:** `[run files…]` (default: the full runs in `./data`), `--since-days 7`, `--settle-days 30`, `--concurrency N` (default 8 per endpoint, 1 on the public RPC), `--limit N` (test on a few coins),
+`--max-minutes M` (stop taking new coins after M minutes and save; the next run continues),
+`--out-dir data/ledgers`, `--refetch` (parse everything again from scratch: only after a parser change in `src/ledger-core.ts`).
+
+### `npm run deployers` (offline): what real devs actually won and lost
+**Does:** from the ledgers, the outcome of every launch (win, loss, open, moved, no trade, unresolved, skipped), how winners and losers traded,
+win rate by launch feature, and the most and least profitable deployers. Writes `reports/deployers-<ts>.md` and `data/deployers.json` (rebuilt every time).
+Facts only: nothing estimated or simulated.
+**When:** after new ledgers arrived (`refresh` runs it for you), or to look at a subset.
+**Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data` (run files for coin type and features; repeatable), `--min-launches 3`
+(closed launches for a deployer to be ranked), `--no-report` (print only).
+
+### `npm run early-buyers` (RPC with transaction history): who bought in the first seconds
+**Does:** for plain SOL coins whose real dev bought `--min-dev-sol`–`--max-dev-sol` SOL (default 2–5), every Pump trade in the first `--window-sec`
+(default 15) seconds, read from the bonding curve's own transactions; for the `--max-buyers` (12) largest other buyers and the deployer, who last sent them
+SOL before their buy (one hop); for buyers linked to the deployer, what they made or lost on the coin. Writes `data/early/<run id>.json`; coins already
+fetched are skipped (a coin's first seconds never change). Facts only; the labels (linked or not) are derived later by the report.
+**When:** by decision of the owner (it is RPC-heavy: roughly 30 requests for a quiet coin and 300–600 for a busy one, whose first seconds carry hundreds
+of bots' transactions that succeed without trading). Then `npm run push-data` to share the file, and `npm run early-report`.
+**Options:** `[run files]` (default: the full runs in `./data`), `--min-dev-sol 2 --max-dev-sol 5`, `--sample N` (the same N coins every time),
+`--window-sec 15`, `--max-txs 600` (per coin; a busy coin beyond it is covered for fewer seconds: `coveredSec`), `--max-buyers 12`, `--funding-txs 3`,
+`--max-pages 20` (curve signature pages of 1,000), `--no-outcomes`, `--mint <address>` (repeatable: only these coins), `--concurrency N`, `--limit N`,
+`--max-minutes M`, `--refetch`, `--out-dir data/early`.
+
+### `npm run early-report` (offline): what the early buyers were
+**Does:** joins the early-buyer files with the ledgers: who bought in the window by label (in the create tx, signed/paid by a dev wallet, funded by a dev
+wallet, same funder as the deployer, sharing a funder with another early buyer, no link found, not checked), by slot after the create; the real devs'
+win rate for bundled launches vs launches with no linked early buyer (and by how much unlinked buying they got); the whole bundle's result vs the dev
+wallets' alone; repeat early buyers across unrelated deployers (likely bots that would buy ours too); fresh wallets. Writes `reports/early-<ts>.md`.
+"No link found" is not proof of independence (one hop, the newest few transactions).
+**Options:** `[early files/dirs]` (default `data/early`), `--ledgers data/ledgers` (repeatable), `--no-report`.
+
+### `npm run backtest` (offline): simulate our own sell strategies
+**Does:** replays the recorded coins with our dev in place of the real one, for all 281 strategies: mean, median, P(profit), bootstrap CI, out-of-sample rank,
+and win rate by launch feature → `reports/<ts>.md`. A **simulation** (others don't react to our sells), not facts.
+**When:** after adding a strategy or feature, or to try another dev-buy size. Pass the full runs explicitly: a bare `npm run backtest` also reads
+the 10-minute test runs in `./data` (`refresh` picks the full ones for you).
+**Options:** `[files/dirs]`, `--dev-buy 1` (SOL) or `--dev-buy real` (like for like: our dev buys what each coin's real dev bought; results per 1 SOL spent;
+report `reports/<ts>-real.md`), `--min-dev-sol 0`, `--max-dev-sol X` (score one band of real dev buys), `--max-lag 30` (s between create and first sighting),
+`--top 25`, `--seed 1`, `--no-report`. The report ranks strategies by mean and by P(profit) (the goal metric), each with an out-of-sample check.
+Example, the 2–5 SOL like-for-like band: `npm run backtest -- data/20261129-0540.json.gz data/20261129-1846.json.gz data/20261130-0224.json.gz data/20261130-1205.json.gz --dev-buy real --min-dev-sol 2 --max-dev-sol 5`.
+Example: `npm run backtest -- data/20261129-0540.json.gz --dev-buy 2`.
+
+### `npm run check` (offline): verify everything
+**Does:** (1) typecheck, (2) the safety-hook tests, (3) curve math vs the Pump SDK on a saved snapshot, (4) backtest regression, (5) ledger parser on
+5 real transactions, (6) real-dev report regression. A failure lists the changed lines.
+**When:** before every commit, and after any code change.
+**Options:** `--update`: rewrite the `test/expected/` files. Only after a change you meant (review the diff first), and commit them with the change.
+
+### `npm run curve` (RPC): check the curve math live
+**Does:** compares `src/curve.ts` with the Pump SDK on fresh mainnet fee parameters (5 buys, 196 sells must match to the lamport), then prints the bag-value table.
+**When:** if Pump changes its fees or curve, or results look off. `check` does the same on the saved snapshot.
+
+### `npm run typecheck` (offline)
+**Does:** `tsc` only. **When:** quick check while editing (`check` includes it; the Claude Code hook runs it after every edit to `src/`).
+
+### `bash .claude/hooks/test.sh` (offline)
+**Does:** tests the guard hook's allow/deny patterns. **When:** after changing `.claude/hooks/patterns.cjs` (`check` includes it).
+
+## GitHub Actions (on github.com → Actions)
+
+| Workflow | Runs | By hand | Writes |
+|---|---|---|---|
+| `collect` | daily at rotating UTC times (see above), ~5 h | **Run workflow** (choose minutes) | `runs/<id>.json.gz` on `data` |
+| `ledger` | after every `collect` run, daily at 12:00 UTC | **Run workflow**; `args` box for extra options, e.g. `--refetch` or `--limit 100` | `ledgers/<id>.json.gz` on `data` |
+| `early-buyers` | never on its own (RPC-heavy: the owner decides) | **Run workflow**; `args` box, default `--min-dev-sol 2 --max-dev-sol 5` | `early/<id>.json.gz` on `data` |
+
+All need the `SOLANA_RPC_URL` secret (`SOLANA_RPC_URL_2`, `_3`: optional extra endpoints that share the work). Step-by-step: `docs/github-actions.md`.
+
+## A typical week
+
+1. GitHub `collect` runs on schedule; `ledger` follows it automatically.
+2. When both are done: `/new-run` (or `npm run refresh`) → read the new `reports/`, `FINDINGS.md` gets updated.
+3. Optional, or when GitHub isn't running: `npm run local` at another time of day, then `/new-run`.
+4. Code changes: `npm run check` before each commit; `-- --update` only for intended result changes.
+5. Daily 12:00 UTC: `ledger` re-checks recent and still-open coins, so outcomes settle over the following days; the next `/new-run` picks them up.

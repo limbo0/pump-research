@@ -28,11 +28,24 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
    (recompute only if the owner asks: the report doesn't print it).
 3. **Strategy ranking:** is the top strategy the same? Do the top 10's 90% CIs still overlap (then there is no winner, whatever the order)?
    **The out-of-sample table is what counts:** a strategy that leads in-sample but drops on the later half is overfit. Say which ones held.
-4. **Launch features:** which "others ≥ bag" gaps grew, shrank or flipped. Ignore groups under 20 coins.
+4. **Launch features:** which "others ≥ bag" gaps grew, shrank or flipped. Ignore groups under 20 coins. Only the **known at launch** features
+   (`ticker used in the previous 60 min`, `deployer's coins in the previous 60 min`, dev buy, name/ticker, hour) can become launch rules; the ones marked
+   *hindsight* count later coins (copycats of a coin that pumped) and only describe.
+4b. **Like for like** (since 2026-11-30): run `npm run backtest -- <the full runs> --dev-buy real --min-dev-sol 2 --max-dev-sol 5` (→ `reports/<ts>-real.md`)
+   and compare the top by P(profit) and its out-of-sample row with the previous `-real` report and FINDINGS.md → "Like for like". Also check the
+   "others' buying at the first poll" table: until "early buyers" (docs/roadmap.md) is done, that early buying may be bundles, so the win rate is not achievable.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
 6. **Real devs' wins and losses** (`reports/deployers-<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
    (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
-   Check its **Data quality** section first: the formula check must show 0 above 0, and unresolved launches should be few. Open launches are not losses.
+   Check its **Data quality** section first: the formula check must show 0 above 0 where closes are recorded (older txs: the largest gap no more than ~0.003 SOL,
+   the rent of a few closed accounts), and unresolved launches should be few (33 of 13,018 on 2026-12-01). Open launches are not losses.
+   Then the **Plain SOL: dev buy size and bundles** table: the real win rate by buy size with and without co-buyers in the create tx (a bundle).
+   Compare it with the like-for-like simulation (step 4b): where they disagree, the facts win; quote the no-co-buyers rate as the achievable-side number.
+7. **Early buyers** (`reports/early-<new>.md`, on-chain facts; only if `data/early` exists: `npm run early-buyers` is run by the owner's decision, never by you
+   on full runs): check Coverage first (coins covered for fewer seconds than the window, share of early SOL whose buyers were checked). Then: the share of
+   early buying that is linked, the real devs' win rate for launches with **no linked early buyer** (the number closest to what we could achieve) and by
+   unlinked buying, the bundles' whole result vs the dev wallets' alone, and repeat early buyers across unrelated deployers (likely bots that would buy
+   ours too). "No link found" is not proof of independence: say so whenever you quote it.
 
 ## 3. Write it down
 - **FINDINGS.md:** add a dated section under "Backtest results" (date, runs, coins, report path), with what changed and what held, in short tables.
@@ -45,7 +58,8 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
   - keep facts and simulation apart: real-dev outcomes come from the ledger (facts); strategy results are a simulation; say which a number is;
   - overlapping CIs mean "no winner yet", not a ranking;
   - feature groups are correlations from other people's coins, not causes; under 20 coins is noise;
-  - the model's known biases (no reaction to our sells, 15 s polling, dev buys possibly bundled) still apply: repeat them when they affect a conclusion.
+  - the model's known biases (no reaction to our sells, 15 s polling, dev buys possibly bundled) still apply: repeat them when they affect a conclusion;
+  - one run can mislead: P(profit) of the same plan ranged 29–45% between runs (2026-11-30). Compare per run before calling a change.
 
 ## 4. Verify and report
 - Run `npm run check`. It doesn't use the new data, so it must still pass; if it fails, something in the code changed: report that first.

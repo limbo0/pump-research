@@ -1,5 +1,7 @@
 // Backtest every registered strategy on recorded coins. Offline: reads data files only.
-//   npm run backtest -- [files or dirs...] [--dev-buy 1] [--min-dev-sol 0] [--max-lag 30] [--top 25] [--no-report]
+//   npm run backtest -- [files or dirs...] [--dev-buy 1|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--no-report]
+// --dev-buy real: "like for like": our dev buys exactly what each coin's real dev bought in the create tx (same tokens, same SOL + fees), so the replaced
+// bag equals the real one and other traders' recorded trading stays consistent with the bag they saw. Results are per 1 SOL spent. Coins without a dev buy are skipped.
 // Default input: ./data (fetch with `npm run fetch-data`). Writes reports/<UTC timestamp>.md.
 import { parseArgs } from "node:util";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -12,10 +14,10 @@ import type { CoinRecord, RunFile } from "./types";
 import { type Features, computeFeatures } from "./features";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
-  "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-lag": { type: "string", default: "30" },
+  "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-dev-sol": { type: "string" }, "max-lag": { type: "string", default: "30" },
   top: { type: "string", default: "25" }, "no-report": { type: "boolean", default: false }, seed: { type: "string", default: "1" },
 } });
-const DEV_BUY = Number(a["dev-buy"]), MIN_DEV = Number(a["min-dev-sol"]), MAX_LAG = Number(a["max-lag"]), TOP = Number(a.top);
+const REAL = a["dev-buy"] === "real", DEV_BUY = REAL ? 1 : Number(a["dev-buy"]), MIN_DEV = Number(a["min-dev-sol"]), MAX_DEV = a["max-dev-sol"] ? Number(a["max-dev-sol"]) : Infinity, MAX_LAG = Number(a["max-lag"]), TOP = Number(a.top);
 
 function walk(p: string): string[] {
   if (!existsSync(p)) return [];
@@ -25,7 +27,7 @@ function walk(p: string): string[] {
 const files = (positionals.length ? positionals : ["data"]).flatMap(walk).sort();
 if (!files.length) { console.error("no data files (run `npm run fetch-data`, or pass files)"); process.exit(1); }
 
-interface Item { coin: CoinRecord; curve: Curve; bag0: number; run: string }
+interface Item { coin: CoinRecord; curve: Curve; bag0: number; run: string; cost: number } // cost: SOL our dev spends (fees incl.)
 const items: Item[] = [];
 // Coin type, with the collector's precedence. Files without type fields hold only plain coins.
 const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So11111111111111111111111111111111111111112"]);
@@ -36,7 +38,7 @@ let bagFrac = 0.0431; // our bag as a share of curve progress (set from the run 
 let skipped = { dup: 0, lag: 0, short: 0, otherType: 0, devSol: 0 };
 const runs: string[] = [];
 // Load every copy of every coin first: overlapping runs (local + GitHub Actions, or the same run as .json and .json.gz) record the same mint twice.
-interface Copy extends Item { fullWindow: boolean }
+interface Copy extends Omit<Item, "cost"> { fullWindow: boolean }
 const copies = new Map<string, Copy[]>();
 for (const f of files) {
   const raw = readFileSync(f);
@@ -62,14 +64,15 @@ for (const cs of copies.values()) {
   if (!fullWindow) { skipped.short++; continue; }
   allTypes.push(coin);
   if (coinType(coin) !== "plain SOL") { skipped.otherType++; continue; } // curve math + strategies: plain SOL coins only
-  if (coin.devSol0 < MIN_DEV) { skipped.devSol++; continue; }
-  items.push({ coin, curve, bag0, run });
+  if (coin.devSol0 < MIN_DEV || coin.devSol0 > MAX_DEV || (REAL && !(coin.devSol0 > 0 && coin.devTokens0 > 0))) { skipped.devSol++; continue; }
+  items.push(REAL ? { coin, curve, bag0: coin.devTokens0, run, cost: curve.firstBuyCost(coin.devSol0) } : { coin, curve, bag0, run, cost: DEV_BUY });
 }
 items.sort((x, y) => x.coin.t0 - y.coin.t0);
 const out: string[] = [];
 const log = (s = "") => { console.log(s); out.push(s); };
 const pc = (x: number, d = 1) => `${(x * 100).toFixed(d)}%`;
 const f3 = (x: number) => x.toFixed(3);
+const q = (xs: number[], f: number) => { const s = [...xs].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * f))]; };
 
 log(`# Dev sell-strategy backtest — ${new Date().toISOString().slice(0, 16)}Z`);
 log();
@@ -77,7 +80,9 @@ log("**Simulation, not facts.** Our dev replaces each coin's real dev in the rec
 log("prices are known only at the ~15 s polls, and the recorded market still includes others' reactions to the real dev's sells. What real devs actually");
 log("won and lost, from their own transactions: `npm run deployers` (on-chain facts).");
 log();
-log(`Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL.`);
+log(REAL
+  ? `Dev buy **like for like**: our dev buys exactly what each coin's real dev bought in the create tx (same tokens; cost = its SOL + fees), so the bag we replace is identical. **Results are per 1 SOL spent.** Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, real dev buy ${MIN_DEV}–${MAX_DEV === Infinity ? "any" : MAX_DEV} SOL.`
+  : `Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL${MAX_DEV === Infinity ? "" : ` and ≤ ${MAX_DEV} SOL`}.`);
 log(`**${items.length} coins** (skipped: ${skipped.dup} duplicate copies, ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);
 log();
 log("Runs:"); for (const r of runs) log(`- ${r}`);
@@ -101,9 +106,10 @@ log("Runs:"); for (const r of runs) log(`- ${r}`);
   const feats = computeFeatures(allTypes);
   // "Others bought ≥ our bag": other traders' net buying ever exceeded the curve share a DEV_BUY bag takes (≈4.3 pts for 1 SOL).
   // Below that, no sell plan can profit, so it's the share of launches where a win was possible at all.
-  const othersBeatBag = (c: CoinRecord) => c.completeAt !== null || c.samples.some((s) => s[1] < 1 && s[1] - s[2] / c.r0! > bagFrac);
+  const bagOf = (c: CoinRecord) => REAL ? c.devTokens0 / c.r0! : bagFrac; // like for like: each coin's own dev bag
+  const othersBeatBag = (c: CoinRecord) => c.completeAt !== null || c.samples.some((s) => s[1] < 1 && s[1] - s[2] / c.r0! > bagOf(c));
   log(); log("## By deployment feature (all coin types)");
-  log(`What the deployer chose vs. what happened, from rules in \`src/features.ts\` (no API). "Others ≥ bag" = other traders' net buying ever exceeded our ${DEV_BUY} SOL bag (${pc(bagFrac)} progress): below that no sell plan can win. Rows under 20 coins are noise.`);
+  log(`What the deployer chose vs. what happened, from rules in \`src/features.ts\` (no API). "Others ≥ bag" = other traders' net buying ever exceeded ${REAL ? "the coin's own dev bag (without a dev buy: any net buying)" : `our ${DEV_BUY} SOL bag (${pc(bagFrac)} progress)`}: below that no sell plan can win. Rows under 20 coins are noise.`);
   const table = (title: string, key: (f: Features, c: CoinRecord) => string) => {
     const groups = new Map<string, CoinRecord[]>();
     for (const c of allTypes) { const k = key(feats.get(c.mint)!, c); groups.set(k, [...(groups.get(k) ?? []), c]); }
@@ -113,11 +119,13 @@ log("Runs:"); for (const r of runs) log(`- ${r}`);
   };
   table("coin type", (_, c) => coinType(c));
   table("dev buy", (f) => f.devBuy);
-  table("ticker reuse (±60 min)", (f) => f.tickerReuse);
-  table("trend role", (f) => f.trendRole);
+  table("ticker used in the previous 60 min (known at launch)", (f) => f.tickerBefore);
+  table("deployer's coins in the previous 60 min (known at launch)", (f) => f.deployerBefore);
+  table("ticker reuse ±60 min (hindsight: counts later copycats)", (f) => f.tickerReuse);
+  table("trend role (hindsight: counts later copycats)", (f) => f.trendRole);
   table("known memecoin ticker", (f) => f.knownTicker ? "reuses a known ticker" : "other ticker");
-  table("deployer's coins in data", (f) => f.deployerCoins);
-  table("deployer rank", (f) => f.deployerRank);
+  table("deployer's coins in data (hindsight: counts later coins)", (f) => f.deployerCoins);
+  table("deployer rank (hindsight: counts later coins)", (f) => f.deployerRank);
   table("spam / test name", (f) => f.spam ? "looks spam/test" : "normal name");
   table("ticker from name", (f) => f.tickerMatch ? "ticker matches name" : "ticker unrelated");
   table("theme (keywords)", (f) => f.theme);
@@ -128,7 +136,8 @@ log("Runs:"); for (const r of runs) log(`- ${r}`);
 if (!items.length) process.exit(0);
 const ex = items[0];
 log();
-log(`Bag: ${(ex.bag0 / 1e6).toLocaleString("en-US")} tokens = ${pc(ex.bag0 / Number(ex.curve.supply), 2)} of supply = ${pc(ex.bag0 / ex.curve.r0, 2)} curve progress.`);
+if (REAL) log(`Bag: each coin's real dev buy; median ${f3(q(items.map((i) => i.cost), 0.5))} SOL (fees incl.) = ${pc(q(items.map((i) => i.bag0 / i.curve.r0), 0.5), 2)} curve progress.`);
+else log(`Bag: ${(ex.bag0 / 1e6).toLocaleString("en-US")} tokens = ${pc(ex.bag0 / Number(ex.curve.supply), 2)} of supply = ${pc(ex.bag0 / ex.curve.r0, 2)} curve progress.`);
 log("Model: our dev replaces each coin's original dev; other traders act exactly as recorded (they do NOT react to our sells — optimistic). Everything is sold before migration.");
 
 // ---- population ----
@@ -139,7 +148,6 @@ const peakMarket = (c: CoinRecord, R0: number) => Math.max(0, ...c.samples.filte
 for (const p of [0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1])
   log(`| ${pc(p, 0)} | ${pc(items.filter((i) => i.coin.peak >= p - 1e-9).length / items.length)} | ${pc(items.filter((i) => peakMarket(i.coin, i.curve.r0) >= p - 1e-9).length / items.length)} |`);
 const comp = items.filter((i) => i.coin.completeAt !== null);
-const q = (xs: number[], f: number) => { const s = [...xs].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * f))]; };
 log();
 log(`Completed (migrated): **${comp.length} / ${items.length} = ${pc(comp.length / items.length)}**${comp.length ? `; minutes to complete: median ${q(comp.map((i) => i.coin.completeAt! / 60), 0.5).toFixed(1)}, range ${Math.min(...comp.map((i) => i.coin.completeAt! / 60)).toFixed(1)}–${Math.max(...comp.map((i) => i.coin.completeAt! / 60)).toFixed(1)}` : ""}.`);
 log(`Time of peak (min): median ${q(items.map((i) => i.coin.peakAt / 60), 0.5).toFixed(1)}, 90th percentile ${q(items.map((i) => i.coin.peakAt / 60), 0.9).toFixed(1)}.`);
@@ -158,13 +166,27 @@ if (later.length) {
 const held = sold.filter((x) => !x.s), heldComp = held.filter((x) => x.i.coin.completeAt !== null).length, soldComp = sold.filter((x) => x.s && x.i.coin.completeAt !== null).length;
 log(`Completion rate when the dev never sold: ${pc(heldComp / Math.max(1, held.length))} (${heldComp}/${held.length}); when the dev sold: ${pc(soldComp / Math.max(1, sold.length - held.length))} (${soldComp}/${sold.length - held.length}). (Correlation, not cause: devs also sell because a coin is dying.)`);
 log(`Creator fees from other traders' volume (**estimate**: lower bound from net curve moves between polls, 30 bps): mean ${f3(items.reduce((s, i) => s + creatorFeeLowerBound(i.coin, i.curve), 0) / items.length)} SOL/coin.`);
+// How much other wallets bought before the first poll (~10–15 s). Very fast buying after a big dev buy can be the deployer's own extra wallets
+// (a bundle) or bots reacting to the dev buy: these samples can't tell which (needs trade-level data). A sell plan only "wins" against them if they
+// are independent buyers, so a group with heavy early buying is the least certain part of any simulated win rate.
+{
+  const firstMarket = (c: CoinRecord) => { const s = c.samples.find((x) => x[0] > 0); return s ? { t: s[0], m: Math.max(0, s[1] - s[2] / c.r0!) } : null; };
+  log(); log("Other wallets' net buying at the first poll after create (curve progress), by the real dev's buy: heavy early buying may be the deployer's own wallets (bundle) or bots; samples can't tell.");
+  log(); log("| real dev buy | coins | first poll (median s) | others' buying, median | ≥ 10 pts | ≥ 30 pts |"); log("|---|---|---|---|---|---|");
+  for (const [lab, lo, hi] of [["no dev buy", -1, 0], ["< 0.5 SOL", 0, 0.5], ["0.5–2 SOL", 0.5, 2], ["2–5 SOL", 2, 5], ["> 5 SOL", 5, Infinity]] as const) {
+    const g = items.filter((i) => lo < 0 ? i.coin.devTokens0 <= 0 : i.coin.devTokens0 > 0 && i.coin.devSol0 > lo && i.coin.devSol0 <= hi).map((i) => firstMarket(i.coin)).filter((x) => x !== null);
+    if (!g.length) continue;
+    const ms = g.map((x) => x.m);
+    log(`| ${lab} | ${g.length} | ${q(g.map((x) => x.t), 0.5)} | ${pc(q(ms, 0.5))} | ${pc(ms.filter((m) => m >= 0.1).length / g.length)} | ${pc(ms.filter((m) => m >= 0.3).length / g.length)} |`);
+  }
+}
 
 // ---- strategies ----
 const strats = allStrategies();
 type Row = { id: string; family: string; vals: number[]; sells: number };
 const evalOn = (subset: Item[]) => strats.map((st): Row => {
   let sells = 0;
-  const vals = subset.map((it) => { const r = replay(it.coin, st, it.curve, it.bag0, DEV_BUY); sells += r.sells; return r.sol; });
+  const vals = subset.map((it) => { const r = replay(it.coin, st, it.curve, it.bag0, it.cost); sells += r.sells; return REAL ? r.sol / it.cost : r.sol; });
   return { id: st.id, family: st.family, vals, sells: sells / Math.max(1, subset.length) };
 });
 const mean = (v: number[]) => v.reduce((x, y) => x + y, 0) / Math.max(1, v.length);
@@ -187,6 +209,13 @@ log("Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the d
 log(); log(head); rows.slice(0, TOP).forEach((r, i) => log(rowLine(r, i < 10)));
 log(); log("### Best of each family"); log(); log(head);
 for (const f of FAMILIES) { const r = rows.find((x) => x.family === f.name); if (r) log(rowLine(r)); }
+// The owner's goal is the win rate, not the mean: rank by P(profit) too (ties: higher mean first). Wilson 90% interval: a share of n coins.
+const pWin = (v: number[]) => v.filter((x) => x > DEV_BUY).length / Math.max(1, v.length);
+const wilson = (p: number, n: number) => { const z = 1.645, d = 1 + z * z / n, m = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return `${pc(m - h, 0)}–${pc(m + h, 0)}`; };
+const byWin = (rs: Row[]) => [...rs].sort((x, y) => pWin(y.vals) - pWin(x.vals) || mean(y.vals) - mean(x.vals));
+log(); log("### Top 10 by P(profit) (the goal metric: the share of coins where the dev gets back more than it spent)"); log();
+log("| strategy | P(profit) (90% CI) | mean SOL back | median | 10th pct | sells |"); log("|---|---|---|---|---|---|");
+for (const r of byWin(rows).slice(0, 10)) log(`| ${r.id} | ${pc(pWin(r.vals))} (${wilson(pWin(r.vals), r.vals.length)}) | ${f3(mean(r.vals))} | ${f3(q(r.vals, 0.5))} | ${f3(q(r.vals, 0.1))} | ${r.sells.toFixed(1)} |`);
 log(); log("### Reference points"); log(); log(head);
 for (const id of ["sell-immediately", "hold-to-end", "all-at 20%", "all-at 50%", "all-at 90%", "ladder 30%/50%/70%/90%"]) { const r = rows.find((x) => x.id === id); if (r) log(rowLine(r)); }
 
@@ -199,11 +228,18 @@ if (items.length >= 40) {
   log(); log("| strategy | train mean | test mean | test P(profit) | test rank |"); log("|---|---|---|---|---|");
   const testRank = [...te.values()].sort((x, y) => mean(y.vals) - mean(x.vals)).map((r) => r.id);
   for (const r of tr.slice(0, 15)) { const t = te.get(r.id)!; log(`| ${r.id} | ${f3(mean(r.vals))} | ${f3(mean(t.vals))} | ${pc(t.vals.filter((x) => x > DEV_BUY).length / t.vals.length, 0)} | ${testRank.indexOf(r.id) + 1} |`); }
+  // The same check for the goal metric: rank by P(profit) on the earlier coins, score on the later ones.
+  const trW = byWin(tr), teW = byWin([...te.values()]).map((r) => r.id);
+  log(); log("By P(profit) (the goal metric): rank on the earlier coins, score on the later ones."); log();
+  log("| strategy | train P(profit) | test P(profit) (90% CI) | test mean | test rank by P(profit) |"); log("|---|---|---|---|---|");
+  for (const r of trW.slice(0, 10)) { const t = te.get(r.id)!; log(`| ${r.id} | ${pc(pWin(r.vals))} | ${pc(pWin(t.vals))} (${wilson(pWin(t.vals), t.vals.length)}) | ${f3(mean(t.vals))} | ${teW.indexOf(r.id) + 1} |`); }
 } else { log(); log(`(Out-of-sample check needs ≥40 coins; have ${items.length}.)`); }
 
 if (!a["no-report"]) {
   mkdirSync("reports", { recursive: true });
-  const p = `reports/${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.md`;
+  // Like-for-like reports get a "-real" suffix; a second report in the same minute gets "-2", "-3", … instead of overwriting the first.
+  const base = `reports/${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}${REAL ? "-real" : ""}`;
+  let p = `${base}.md`; for (let k = 2; existsSync(p); k++) p = `${base}-${k}.md`;
   writeFileSync(p, out.join("\n") + "\n");
   console.log(`\nreport → ${p}`);
 }

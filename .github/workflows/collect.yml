@@ -43,8 +43,11 @@ jobs:
 
       - name: Collect
         env:
-          # Optional secrets; empty → public mainnet RPC. The collector prints only the host, never the URL.
+          # Optional secrets; empty → public mainnet RPC. The collector prints only the hosts, never the URLs.
+          # Every endpoint set here shares the polling and runs its own websocket subscription (a coin is missed only if all are down).
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          SOLANA_RPC_URL_2: ${{ secrets.SOLANA_RPC_URL_2 }}
+          SOLANA_RPC_URL_3: ${{ secrets.SOLANA_RPC_URL_3 }}
           SOLANA_WS_URL: ${{ secrets.SOLANA_WS_URL }}
           COLLECT_MIN: ${{ inputs.collect_min || '180' }}
           FOLLOW_MIN: ${{ inputs.follow_min || '120' }}

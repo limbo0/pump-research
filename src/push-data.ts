@@ -5,6 +5,7 @@
 // Uses a temporary detached worktree, so your checkout and branches are untouched. Needs push access (your SSH key).
 // Ledgers (data/ledgers/<run id>.json, written by `npm run ledger`) go to ledgers/<run id>.json.gz, merged per coin with the copy already on the
 // branch (the most recently checked coin wins), so a push never replaces newer facts fetched by GitHub Actions.
+// Early-buyer files (data/early/<run id>.json, `npm run early-buyers`) go to early/<run id>.json.gz, merged per coin the same way.
 // `npm run fetch-data` then brings local and GitHub runs together; the backtest drops duplicate coins from overlapping runs.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
@@ -12,8 +13,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { type EarlyFile, mergeEarly } from "./early-core";
 import { type LedgerFile, mergeLedgers } from "./ledger-core";
-import { runId } from "./runs";
+import { discoveryMin, runId } from "./runs";
 import type { RunFile } from "./types";
 
 const { values: a } = parseArgs({ strict: true, options: {
@@ -30,13 +32,13 @@ for (const f of existsSync("data") ? readdirSync("data").filter((x) => x.endsWit
   let rf: RunFile;
   try { rf = JSON.parse(text); } catch { console.log(`skip ${src}: not valid JSON (still being written?)`); continue; }
   if (rf.version !== 1 || !rf.run || !Array.isArray(rf.coins)) { console.log(`skip ${src}: not a v1 run file`); continue; }
-  if (rf.run.collectMin < Number(a["min-collect"])) { console.log(`skip ${src}: test run (${rf.run.collectMin} min discovery)`); continue; }
+  if (discoveryMin(rf.run) < Number(a["min-collect"])) { console.log(`skip ${src}: test run or stopped early (${discoveryMin(rf.run)} min discovery)`); continue; }
   if (rf.run.endedAt === null && !a["include-unfinished"]) { console.log(`skip ${src}: not finished (still running, or crashed: pass --include-unfinished)`); continue; }
   // The repo is public: refuse a file whose run info carries an RPC URL or key (the collector stores the host only).
   // Coins' metadata URIs are deployer-written public data and legitimately contain URLs, so they are left out of this check.
   const runInfo = JSON.stringify({ ...rf, coins: undefined });
-  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(rf.run.rpcHost) || /api[-_]?key|https?:\/\/|wss?:\/\//i.test(runInfo)) {
-    console.error(`REFUSING ${src}: its run info contains a URL or "api-key" (rpcHost must be a bare host)`); process.exit(1);
+  if (!/^[a-z0-9.-]+(:\d+)?(,[a-z0-9.-]+(:\d+)?)*$/i.test(rf.run.rpcHost) || /api[-_]?key|https?:\/\/|wss?:\/\//i.test(runInfo)) {
+    console.error(`REFUSING ${src}: its run info contains a URL or "api-key" (rpcHost must be bare hosts)`); process.exit(1);
   }
   picked.push({ src, dest: `runs/local-${stamp(rf.run.startedAt)}.json.gz`, gz: gzipSync(text, { level: 9 }), coins: rf.coins.length });
 }
@@ -50,7 +52,17 @@ for (const f of existsSync("data/ledgers") ? readdirSync("data/ledgers").filter(
   if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error(`REFUSING ${src}: it contains a URL or "api-key"`); process.exit(1); }
   ledgers.push({ src, dest: `ledgers/${runId(f)}.json.gz`, lf });
 }
-if (!picked.length && !ledgers.length) { console.log("nothing to push"); process.exit(0); }
+// Early-buyer files written by `npm run early-buyers` → early/<run id>.json.gz, merged per coin the same way.
+const early: { src: string; dest: string; ef: EarlyFile }[] = [];
+for (const f of existsSync("data/early") ? readdirSync("data/early").filter((x) => x.endsWith(".json")).sort() : []) {
+  const src = join("data/early", f), text = readFileSync(src, "utf8");
+  let ef: EarlyFile;
+  try { ef = JSON.parse(text); } catch { console.log(`skip ${src}: not valid JSON (still being written?)`); continue; }
+  if (ef.version !== 1 || !Array.isArray(ef.coins)) { console.log(`skip ${src}: not a v1 early-buyer file`); continue; }
+  if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error(`REFUSING ${src}: it contains a URL or "api-key"`); process.exit(1); }
+  early.push({ src, dest: `early/${runId(f)}.json.gz`, ef });
+}
+if (!picked.length && !ledgers.length && !early.length) { console.log("nothing to push"); process.exit(0); }
 
 // 2. Check out the data branch in a temporary worktree.
 const repo = git(".", "rev-parse", "--show-toplevel");
@@ -82,6 +94,16 @@ function pushRuns() { // returns instead of exiting, so the worktree above is al
     if (same) continue;
     changed.push(l.dest);
     if (!a["dry-run"]) { mkdirSync(join(wt, "ledgers"), { recursive: true }); writeFileSync(dest, gzipSync(text, { level: 9 })); }
+  }
+  for (const e of early) {
+    const dest = join(wt, e.dest);
+    const onBranch: EarlyFile | null = existsSync(dest) ? JSON.parse(gunzipSync(readFileSync(dest)).toString("utf8")) : null;
+    const merged = mergeEarly(e.ef.run, e.ef.windowSec, onBranch, e.ef), text = JSON.stringify(merged);
+    const same = onBranch !== null && JSON.stringify(mergeEarly(e.ef.run, e.ef.windowSec, onBranch)) === text;
+    console.log(`${(same ? "unchanged" : onBranch ? "update" : "new").padEnd(9)} ${e.src} → ${e.dest} (${merged.coins.length} coins)`);
+    if (same) continue;
+    changed.push(e.dest);
+    if (!a["dry-run"]) { mkdirSync(join(wt, "early"), { recursive: true }); writeFileSync(dest, gzipSync(text, { level: 9 })); }
   }
   if (!changed.length || a["dry-run"]) { console.log(a["dry-run"] ? `dry run: ${changed.length} file(s) would be pushed` : "nothing new to push"); return; }
 

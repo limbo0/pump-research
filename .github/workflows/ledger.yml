@@ -40,10 +40,14 @@ jobs:
 
       - name: Ledger
         env:
-          # Needs an RPC with transaction history (the public one rate-limits heavily). Only the host is printed, never the URL.
+          # Needs RPCs with transaction history (the public one rate-limits heavily). Only the hosts are printed, never the URLs.
+          # Every endpoint set here shares the requests (8 workers per endpoint).
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          SOLANA_RPC_URL_2: ${{ secrets.SOLANA_RPC_URL_2 }}
+          SOLANA_RPC_URL_3: ${{ secrets.SOLANA_RPC_URL_3 }}
           ARGS: ${{ inputs.args || '' }}
-        run: npm run ledger -- --concurrency 8 $ARGS
+        # Stops taking new coins after 270 min (job timeout 300) and saves; the next run continues where this one stopped.
+        run: npm run ledger -- --max-minutes 270 $ARGS
 
       - name: Save ledgers to the data branch
         if: always()

@@ -40,7 +40,9 @@ The job runs on a fresh `ubuntu-latest` machine, and GitHub kills it after **330
 | Save to `data` branch | gzip, then commit `runs/YYYYMMDD-HHMM.json.gz` | seconds |
 | Upload artifact | Same file as a 30-day backup | seconds |
 
-Secrets: `SOLANA_RPC_URL` and `SOLANA_WS_URL` (optional) are passed in as environment variables. If they're empty, the collector uses the free public mainnet RPC.
+Secrets: `SOLANA_RPC_URL`, `SOLANA_RPC_URL_2`, `SOLANA_RPC_URL_3` and `SOLANA_WS_URL` (all optional) are passed in as environment variables. If they're all empty,
+the collector uses the free public mainnet RPC. With several endpoints, polling is shared across them and the collector subscribes on each one's websocket
+(duplicates dropped), so a websocket drop on one endpoint loses no coins. To add one: repo Settings → Secrets and variables → Actions → New secret `SOLANA_RPC_URL_2`.
 The URL can contain an API key, so logs only ever show its host (e.g. `mainnet.helius-rpc.com`).
 
 ## 3. Inside the Collect step (`src/collect.ts`)
@@ -110,7 +112,8 @@ A second, separate workflow turns each run into on-chain facts about the real de
    the optional `args` box passes extra options, e.g. `--refetch` after a parser change, or `--limit 100` for a test).
    `concurrency: ledger` lets one run at a time; it doesn't block `collect`.
 2. **Steps:** checkout, Node 24, `npm ci`, `npm run fetch-data` (all runs and existing ledgers from `data`), then
-   `npm run ledger -- --concurrency 8` with the `SOLANA_RPC_URL` secret. It needs an RPC with transaction history; the public RPC rate-limits heavily (HTTP 429).
+   `npm run ledger -- --max-minutes 270` with the `SOLANA_RPC_URL…` secrets (8 workers per endpoint) (stops taking new coins after 270 min, below the 300-min job
+   timeout, and saves; the next run continues where it stopped). It needs an RPC with transaction history; the public RPC rate-limits heavily (HTTP 429).
 3. **Which coins:** every coin of every full run, except coins already settled: a coin is re-checked while it is younger than 7 days, and while its dev still
    holds tokens (or moved them, or its facts are incomplete) up to 30 days. Each dev token account keeps the newest signature fetched, so a re-check asks only for newer ones.
    Cost per new coin: ~4 RPC calls (signatures per token account, then one `getTransaction` per signature); a 3,000-coin run is ~12,000 calls.
@@ -118,6 +121,12 @@ A second, separate workflow turns each run into on-chain facts about the real de
 4. **Saving:** `npm run push-data` (as `github-actions[bot]`) writes `ledgers/<run id>.json.gz` to the `data` branch, merged per coin with the copy already there
    (the most recently checked coin wins), and retries on a moved branch. Runs and ledgers never conflict: they are different files.
 5. **Getting them:** `npm run fetch-data` copies them to `data/ledgers/`; `npm run deployers` (or `npm run refresh`) builds `reports/deployers-<ts>.md`.
+
+## 7. The early-buyers workflow (`.github/workflows/early-buyers.yml`): who bought in the first seconds
+Manual only (**Actions → early-buyers → Run workflow**), because it is RPC-heavy: roughly 30 requests for a quiet coin and 300–600 for a busy one.
+The `args` box holds the coins wanted (default `--min-dev-sol 2 --max-dev-sol 5`; a control sample: `--min-dev-sol 0.5 --max-dev-sol 2 --sample 300`).
+Steps: checkout, Node 24, `npm ci`, `npm run fetch-data`, `npm run early-buyers -- --max-minutes 270 <args>` with the `SOLANA_RPC_URL…` secrets, then
+`npm run push-data` → `early/<run id>.json.gz` on `data`. Re-running continues: coins already fetched are skipped. Report: `npm run early-report` (or `refresh`).
 
 ## Example: the first full run (2026-11-29)
 Started 05:40 UTC, ended 10:40 UTC (5.0 h), Helius RPC, 0 websocket gaps. 3,016 coins created: 1,560 Mayhem, 332 other quote, 318 holder-reward,

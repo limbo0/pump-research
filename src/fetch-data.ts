@@ -1,4 +1,4 @@
-// `npm run fetch-data`: copy every run file (runs/) and real-dev ledger (ledgers/) from the `data` branch into ./data (read-only on the branch).
+// `npm run fetch-data`: copy every run file (runs/), real-dev ledger (ledgers/) and early-buyer file (early/) from the `data` branch into ./data (read-only on the branch).
 // Fetches from `origin` (SSH) without prompting; if that fails (no SSH key loaded, e.g. in Claude's shell), falls back to the
 // public HTTPS URL of the same GitHub repo. The repo is public, so HTTPS needs no credentials.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -29,11 +29,15 @@ export function copyRuns(): string[] {
   // A local data/ledgers/<id>.json may be newer than the fetched .json.gz: readers merge both per coin (latest checkedAt wins).
   for (const f of ledgers) writeFileSync(join("data/ledgers", basename(f)), git("show", `FETCH_HEAD:${f}`));
   copied.ledgers = ledgers.length;
+  const early = all.filter((f) => /^early\/.+\.json\.gz$/.test(f));
+  if (early.length) mkdirSync("data/early", { recursive: true });
+  for (const f of early) writeFileSync(join("data/early", basename(f)), git("show", `FETCH_HEAD:${f}`));
+  copied.early = early.length;
   return files.map((f) => basename(f));
 }
-export const copied = { ledgers: 0 };
+export const copied = { ledgers: 0, early: 0 };
 
 if (require.main === module) {
   const via = fetchDataBranch();
-  console.log(`${copyRuns().length} run files → ./data, ${copied.ledgers} ledger files → ./data/ledgers (fetched via ${via})`);
+  console.log(`${copyRuns().length} run files → ./data, ${copied.ledgers} ledger files → ./data/ledgers, ${copied.early} early-buyer files → ./data/early (fetched via ${via})`);
 }

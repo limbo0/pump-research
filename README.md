@@ -8,8 +8,11 @@ This project records live Pump.fun token deployments, learns from what other dep
 - `npm run ledger`: fetches each recorded coin's real dev transactions (read-only RPC) into a ledger of on-chain facts.
 - `npm run deployers`: what the real devs actually won and lost, per launch and per deployer, from the ledger.
 - `npm run check`: verifies everything offline (typecheck, safety-hook tests, curve math vs the SDK, backtest regression, ledger parser, real-dev report regression).
+- `npm run local`: when GitHub Actions isn't running, does the same jobs (collect, then ledger) on your own computer and pushes the results.
 - `npm run push-data` / `fetch-data`: share locally recorded runs and ledgers through the `data` branch.
 - `npm run curve`: checks the exact curve math against `@pump-fun/pump-sdk` on live parameters.
+
+Every command, when to use it and in what order: `docs/commands.md`.
 
 A scheduled GitHub Actions workflow collects the data and stores it on the `data` branch (`docs/github-actions.md`).
 Results: `FINDINGS.md` and `reports/`. Strategies: `docs/strategies.md`. Plans: `docs/roadmap.md`.

@@ -2,9 +2,12 @@
 //   1. typecheck (tsc)
 //   2. guard hook tests (.claude/hooks/test.sh)
 //   3. curve.ts vs the Pump SDK on the accounts snapshot in test/fixtures/pump-accounts.json
-//   4. backtest regression: the full backtest on test/fixtures/runs must reproduce test/expected/backtest.md exactly
+//   4. backtest regression: the full backtest on test/fixtures/runs must reproduce test/expected/backtest.md exactly,
+//      and its like-for-like mode (--dev-buy real) test/expected/backtest-real.md
 //   5. ledger parser: real raw transactions (test/fixtures/txs.json.gz) must parse to test/expected/ledger-txs.json
 //   6. deployers regression: the real-dev report on test/fixtures/ledgers must reproduce test/expected/deployers.md exactly
+//   7. early-buyers regression: the early-buyer report on test/fixtures/early (8 real coins) must reproduce test/expected/early.md exactly
+//   8. RPC endpoint pool (test/rpc-pool.ts): load sharing, failover, cooldown, missing-tx retry, against local fake servers (no network)
 //
 //   npm run check                 # run all; exit 1 if anything fails
 //   npm run check -- --update     # after an INTENDED change to results: rewrite the test/expected/ files (review the diff first!)
@@ -62,6 +65,10 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   const r = run("node_modules/.bin/tsx", ["src/backtest.ts", ...FIXTURES, "--no-report", "--seed", "1"]);
   if (r.status !== 0) results.push(["backtest regression", false, `backtest crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("backtest regression", dropTitle(r.stdout, "# Dev sell-strategy backtest"), EXPECTED);
+  // Like for like (--dev-buy real): our dev buys what each coin's real dev bought; results per 1 SOL spent.
+  const rr = run("node_modules/.bin/tsx", ["src/backtest.ts", ...FIXTURES, "--dev-buy", "real", "--no-report", "--seed", "1"]);
+  if (rr.status !== 0) results.push(["backtest like-for-like regression", false, `backtest crashed:\n${rr.stderr.trim().split("\n").slice(-10).join("\n")}`]);
+  else regress("backtest like-for-like regression", dropTitle(rr.stdout, "# Dev sell-strategy backtest"), "test/expected/backtest-real.md");
 }
 // 5. Ledger parser on real raw transactions (create, sell, a mixed tx, a truncated-log Mayhem tx, a deployer ≠ creator create)
 {
@@ -74,6 +81,18 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   const r = run("node_modules/.bin/tsx", ["src/deployers.ts", "test/fixtures/ledgers", "--runs", "test/fixtures/runs", "--no-report"]);
   if (r.status !== 0) results.push(["deployers regression", false, `deployers crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("deployers regression", dropTitle(r.stdout, "# Real devs: wins and losses"), "test/expected/deployers.md");
+}
+
+// 7. Early-buyer report regression on the fixture coins (pure: no RPC, no clock except the title line)
+{
+  const r = run("node_modules/.bin/tsx", ["src/early-report.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--no-report"]);
+  if (r.status !== 0) results.push(["early-buyers regression", false, `early-report crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
+  else regress("early-buyers regression", dropTitle(r.stdout, "# Early buyers"), "test/expected/early.md");
+}
+// 8. RPC endpoint pool against three local fake RPC servers (no network)
+{
+  const r = run("node_modules/.bin/tsx", ["test/rpc-pool.ts"]);
+  results.push(["RPC endpoint pool", r.status === 0, r.status === 0 ? "load shared, failover and retries work (test/rpc-pool.ts)" : (r.stdout + r.stderr).trim().split("\n").filter((l) => !l.startsWith("ok")).join("\n")]);
 }
 
 let failed = 0;

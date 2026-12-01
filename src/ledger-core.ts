@@ -37,7 +37,9 @@ export interface LedgerTx {
   otherMints: number;                   // other mints whose dev-wallet balance changed, or other-mint Pump trades by a dev wallet: the tx is "mixed"
   outsiders?: Record<string, number>;   // when the dev's token change isn't explained by its Pump trades: non-dev owners' token changes of this mint
   programs: string[];                   // top-level programs other than plain token/system ones
-  truncated?: boolean;                  // no event instructions and the log was cut ("Log truncated"): events may be missing
+  truncated?: boolean;                  // Pump is in the tx, it has no event instructions and the log was cut ("Log truncated"): events may be missing
+  closed?: number;                      // lamports held by accounts (not dev wallets) that this tx emptied to 0: closed accounts, whose rent went
+                                        // back to someone (usually the dev: its token account, Pump's volume accumulator). Missing (unknown) in txs fetched before 2026-12-01
   ev: LedgerEvent[];                    // Pump events for this mint (any user)
 }
 
@@ -120,7 +122,10 @@ export function parseTx(tx: any, sig: string, mint: string, wallets: string[]): 
   for (const k of Object.keys(sol)) if (!sol[k]) delete sol[k];
 
   const logs: string[] = meta.logMessages ?? [];
-  const cpi = cpiEvents(tx, keys), truncated = !cpi.length && logs.some((l) => l.includes("Log truncated"));
+  // Only a tx that includes Pump can lose Pump events to a cut log (wallet cleanups closing hundreds of accounts get cut too).
+  const cpi = cpiEvents(tx, keys), truncated = !cpi.length && keys.includes(PUMP_PROGRAM) && logs.some((l) => l.includes("Log truncated"));
+  let closed = 0;
+  keys.forEach((k, i) => { if (!W.has(k) && meta.preBalances[i] > 0 && meta.postBalances[i] === 0) closed += meta.preBalances[i]; });
   const ev: LedgerEvent[] = [];
   if (!err) for (const { name, data: d } of cpi.length ? cpi : pumpEvents(logs)) {
     const evMint = d.mint ? str(d.mint) : "";
@@ -142,7 +147,7 @@ export function parseTx(tx: any, sig: string, mint: string, wallets: string[]): 
   return {
     sig, slot: tx.slot, time: tx.blockTime ?? 0, ...(typeof tx.transactionIndex === "number" ? { idx: tx.transactionIndex } : {}), err, payer: keys[0], fee: meta.fee, sol, tok, otherMints,
     ...(devTok !== traded && Object.keys(outsiders).length ? { outsiders } : {}), programs,
-    ...(truncated ? { truncated: true } : {}), ev,
+    ...(truncated ? { truncated: true } : {}), closed, ev,
   };
 }
 
@@ -181,7 +186,9 @@ export function summarize(c: LedgerCoin): Launch {
     const traded = devTrades.reduce((s, e) => s + (e.buy ? e.tok : -e.tok), 0);
     const unexplained = tokDelta - traded; // token change of the dev wallets not explained by their own Pump trades
     const mixed = t.otherMints > 0;
-    if (t.truncated && !t.err) unresolved ||= `log truncated in ${t.sig}`;
+    // A cut log matters only if Pump may have run: txs with only token/system programs at the top level can't call it (ledgers fetched
+    // before 2026-12-01 flag those cleanups too).
+    if (t.truncated && !t.err && t.programs.length) unresolved ||= `log truncated in ${t.sig}`;
     if (unexplained) {
       if (t.programs.length) { L.otherSwaps++; if (mixed) unresolved ||= `non-Pump trade in a mixed tx ${t.sig}`; }
       else if (unexplained < 0) L.movedOut -= unexplained; else L.movedIn += unexplained;

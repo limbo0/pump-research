@@ -22,6 +22,7 @@
    "programs": [
     "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
    ],
+   "closed": 0,
    "ev": [
     {
      "e": "create",
@@ -67,6 +68,7 @@
    "programs": [
     "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
    ],
+   "closed": 0,
    "ev": [
     {
      "e": "trade",
@@ -105,6 +107,7 @@
    },
    "otherMints": 13,
    "programs": [],
+   "closed": 21837520,
    "ev": []
   }
  },
@@ -131,6 +134,7 @@
    "programs": [
     "6Vo3245eszAb5wuqEMw8mGdbfRUdKbHhDHP5LcaGuTAB"
    ],
+   "closed": 1488440,
    "ev": [
     {
      "e": "create",
@@ -173,6 +177,7 @@
    "programs": [
     "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
    ],
+   "closed": 0,
    "ev": [
     {
      "e": "create",

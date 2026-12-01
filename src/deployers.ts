@@ -33,7 +33,8 @@ const records = new Map<string, CoinRecord>();
 for (const f of a.runs!.flatMap((p) => statSync(p, { throwIfNoEntry: false })?.isDirectory() ? readdirSync(p).filter((x) => /\.json(\.gz)?$/.test(x)).map((x) => join(p, x)) : [p]).sort()) {
   let rf: RunFile; try { rf = readJson<RunFile>(f); } catch { continue; }
   if (rf.version !== 1 || !Array.isArray(rf.coins) || !rf.run) continue;
-  for (const c of rf.coins) if (!records.has(c.mint) || (c.samples.length > records.get(c.mint)!.samples.length)) records.set(c.mint, c);
+  for (const c of rf.coins) if (!records.has(c.mint) || (c.samples.length > records.get(c.mint)!.samples.length))
+    records.set(c.mint, { ...c, r0: c.r0 ?? Number(rf.params.initialRealTokenReserves) });
 }
 const features = computeFeatures([...records.values()]);
 const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So11111111111111111111111111111111111111112"]);
@@ -104,8 +105,11 @@ row("median creator fees from the dev's own trades (SOL, not in result)", (ls) =
 
 log(); log("## Win rate by launch feature (closed launches; features from src/features.ts)"); log();
 log("Correlations from other people's coins, not causes. Groups under 20 closed launches are noise.");
-const dims: [string, (f: Features) => string][] = [["dev buy", (f) => f.devBuy], ["ticker reuse (±60 min)", (f) => f.tickerReuse], ["trend role", (f) => f.trendRole],
-  ["ticker from the name", (f) => (f.tickerMatch ? "yes" : "no")], ["spam/test name", (f) => (f.spam ? "yes" : "no")], ["deployer's coins in the data", (f) => f.deployerCoins],
+log("Features marked *hindsight* count coins created after the launch (e.g. copycats of a coin that pumped): a launch rule can't use them.");
+const dims: [string, (f: Features) => string][] = [["dev buy", (f) => f.devBuy],
+  ["ticker in the previous 60 min (known at launch)", (f) => f.tickerBefore], ["deployer's coins in the previous 60 min (known at launch)", (f) => f.deployerBefore],
+  ["ticker reuse ±60 min (*hindsight*)", (f) => f.tickerReuse], ["trend role (*hindsight*)", (f) => f.trendRole],
+  ["ticker from the name", (f) => (f.tickerMatch ? "yes" : "no")], ["spam/test name", (f) => (f.spam ? "yes" : "no")], ["deployer's coins in the data (*hindsight*)", (f) => f.deployerCoins],
   ["hour (UTC)", (f) => f.hourUtc], ["theme", (f) => f.theme]];
 log(); log("| feature | value | closed | wins | win rate | median result (SOL) |"); log("|---|---|---|---|---|---|");
 for (const [dim, fn] of dims) {
@@ -114,6 +118,41 @@ for (const [dim, fn] of dims) {
   for (const [k, ls] of [...groups].sort((x, y) => y[1].length - x[1].length || (x[0] < y[0] ? -1 : 1))) {
     const w = ls.filter((l) => l.status === "win").length;
     log(`| ${dim} | ${k} | ${ls.length} | ${w} | ${pc(w / ls.length)} | ${sol(med(ls.map((l) => l.result)))} |`);
+  }
+}
+
+// ---------- plain SOL: dev buy size and bundles ----------
+// Other wallets that bought inside the create tx signed it together with the deployer: a bundle by definition (a fact). A launch without
+// them may still be bundled in separate txs (needs the early-buyers data). Others' net buying at the first poll (~11 s) comes from the run
+// samples: seen only after launch, it describes what happened and can't choose launches.
+{
+  const wilson = (k: number, n: number, z = 1.645) => { if (!n) return "–"; const p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d;
+    const h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return `${pc(c - h, 0)}–${pc(c + h, 0)}`; };
+  const P = C.filter((l) => l.type === "plain SOL" && records.has(l.mint)), solo = (l: Launch) => l.createTxOtherBuyers === 0;
+  const devSol = (l: Launch) => records.get(l.mint)!.devSol0;
+  const early = (l: Launch) => { const r = records.get(l.mint)!, x = r.samples.find((s) => s[0] > 0); return x ? Math.max(0, x[1] - x[2] / r.r0!) : NaN; };
+  const rate = (ls: Launch[]) => { const w = ls.filter((l) => l.status === "win").length; return `${ls.length} | ${ls.length ? pc(w / ls.length) : "–"} (${wilson(w, ls.length)})`; };
+  const perSol = (ls: Launch[]) => sol(1e9 * med(ls.filter((l) => l.solIn > 0).map((l) => l.result / l.solIn)), 3);
+  log(); log("## Plain SOL: dev buy size and bundles (closed launches)"); log();
+  log("Other wallets that bought **inside the create tx** signed it with the deployer: a bundle (fact). \"No co-buyers\" launches may still be bundled in separate txs.");
+  log("Win rate with its 90% Wilson interval. Result per SOL spent = result / SOL into the dev's buys (fees incl.), median.");
+  log(); log("| real dev buy (SOL) | closed | win rate | with co-buyers in the create tx | no co-buyers: closed | win rate | median result per SOL spent |");
+  log("|---|---|---|---|---|---|---|");
+  const bands: [string, number, number][] = [["< 0.5", 0, 0.5], ["0.5–2", 0.5, 2], ["2–2.5", 2, 2.5], ["2.5–3", 2.5, 3], ["3–3.5", 3, 3.5], ["3.5–4", 3.5, 4], ["4–5", 4, 5], ["> 5", 5, Infinity], ["2–5 (all)", 2, 5]];
+  for (const [lab, lo, hi] of bands) {
+    const g = P.filter((l) => devSol(l) > lo && devSol(l) <= hi), n = g.filter(solo);
+    log(`| ${lab} | ${rate(g)} | ${pc((g.length - n.length) / Math.max(1, g.length))} | ${rate(n)} | ${perSol(n)} |`);
+  }
+  const B = P.filter((l) => devSol(l) > 2 && devSol(l) <= 5 && solo(l));
+  log(); log("2–5 SOL, no co-buyers in the create tx:"); log();
+  log("| group | closed | win rate | median result per SOL spent |"); log("|---|---|---|---|");
+  type L = (typeof launches)[number];
+  for (const [lab, f] of [["deployer: none in the previous 60 min (known at launch)", (l: L) => l.f?.deployerBefore === "none before"],
+    ["deployer: 1+ in the previous 60 min (known at launch)", (l: L) => !!l.f && l.f.deployerBefore !== "none before" && l.f.deployerBefore !== "history unknown"],
+    ["others' buying at the first poll < 10 pts (after launch)", (l: L) => early(l) < 0.1],
+    ["others' buying at the first poll 10–30 pts (after launch)", (l: L) => early(l) >= 0.1 && early(l) < 0.3],
+    ["others' buying at the first poll ≥ 30 pts (after launch)", (l: L) => early(l) >= 0.3]] as const) {
+    const g = B.filter(f); log(`| ${lab} | ${rate(g)} | ${perSol(g)} |`);
   }
 }
 
@@ -148,21 +187,27 @@ if (fs.length) log(`Failed transactions not fetched (more than ${FAILED_FETCH_MA
   + ` on ${fs.length} launches (${fs.filter((l) => l.status === "win").length} of them wins). A failed tx costs its payer only the fee: these launches' results leave out`
   + " the fees of any dev-paid ones among them.");
 // Self-check of the one formula used for mixed txs (tradeNet): in clean txs with a single dev trade sent straight to Pump (no router or bot
-// program at the top level), the exact wallet change can only be lower than tradeNet − tx fee (tips, rent), never higher. A positive gap
-// would mean the formula misses something (e.g. cashback). Router txs are left out: a router can take its own fee, close the dev's token
-// account (rent back) or have a sponsor pay the tx fee, so their gaps don't test Pump's formula. (Their result is the exact balance anyway.)
-const gaps: number[] = [];
+// program at the top level), the exact wallet change can only be lower than tradeNet − tx fee (tips, rent), never higher, except for rent that
+// closed accounts gave back (the dev's token account when it sold everything, Pump's volume accumulator, an empty wrapped-SOL account).
+// `closed` (lamports of accounts the tx emptied) is recorded from 2026-12-01: there the gap minus it must be ≤ 0. Older txs lack it, so their
+// positive gaps are shown with their largest size (one or two accounts' rent is ~0.0015–0.003 SOL). A larger gap would mean the formula
+// misses something (e.g. cashback). Router txs are left out: a router can take its own fee or have a sponsor pay the tx fee.
+const known: number[] = [], unknown: number[] = [];
 for (const c of coins.values()) {
   const W = new Set(c.wallets);
   for (const t of c.txs) {
     const tr = t.ev.filter((e): e is Extract<typeof e, { e: "trade" }> => e.e === "trade" && W.has(e.user));
     if (t.err || t.otherMints || tr.length !== 1 || t.programs.some((p) => p !== PUMP_PROGRAM)) continue;
-    gaps.push(Object.values(t.sol).reduce((s, x) => s + x, 0) + (W.has(t.payer) ? t.fee : 0) - tradeNet(tr[0]));
+    const gap = Object.values(t.sol).reduce((s, x) => s + x, 0) + (W.has(t.payer) ? t.fee : 0) - tradeNet(tr[0]);
+    if (t.closed === undefined) unknown.push(gap); else known.push(gap - t.closed);
   }
 }
-const pos = gaps.filter((g) => g > 0).length;
-log(`Formula check (clean txs with one dev trade, sent straight to Pump: exact wallet change + tx fee − Pump-logged net): ${gaps.length} txs, ${pos} above 0`
-  + ` (must be 0), ${gaps.filter((g) => g === 0).length} exactly 0, median ${sol(med(gaps), 6)} SOL (tips, account rent).`);
+const gaps = [...known, ...unknown], above = (g: number[]) => g.filter((x) => x > 0);
+log(`Formula check (clean txs with one dev trade, sent straight to Pump: exact wallet change + tx fee − Pump-logged net, minus rent of closed accounts): ${gaps.length} txs,`
+  + ` ${gaps.filter((g) => g === 0).length} exactly 0, median ${sol(med(gaps), 6)} SOL (tips, account rent).`
+  + ` Closes recorded: ${known.length} txs, ${above(known).length} above 0 (must be 0).`
+  + (unknown.length ? ` Closes not recorded (fetched before 2026-12-01): ${unknown.length} txs, ${above(unknown).length} above 0,`
+    + (above(unknown).length ? ` largest ${sol(Math.max(...unknown), 6)} SOL (must be no more than the rent of the few accounts a sell can close, ~0.003 SOL).` : "") : ""));
 for (const l of launches.filter((x) => x.status === "unresolved").slice(0, 10)) log(`- ${short(l.mint)}: ${l.reason}`);
 
 if (!a["no-report"]) {

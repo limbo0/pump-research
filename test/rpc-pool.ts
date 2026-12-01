@@ -1,0 +1,66 @@
+// Test of the RPC endpoint pool (src/rpc.ts) against three local fake RPC servers: no network, ~2 s. Run by `npm run check` (step 7).
+// A: fast (5 ms); B: slow (60 ms); C: answers 429 to its first 5 requests, then fast. A has no transactions (getTransaction → null).
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { defaultConcurrency, mapLimit, publicOnly, resetPool, rpc, rpcHosts, rpcUrls } from "../src/rpc";
+
+const counts: Record<string, number> = { A: 0, B: 0, C: 0 };
+function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean } = {}): Promise<Server> {
+  let n = 0;
+  const srv = createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => setTimeout(() => {
+      const { method, params } = JSON.parse(body);
+      if (++n <= (opts.limitFirst ?? 0)) { res.writeHead(429).end(); return; }
+      counts[name]++;
+      const reply = (x: object) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: 1, ...x }));
+      if (method === "getTransaction") reply({ result: opts.noTx || params[0] === "missing" ? null : { slot: 1, from: name } });
+      else if (method === "badParams") reply({ error: { code: -32602, message: "invalid params" } });
+      else reply({ result: 42 });
+    }, delayMs));
+  });
+  return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
+}
+
+const results: [string, boolean, string][] = [];
+const check = (name: string, ok: boolean, detail = "") => results.push([name, ok, detail]);
+
+(async () => {
+  const [a, b, c] = await Promise.all([fake("A", 5, { noTx: true }), fake("B", 60), fake("C", 5, { limitFirst: 5 })]);
+  const url = (s: Server) => `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
+  const env = process.env;
+  for (const k of Object.keys(env)) if (/^SOLANA_RPC_URL/.test(k)) delete env[k];
+  env["SOLANA_RPC_URL"] = url(a); env["SOLANA_RPC_URL_2"] = `${url(b)}, ${url(c)}`; // a second variable may hold a list
+  resetPool();
+  check("three endpoints configured", rpcUrls().length === 3 && rpcHosts().split(",").length === 3 && !publicOnly() && defaultConcurrency() === 24, rpcHosts());
+
+  // 4 rounds of 75 parallel requests, 700 ms apart (as a job spreads its requests over time): C cools down after its 429s, then rejoins.
+  const got: number[] = []; let lastRoundC = 0;
+  for (let r = 0; r < 4; r++) {
+    const before = counts.C;
+    got.push(...await mapLimit(Array.from({ length: 75 }, (_, i) => i), 24, () => rpc<number>("getSlot", [])));
+    lastRoundC = counts.C - before;
+    if (r < 3) await new Promise((res) => setTimeout(res, 700));
+  }
+  check("300 parallel requests all answered", got.length === 300 && got.every((x) => x === 42));
+  check("every endpoint shared the work", counts.A > 0 && counts.B > 0 && counts.C > 0, JSON.stringify(counts));
+  check("the fast endpoint took more than the slow one", counts.A > 2 * counts.B, JSON.stringify(counts));
+  check("the rate-limited endpoint recovered and served requests", lastRoundC > 5, `last round ${lastRoundC}; ${JSON.stringify(counts)}`);
+
+  const tx = await rpc<any>("getTransaction", ["abc", {}]);
+  check("a transaction missing on one endpoint is found on another", tx?.from === "B" || tx?.from === "C", JSON.stringify(tx));
+  check("a transaction missing everywhere is null", (await rpc("getTransaction", ["missing", {}])) === null);
+  let thrown = "";
+  try { await rpc("badParams", []); } catch (e) { thrown = (e as Error).message; }
+  check("a permanent error is thrown at once", thrown.includes("-32602"), thrown);
+
+  env["SOLANA_RPC_URL"] = "0123456789abcdef"; resetPool();
+  let bad = ""; try { rpcUrls(); } catch (e) { bad = (e as Error).message; }
+  check("a bare API key instead of a URL is refused (and not echoed)", bad.includes("full URLs") && !bad.includes("0123456789abcdef"), bad);
+
+  for (const s of [a, b, c]) s.close();
+  let failed = 0;
+  for (const [name, ok, detail] of results) { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `: ${detail}`}`); }
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

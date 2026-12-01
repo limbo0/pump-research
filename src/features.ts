@@ -70,10 +70,14 @@ export function devBuyBucket(c: CoinRecord): string {
 
 export interface Features {
   theme: string; script: string; spam: boolean; tickerMatch: boolean; knownTicker: boolean;
+  // Hindsight (they count coins created AFTER this one, e.g. copycats of a coin that pumped): describe, but a launch rule can't use them.
   tickerReuse: string;   // how many other coins used the same ticker within ±60 min of this one
   trendRole: string;     // for reused tickers: the first coin with it in that window, or a follower
   deployerCoins: string; // how many coins this deployer launched in the dataset
   deployerRank: string;  // this deployer's first coin, or a later one
+  // Known at launch (only coins created in the 60 min BEFORE this one; "history unknown" when the data doesn't cover that hour, e.g. a run's first hour).
+  tickerBefore: string;   // coins with the same ticker in the previous 60 min
+  deployerBefore: string; // coins this deployer launched in the previous 60 min
   devBuy: string; hourUtc: string; hasUri: string;
 }
 
@@ -85,6 +89,10 @@ export function computeFeatures(coins: CoinRecord[]): Map<string, Features> {
     const d = c.deployer ?? c.creator; byDeployer.set(d, [...(byDeployer.get(d) ?? []), c]);
   }
   for (const l of [...byTicker.values(), ...byDeployer.values()]) l.sort((x, y) => x.t0 - y.t0);
+  // The previous hour is covered when the data has a coin created 55–60 min earlier (runs have ~17 creates/min; between runs there are none).
+  const t0s = coins.map((c) => c.t0).sort((x, y) => x - y);
+  const covered = (t: number) => { let lo = 0, hi = t0s.length; while (lo < hi) { const m = (lo + hi) >> 1; if (t0s[m] < t - 3600) lo = m + 1; else hi = m; } return lo < t0s.length && t0s[lo] <= t - 3300; };
+  const before = (l: CoinRecord[], c: CoinRecord) => l.filter((x) => x.t0 < c.t0 && x.t0 >= c.t0 - 3600).length;
   const out = new Map<string, Features>();
   for (const c of coins) {
     const t = alnum(c.symbol);
@@ -99,6 +107,8 @@ export function computeFeatures(coins: CoinRecord[]): Map<string, Features> {
       trendRole: others <= 0 ? "unique ticker" : near[0].mint === c.mint ? "first with ticker" : "follower",
       deployerCoins: dep.length === 1 ? "1 coin" : dep.length <= 4 ? "2–4 coins" : "5+ coins",
       deployerRank: dep.length === 1 ? "only coin" : dep[0].mint === c.mint ? "deployer's first" : "deployer's later",
+      tickerBefore: !covered(c.t0) ? "history unknown" : ((n) => n === 0 ? "new ticker" : n <= 4 ? "1–4 before" : "5+ before")(before(byTicker.get(t) ?? [], c)),
+      deployerBefore: !covered(c.t0) ? "history unknown" : ((n) => n === 0 ? "none before" : n <= 3 ? "1–3 before" : "4+ before")(before(dep, c)),
       devBuy: devBuyBucket(c),
       hourUtc: `${String(Math.floor(h / 4) * 4).padStart(2, "0")}–${String(Math.floor(h / 4) * 4 + 4).padStart(2, "0")} UTC`,
       hasUri: c.uri === undefined ? "not recorded" : c.uri ? "has URI" : "no URI",

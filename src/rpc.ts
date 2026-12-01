@@ -1,103 +1,188 @@
-// RPC helpers. The RPC URL may embed an API key: never print it — use hostOf().
-import { address, createSolanaRpc } from "@solana/kit";
+// RPC helpers and the endpoint pool. RPC URLs may embed API keys: never print them — use hostOf() / rpcHosts().
 import { GLOBAL_PDA, PUMP_FEE_CONFIG_PDA, PUMP_SDK } from "@pump-fun/pump-sdk";
 
 export const PUBLIC_RPC = "https://api.mainnet-beta.solana.com";
 
-/** SOLANA_RPC_URL may be given as https://… or wss://… (providers like Helius use the same URL for both). Never printed. */
-function configured(): string {
-  const v = (process.env.SOLANA_RPC_URL ?? "").trim();
-  if (!v) return PUBLIC_RPC;
-  if (!/^(https?|wss?):\/\//.test(v))
-    throw new Error("SOLANA_RPC_URL must be a full URL starting with https:// or wss:// (e.g. https://mainnet.helius-rpc.com/?api-key=<key>), not a bare API key");
-  return v;
+// ---------- endpoints ----------
+// SOLANA_RPC_URL (one URL, or several separated by commas or spaces) plus SOLANA_RPC_URL_2, SOLANA_RPC_URL_3, …: every endpoint gets a share of
+// the work (the pool below). Each may be https://… or wss://… (providers like Helius use the same URL for both). Unset: the public RPC.
+// SOLANA_WS_URL, if set, is one more websocket for the collector's subscription.
+const ENV = process.env;
+function configured(): string[] {
+  const names = Object.keys(ENV).filter((k) => /^SOLANA_RPC_URL(_\d+)?$/.test(k)).sort((x, y) => Number(x.split("_")[3] ?? 1) - Number(y.split("_")[3] ?? 1));
+  const urls = names.flatMap((k) => (ENV[k] ?? "").split(/[\s,]+/)).map((v) => v.trim()).filter(Boolean);
+  for (const v of urls) if (!/^(https?|wss?):\/\//.test(v))
+    throw new Error("SOLANA_RPC_URL… must hold full URLs starting with https:// or wss:// (e.g. https://mainnet.helius-rpc.com/?api-key=<key>), not bare API keys");
+  return urls.length ? [...new Set(urls)] : [PUBLIC_RPC];
 }
-export function rpcUrl(): string { return configured().replace(/^ws(s?):\/\//, (_m, s) => `http${s}://`); }
-export function wsUrl(): string {
-  if (process.env.SOLANA_WS_URL?.trim()) return process.env.SOLANA_WS_URL.trim();
-  return rpcUrl().replace(/^http(s?):\/\//, (_m, s) => `ws${s}://`);
+const toHttp = (u: string) => u.replace(/^ws(s?):\/\//, (_m, s) => `http${s}://`);
+const toWs = (u: string) => u.replace(/^http(s?):\/\//, (_m, s) => `ws${s}://`);
+/** All HTTP endpoints, in configuration order. */
+export function rpcUrls(): string[] { return [...new Set(configured().map(toHttp))]; }
+/** The first endpoint (for callers that need one URL). */
+export function rpcUrl(): string { return rpcUrls()[0]; }
+/** Websocket URLs: one per endpoint, plus SOLANA_WS_URL if set. */
+export function wsUrls(): string[] {
+  const extra = (ENV["SOLANA_WS_URL"] ?? "").trim();
+  return [...new Set([...configured().map(toWs), ...(extra ? [extra] : [])])];
 }
+export function wsUrl(): string { return wsUrls()[0]; }
 export function hostOf(url: string): string { try { return new URL(url).host; } catch { return "(invalid url)"; } }
+/** The endpoints' hosts, comma-separated (safe to print and to store in run files). */
+export function rpcHosts(): string { return rpcUrls().map(hostOf).join(","); }
+/** True when only the public RPC is configured (it rate-limits hard: bulk jobs keep their concurrency at 1). */
+export function publicOnly(): boolean { const u = rpcUrls(); return u.length === 1 && u[0] === PUBLIC_RPC; }
+/** Default parallel workers for the bulk jobs (ledger, early-buyers): 8 per keyed endpoint; 1 on the public RPC alone. */
+export function defaultConcurrency(): number { return publicOnly() ? 1 : 8 * rpcUrls().filter((u) => u !== PUBLIC_RPC).length; }
+
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The SDK's decoders take a web3.js AccountInfo but only read `.data`. */
 export type SdkAccountInfo = Parameters<typeof PUMP_SDK.decodeBondingCurve>[0];
 export const sdkInfo = (base64: string) => ({ data: Buffer.from(base64, "base64") }) as SdkAccountInfo;
 
-/** Pump's Global + FeeConfig accounts, fetched with @solana/kit and decoded by the SDK (retries on RPC errors). */
+/** Pump's Global + FeeConfig accounts, fetched through the pool and decoded by the SDK (retries on RPC errors). */
 export async function fetchPumpParams() {
-  const kit = createSolanaRpc(rpcUrl());
-  const keys = [address(GLOBAL_PDA.toBase58()), address(PUMP_FEE_CONFIG_PDA.toBase58())];
   for (let i = 0; ; i++) {
     try {
-      const { value: [ga, fa] } = await kit.getMultipleAccounts(keys, { encoding: "base64", commitment: "confirmed" }).send();
+      const { value: [ga, fa] } = await rpc<any>("getMultipleAccounts", [[GLOBAL_PDA.toBase58(), PUMP_FEE_CONFIG_PDA.toBase58()], { encoding: "base64", commitment: "confirmed" }]);
       if (!ga || !fa) throw new Error("Pump Global or FeeConfig account not found");
       return { g: PUMP_SDK.decodeGlobal(sdkInfo(ga.data[0])), fc: PUMP_SDK.decodeFeeConfig(sdkInfo(fa.data[0])) };
     } catch (e) { if (i >= 5) throw e; await sleep(500 * 2 ** i); }
   }
 }
 
+// ---------- the pool ----------
+// Every request goes to the ready endpoint with the lowest (requests in flight + 1) × recent latency: a faster or idler endpoint gets more of
+// the work, a slower one less; equal endpoints alternate. An endpoint that answers 429/5xx, times out or fails cools down (0.5 s, doubling up to
+// 30 s while it keeps failing) and the retry goes to another one. A getTransaction that one endpoint can't find (null: not indexed there, or
+// not yet) is asked of the others before it counts as missing. Permanent errors (invalid request, unsupported tx version) are thrown at once.
+interface Endpoint { url: string; host: string; inFlight: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
+const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), inFlight: 0, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
+let pool: Endpoint[] | null = null;
+const endpoints = () => (pool ??= rpcUrls().map(endpoint));
+/** For tests: forget the endpoints, so the next request reads the environment again. */
+export function resetPool() { pool = null; rpcCalls = 0; }
+
+const score = (e: Endpoint) => (e.inFlight + 1) * e.ewma;
+function pick(skip: Set<Endpoint>): Endpoint | { waitMs: number } {
+  const t = Date.now(), eps = endpoints().filter((e) => !skip.has(e)), ready = eps.filter((e) => e.coolUntil <= t);
+  if (!ready.length) return { waitMs: Math.max(1, Math.min(...eps.map((e) => e.coolUntil)) - t) };
+  return ready.reduce((b, e) => (score(e) < score(b) || (score(e) === score(b) && e.requests < b.requests) ? e : b));
+}
+// A failure that arrives while the endpoint is already cooling came from a request sent before: a burst counts as one strike.
+const cool = (e: Endpoint) => { if (Date.now() < e.coolUntil) return; e.strikes++; e.coolUntil = Date.now() + Math.min(30_000, 500 * 2 ** (e.strikes - 1)); };
+
 export let rpcCalls = 0;
 /** An error the RPC returned that retrying can't fix (invalid request/params, unsupported tx version, skipped slot): rpc() throws it at once. */
 export class RpcError extends Error { constructor(msg: string, readonly code: number) { super(msg); } }
 const PERMANENT = new Set([-32600, -32601, -32602, -32015, -32009, -32007]);
-export async function rpc<T = any>(method: string, params: unknown[], url = rpcUrl()): Promise<T> {
-  let last: unknown;
-  for (let i = 0; i < 8; i++) {
+const ATTEMPTS = 8;
+
+/** One JSON-RPC request through the pool (or only to `url`, if given). */
+export async function rpc<T = any>(method: string, params: unknown[], url?: string): Promise<T> {
+  let last: unknown, failures = 0;
+  const nulls = new Set<Endpoint>(); // endpoints that answered null to getTransaction
+  const only = url ? endpoint(url) : undefined;
+  while (failures < ATTEMPTS + (only ? 0 : endpoints().length)) {
+    const p = only ?? pick(nulls);
+    if ("waitMs" in p) { await sleep(p.waitMs); continue; } // every endpoint is cooling down
+    const e = p, t0 = Date.now();
+    e.inFlight++; e.requests++; rpcCalls++;
     try {
-      rpcCalls++;
       // A stalled connection would otherwise hang the caller forever; a timeout turns it into a retry.
-      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" },
+      const r = await fetch(e.url, { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(30_000) });
-      if (r.status === 429 || r.status >= 500) { last = new Error(`HTTP ${r.status}`); await sleep(500 * 2 ** i); continue; }
+      e.ewma = 0.8 * e.ewma + 0.2 * (Date.now() - t0);
+      if (r.status === 429 || r.status >= 500) { e.limited++; cool(e); failures++; last = new Error(`HTTP ${r.status} from ${e.host}`); continue; }
       const j: any = await r.json();
       if (j.error) {
-        if ([-32005, -32429, 429].includes(j.error.code)) { last = new Error(j.error.message); await sleep(500 * 2 ** i); continue; }
         const err = new RpcError(`${method}: ${j.error.code} ${j.error.message}`, j.error.code);
-        if (PERMANENT.has(j.error.code)) throw err;
-        last = err; if (i < 7) await sleep(500 * 2 ** i); continue; // other server errors may be transient (as before)
+        if (PERMANENT.has(j.error.code)) { e.ok++; throw err; }
+        if ([-32005, -32429, 429].includes(j.error.code)) e.limited++; else e.failed++;
+        cool(e); failures++; last = err; continue; // rate limit, or a server error that may pass
       }
+      e.ok++; e.strikes = 0;
+      if (j.result === null && method === "getTransaction" && !only) { nulls.add(e); if (nulls.size < endpoints().length) continue; }
       return j.result as T;
-    } catch (e) { if (e instanceof RpcError) throw e; last = e; if (i < 7) await sleep(500 * 2 ** i); } // network errors and timeouts: retry
+    } catch (err) {
+      if (err instanceof RpcError) throw err;
+      e.failed++; cool(e); failures++; last = err; // network error or timeout: another endpoint
+    } finally {
+      e.inFlight--;
+    }
+    if (only) await sleep(Math.min(30_000, 500 * 2 ** (failures - 1)));
   }
   throw new Error(`${method}: retries exhausted (${(last as Error)?.message})`);
 }
 
+/** Per-endpoint request counts (hosts only), for the end of a job. */
+export function poolSummary(): string {
+  return endpoints().map((e) => `${e.host}: ${e.requests} requests (${e.ok} ok, ${e.limited} rate-limited, ${e.failed} failed, ~${Math.round(e.ewma)} ms)`).join("; ");
+}
+
+/** Runs `fn` over `items` with at most `limit` at once; results in input order. */
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T, i: number) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
+    for (let i = next++; i < items.length; i = next++) out[i] = await fn(items[i], i);
+  }));
+  return out;
+}
+
+// ---------- websocket ----------
 /**
- * logsSubscribe with auto-reconnect and an idle watchdog. Records gaps (seconds with no connection) so the
- * data file says when coins may have been missed.
+ * logsSubscribe on every websocket URL at once, with auto-reconnect and an idle watchdog per connection. A notification is passed on once
+ * (deduplicated by signature), so a coin is missed only while every connection is down. Gaps record those times (seconds with no connection
+ * at all), so the data file says when coins may have been missed; `reconnects` counts every connection's reconnects.
  */
 export class LogsStream {
-  private ws: WebSocket | null = null;
-  private lastMsg = 0;
+  private conns: { url: string; ws: WebSocket | null; lastMsg: number; up: boolean }[];
   private closed = false;
   private downSince: number | null = null;
+  private seen = new Map<string, number>(); // signature → when first seen (pruned after 10 min)
   readonly gaps: { from: number; to: number }[] = [];
   reconnects = 0;
-  constructor(private url: string, private mentions: string, private onLogs: (v: { signature: string; err: unknown; logs: string[] }) => void) {}
+  constructor(urls: string | string[], private mentions: string, private onLogs: (v: { signature: string; err: unknown; logs: string[] }) => void) {
+    this.conns = (Array.isArray(urls) ? urls : [urls]).map((url) => ({ url, ws: null, lastMsg: 0, up: false }));
+  }
 
-  start() { this.connect(); setInterval(() => this.watchdog(), 10_000).unref(); }
-  stop() { this.closed = true; this.ws?.close(); }
+  get connections() { return this.conns.length; }
+  start() { this.downSince = Date.now(); this.conns.forEach((c) => this.connect(c)); setInterval(() => this.watchdog(), 10_000).unref(); }
+  stop() { this.closed = true; for (const c of this.conns) c.ws?.close(); }
 
-  private connect() {
+  private connect(c: (typeof this.conns)[number]) {
     if (this.closed) return;
-    const ws = new WebSocket(this.url);
-    this.ws = ws;
+    const ws = new WebSocket(c.url);
+    c.ws = ws;
     ws.onopen = () => {
       ws.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "logsSubscribe", params: [{ mentions: [this.mentions] }, { commitment: "confirmed" }] }));
-      this.lastMsg = Date.now();
-      if (this.downSince !== null) { this.gaps.push({ from: Math.round(this.downSince / 1000), to: Math.round(Date.now() / 1000) }); this.downSince = null; }
+      c.lastMsg = Date.now(); c.up = true;
+      if (this.downSince !== null) {
+        const from = Math.round(this.downSince / 1000), to = Math.round(Date.now() / 1000);
+        if (to > from && this.gaps.length + this.reconnects > 0) this.gaps.push({ from, to }); // the first connect at start isn't a gap
+        this.downSince = null;
+      }
     };
     ws.onmessage = (m) => {
-      this.lastMsg = Date.now();
-      try { const v = JSON.parse(String(m.data)).params?.result?.value; if (v) this.onLogs(v); } catch { /* ignore malformed frame */ }
+      c.lastMsg = Date.now();
+      try {
+        const v = JSON.parse(String(m.data)).params?.result?.value;
+        if (!v || this.seen.has(v.signature)) return;
+        this.seen.set(v.signature, Date.now());
+        if (this.seen.size > 50_000) for (const [k, t] of this.seen) { if (Date.now() - t < 600_000) break; this.seen.delete(k); }
+        this.onLogs(v);
+      } catch { /* ignore malformed frame */ }
     };
-    ws.onclose = () => { if (this.closed) return; this.markDown(); setTimeout(() => this.connect(), 2000); };
+    ws.onclose = () => { if (this.closed) return; this.markDown(c); setTimeout(() => this.connect(c), 2000); };
     ws.onerror = () => { /* onclose follows */ };
   }
-  private markDown() { if (this.downSince === null) { this.downSince = Date.now(); this.reconnects++; } }
+  private markDown(c: (typeof this.conns)[number]) {
+    if (c.up) { c.up = false; this.reconnects++; }
+    if (this.conns.every((x) => !x.up) && this.downSince === null) this.downSince = Date.now();
+  }
   private watchdog() {
-    if (this.closed || !this.ws) return;
-    if (Date.now() - this.lastMsg > 60_000) { this.markDown(); try { this.ws.close(); } catch {} } // stale: force reconnect
+    if (this.closed) return;
+    for (const c of this.conns) if (c.ws && c.up && Date.now() - c.lastMsg > 60_000) { this.markDown(c); try { c.ws.close(); } catch {} } // stale: reconnect
   }
 }
