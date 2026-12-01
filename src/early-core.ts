@@ -40,6 +40,7 @@ export interface EarlyCoin {
   checkedAt: number; calls: number;       // when fetched, and how many RPC requests it took
   curveSigs: number; windowSigs: number;  // signatures on the curve in all / successful ones in the window (many are bots' txs that succeed without trading)
   fetchedTxs: number; coveredSec: number;  // transactions fetched (the first --max-txs of the window), and the seconds after create they cover in full
+  missingTxs?: number;                    // of those, how many the RPC couldn't return (their trades, if any, are missing)
   skip?: string;                          // why it wasn't fetched (e.g. too many curve transactions)
   trades: EarlyTrade[];                   // every Pump trade of this mint in the window (dev wallets included), in chain order
   deployerFunding?: Funding;

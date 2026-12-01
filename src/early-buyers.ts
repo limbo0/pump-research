@@ -1,7 +1,8 @@
 // `npm run early-buyers`: who bought each coin in its first seconds, and are they linked to the deployer? (read-only RPC, facts only)
 //   npm run early-buyers -- [run files…] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12]
-//                           [--funding-txs 3] [--max-pages 20] [--no-outcomes] [--concurrency N (default 8 per endpoint)] [--limit N] [--max-minutes M] [--out-dir data/early] [--refetch]
-//                           [--mint <address>]… (only these coins, any dev buy)
+//                           [--min-buy-sol 0.05] [--funding-txs 3] [--max-pages 20] [--no-outcomes] [--concurrency N (default 8 per endpoint)] [--limit N]
+//                           [--max-minutes M] [--out-dir data/early] [--refetch] [--mint <address>]… (only these coins, any dev buy) [--estimate]
+// --estimate: only list each coin's curve signatures (1–2 requests per coin) and print what the full fetch would cost; writes nothing.
 //   env: SOLANA_RPC_URL (needs transaction history: Helius works; the public RPC works too, slowly)
 // Default input: the full runs in ./data (as `npm run refresh`). Coins: plain SOL, the real dev bought > --min-dev-sol and ≤ --max-dev-sol SOL.
 // --sample N takes N of them (sorted by mint, so the same N every time). Writes data/early/<run id>.json; `npm run push-data` uploads it,
@@ -11,34 +12,39 @@
 // 1. getSignaturesForAddress(bonding curve), newest first, back to the create tx (at most --max-pages pages of 1,000, else skipped).
 // 2. getTransaction for the successful ones within --window-sec of the create (at most the first --max-txs: many are bots' txs that succeed without
 //    trading, so a busy coin may be covered for fewer seconds: `coveredSec`): every Pump trade of this mint.
-// 3. For the --max-buyers largest other buyers (and the deployer), the newest --funding-txs transactions before their buy (one
-//    getSignaturesForAddress + up to that many getTransaction): who last sent them SOL. Skipped for buyers already linked by their own tx.
+// 3. For the --max-buyers largest other buyers that bought ≥ --min-buy-sol (and the deployer), the newest --funding-txs transactions before
+//    their buy (one getSignaturesForAddress + up to that many getTransaction): who last sent them SOL. Skipped for buyers already linked by their own tx.
 // 4. For linked buyers (unless --no-outcomes): all transactions of their token account for this mint: what they made or lost.
-// Cost: roughly 30–100 requests per coin (printed per coin and at the end), more for coins with many early trades.
+// Cost: ~30 requests for a quiet coin, 300–650 for a busy one (hundreds of bots' txs that succeed without trading in its first seconds; no
+// per-coin account separates them from trades, so all are fetched). Run --estimate first: it prints the exact count for the coins chosen.
 import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type EarlyBuyer, type EarlyCoin, type EarlyFile, type EarlyTrade, type Funding, LINKED, fundingIn, labelBuyers, mergeEarly,
   othersBuying, outcomeOf, parseEarlyTx } from "./early-core";
 import { defaultConcurrency, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+
+/** Requests issued for one coin (exact, also with several coins fetched at once; retries inside rpc() not counted). */
+type Req = <T = any>(method: string, params: unknown[]) => Promise<T>;
+function counter(): { req: Req; n: () => number } { let n = 0; return { req: (m, p) => { n++; return rpc(m, p); }, n: () => n }; }
 import { pickFullRuns, readJson, runId } from "./runs";
 import type { CoinRecord, RunFile } from "./types";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "min-dev-sol": { type: "string", default: "2" }, "max-dev-sol": { type: "string", default: "5" }, sample: { type: "string" },
-  "window-sec": { type: "string", default: "15" }, "max-txs": { type: "string", default: "600" }, "max-buyers": { type: "string", default: "12" },
+  "window-sec": { type: "string", default: "15" }, "max-txs": { type: "string", default: "600" }, "max-buyers": { type: "string", default: "12" }, "min-buy-sol": { type: "string", default: "0.05" }, estimate: { type: "boolean", default: false },
   "funding-txs": { type: "string", default: "3" }, "max-pages": { type: "string", default: "20" }, "no-outcomes": { type: "boolean", default: false },
   concurrency: { type: "string" }, limit: { type: "string" }, "max-minutes": { type: "string" },
   "out-dir": { type: "string", default: "data/early" }, refetch: { type: "boolean", default: false }, mint: { type: "string", multiple: true },
 } });
 const N = (k: keyof typeof a) => Number(a[k]);
 const MIN = N("min-dev-sol"), MAX = N("max-dev-sol"), WINDOW = N("window-sec"), MAX_TXS = N("max-txs"), MAX_BUYERS = N("max-buyers");
-const FUND_TXS = N("funding-txs"), MAX_PAGES = N("max-pages"), CONC = a.concurrency ? N("concurrency") : defaultConcurrency(), OUT_DIR = a["out-dir"]!;
+const MIN_BUY = N("min-buy-sol") * 1e9, FUND_TXS = N("funding-txs"), MAX_PAGES = N("max-pages"), CONC = a.concurrency ? N("concurrency") : defaultConcurrency(), OUT_DIR = a["out-dir"]!;
 const PRIOR_LIMIT = 20, OUTCOME_MAX_TXS = 50;
 const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So11111111111111111111111111111111111111112"]);
 const now = () => Math.floor(Date.now() / 1000);
 const DEADLINE = a["max-minutes"] ? Date.now() + Number(a["max-minutes"]) * 60_000 : Infinity;
-const getTx = (sig: string) => rpc<any>("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
+const getTx = (req: Req, sig: string) => req<any>("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
 
 const files = () => existsSync(OUT_DIR) ? readdirSync(OUT_DIR).filter((f) => /\.json(\.gz)?$/.test(f)) : [];
 function load(id: string): Map<string, EarlyCoin> {
@@ -53,55 +59,66 @@ function save(id: string, coins: Map<string, EarlyCoin>) {
 }
 
 /** Who last sent `wallet` SOL before `beforeSig`: the newest --funding-txs successful transactions before it. */
-async function funding(wallet: string, beforeSig: string, buyTime: number): Promise<Funding> {
-  const sigs = await rpc<any[]>("getSignaturesForAddress", [wallet, { limit: PRIOR_LIMIT, before: beforeSig, commitment: "finalized" }]);
+async function funding(req: Req, wallet: string, beforeSig: string, buyTime: number): Promise<Funding> {
+  const sigs = await req<any[]>("getSignaturesForAddress", [wallet, { limit: PRIOR_LIMIT, before: beforeSig, commitment: "finalized" }]);
   const f: Funding = { prior: sigs.length, looked: 0 };
   for (const s of sigs.filter((x) => x.err == null).slice(0, FUND_TXS)) {
-    const tx = await getTx(s.signature); f.looked++;
+    const tx = await getTx(req, s.signature); f.looked++;
     const got = tx && fundingIn(tx, wallet);
     if (got) return { ...f, funder: got.funder, sol: got.sol, sig: s.signature, secBefore: buyTime - (tx.blockTime ?? buyTime) };
   }
   return f;
 }
 
+/** The curve's signatures, newest first, back to the create tx (null: more than --max-pages pages). */
+async function curveSignatures(req: Req, c: CoinRecord): Promise<{ sigs: any[]; create: any } | null> {
+  const sigs: any[] = []; let before: string | undefined;
+  for (let p = 0; p < MAX_PAGES; p++) {
+    const page = await req<any[]>("getSignaturesForAddress", [c.curve, { limit: 1000, commitment: "finalized", ...(before ? { before } : {}) }]);
+    sigs.push(...page);
+    const create = page.find((s) => s.signature === c.sig);
+    if (create || page.length < 1000) return { sigs, create };
+    before = page.at(-1).signature;
+  }
+  return null;
+}
+const windowOf = (sigs: any[], create: any, createTime: number) =>
+  sigs.filter((s) => s.err == null && s.slot >= create.slot && (s.blockTime ?? Infinity) <= createTime + WINDOW).reverse(); // chain order
+
 async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
-  const start = rpcCalls; // shared counter: with concurrency > 1 it also counts other coins' requests in between, so `calls` is approximate
+  const { req, n } = counter();
   const deployer = c.deployer ?? c.creator, wallets = [...new Set([c.devWallet ?? c.creator, deployer, c.creator])];
   const base: EarlyCoin = { mint: c.mint, t0: c.t0, createSig: c.sig, createSlot: 0, createTime: c.t0, deployer, wallets, devSol0: c.devSol0, r0,
     checkedAt: now(), calls: 0, curveSigs: 0, windowSigs: 0, fetchedTxs: 0, coveredSec: 0, trades: [], buyers: [] };
   // 1. The curve's signatures back to the create tx.
-  const sigs: any[] = []; let before: string | undefined, create: any;
-  for (let p = 0; ; p++) {
-    if (p >= MAX_PAGES) return { ...base, curveSigs: sigs.length, calls: rpcCalls - start, skip: `more than ${MAX_PAGES * 1000} curve transactions` };
-    const page = await rpc<any[]>("getSignaturesForAddress", [c.curve, { limit: 1000, commitment: "finalized", ...(before ? { before } : {}) }]);
-    sigs.push(...page);
-    create = page.find((s) => s.signature === c.sig);
-    if (create || page.length < 1000) break;
-    before = page.at(-1).signature;
-  }
-  if (!create) return { ...base, curveSigs: sigs.length, calls: rpcCalls - start, skip: "create tx not among the curve's signatures" };
+  const cs = await curveSignatures(req, c);
+  if (!cs) return { ...base, calls: n(), skip: `more than ${MAX_PAGES * 1000} curve transactions` };
+  const { sigs, create } = cs;
+  if (!create) return { ...base, curveSigs: sigs.length, calls: n(), skip: "create tx not among the curve's signatures" };
   const createTime = create.blockTime ?? c.t0;
-  // 2. The trades in the window, in chain order (the RPC lists newest first).
-  const win = sigs.filter((s) => s.err == null && s.slot >= create.slot && (s.blockTime ?? Infinity) <= createTime + WINDOW).reverse();
+  // 2. The trades in the window.
+  const win = windowOf(sigs, create, createTime);
   const trades: EarlyTrade[] = [], fetch = win.slice(0, MAX_TXS);
+  let missing = 0;
   // Covered in full: the whole window, or (capped) the seconds before the last fetched tx's second (that second may be cut off).
   const coveredSec = fetch.length === win.length ? WINDOW : Math.max(0, (fetch.at(-1).blockTime ?? createTime) - createTime - 1);
   for (const s of fetch) {
-    const tx = await getTx(s.signature);
-    if (tx) trades.push(...parseEarlyTx(tx, s.signature, c.mint, createTime));
+    const tx = await getTx(req, s.signature);
+    if (tx) trades.push(...parseEarlyTx(tx, s.signature, c.mint, createTime)); else missing++;
   }
   trades.sort((x, y) => x.slot - y.slot || (x.idx ?? 0) - (y.idx ?? 0));
-  const coin: EarlyCoin = { ...base, createSlot: create.slot, createTime, curveSigs: sigs.length, windowSigs: win.length, fetchedTxs: fetch.length, coveredSec, trades };
+  const coin: EarlyCoin = { ...base, createSlot: create.slot, createTime, curveSigs: sigs.length, windowSigs: win.length, fetchedTxs: fetch.length,
+    coveredSec, ...(missing ? { missingTxs: missing } : {}), trades };
   // 3. Funding of the biggest other buyers (not those already linked by their own tx) and of the deployer.
   const pre = labelBuyers(coin);
-  const big = [...othersBuying(coin)].filter(([, v]) => v.sol > 0).sort((x, y) => y[1].sol - x[1].sol || (x[0] < y[0] ? -1 : 1)).slice(0, MAX_BUYERS);
+  const big = [...othersBuying(coin)].filter(([, v]) => v.sol >= MIN_BUY).sort((x, y) => y[1].sol - x[1].sol || (x[0] < y[0] ? -1 : 1)).slice(0, MAX_BUYERS);
   const buyers: EarlyBuyer[] = [];
   for (const [wallet, v] of big) {
     const l = pre.get(wallet)!;
-    buyers.push(l === "in the create tx" || l === "signed or paid by a dev wallet" ? { wallet } : { wallet, funding: await funding(wallet, v.first.sig, createTime + v.first.t) });
+    buyers.push(l === "in the create tx" || l === "signed or paid by a dev wallet" ? { wallet } : { wallet, funding: await funding(req, wallet, v.first.sig, createTime + v.first.t) });
   }
   coin.buyers = buyers;
-  if (buyers.some((b) => b.funding)) coin.deployerFunding = await funding(deployer, c.sig, createTime);
+  if (buyers.some((b) => b.funding)) coin.deployerFunding = await funding(req, deployer, c.sig, createTime);
   // 4. What the linked buyers did with their tokens.
   if (!a["no-outcomes"]) {
     const labels = labelBuyers(coin);
@@ -110,15 +127,15 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
       if (!acct || !LINKED.has(labels.get(b.wallet)!)) continue;
       const list: any[] = []; let bef: string | undefined;
       for (let p = 0; p < 5; p++) {
-        const page = await rpc<any[]>("getSignaturesForAddress", [acct, { limit: 1000, commitment: "finalized", ...(bef ? { before: bef } : {}) }]);
+        const page = await req<any[]>("getSignaturesForAddress", [acct, { limit: 1000, commitment: "finalized", ...(bef ? { before: bef } : {}) }]);
         list.push(...page.filter((s) => s.err == null)); if (page.length < 1000) break; bef = page.at(-1).signature;
       }
       const ok = list.reverse().slice(0, OUTCOME_MAX_TXS), txs: any[] = [];
-      for (const s of ok) { const tx = await getTx(s.signature); if (tx) txs.push(tx); }
+      for (const s of ok) { const tx = await getTx(req, s.signature); if (tx) txs.push(tx); }
       b.outcome = outcomeOf(txs, b.wallet, acct, c.mint, list.length <= OUTCOME_MAX_TXS && txs.length === ok.length);
     }
   }
-  return { ...coin, checkedAt: now(), calls: rpcCalls - start };
+  return { ...coin, checkedAt: now(), calls: n() };
 }
 
 async function main() {
@@ -141,6 +158,7 @@ async function main() {
   const picked = (a.sample ? cands.slice(0, Number(a.sample)) : cands).filter((x) => !done.has(x.c.mint)).slice(0, a.limit ? Number(a.limit) : Infinity);
   console.log(`early-buyers: rpc ${rpcHosts()} (${CONC} workers); ${cands.length} plain SOL coins with a dev buy of ${MIN}–${MAX} SOL in ${runFiles.length} run file(s);`
     + ` ${a.sample ? `sample ${a.sample}; ` : ""}${picked.length} to fetch (window ${WINDOW} s, ≤ ${MAX_TXS} txs, ≤ ${MAX_BUYERS} buyers checked, ${FUND_TXS} funding txs each)`);
+  if (a.estimate) return estimate(picked.map((x) => x.c));
   const byRun = new Map<string, Map<string, EarlyCoin>>();
   const store = (id: string) => { if (!byRun.has(id)) byRun.set(id, load(id)); return byRun.get(id)!; };
   let n = 0, failed = 0, lastSave = Date.now(), outOfTime = false;
@@ -161,4 +179,28 @@ async function main() {
   console.log(`rpc: ${poolSummary()}`);
   console.log(`${rpcCalls} RPC requests (${picked.length ? (rpcCalls / Math.max(1, n)).toFixed(0) : 0} per coin)`);
 }
+/** --estimate: the curve signatures only (1–2 requests per coin), then what the full fetch would cost. Writes nothing. */
+async function estimate(coins: CoinRecord[]) {
+  const q = (xs: number[], f: number) => { const s = [...xs].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * f))] : 0; };
+  let pages = 0, txs = 0, capped = 0, skipped = 0, done = 0; const wins: number[] = [];
+  await Promise.all(Array.from({ length: CONC }, async () => {
+    for (let c = coins.shift(); c; c = coins.shift()) {
+      const { req, n } = counter();
+      try {
+        const cs = await curveSignatures(req, c); pages += n();
+        if (!cs || !cs.create) { skipped++; continue; }
+        const w = windowOf(cs.sigs, cs.create, cs.create.blockTime ?? c.t0).length;
+        wins.push(w); txs += Math.min(w, MAX_TXS); if (w > MAX_TXS) capped++;
+      } catch (e) { skipped++; console.error(`  ${c.mint}: ${(e as Error).message}`); }
+      if (++done % 50 === 0) console.log(`  ${done} coins looked at, ${rpcCalls} requests`);
+    }
+  }));
+  const fund = MAX_BUYERS * (1 + FUND_TXS) + 1 + FUND_TXS; // upper bound per coin for the funding checks (buyers ≥ --min-buy-sol only)
+  console.log(`\nestimate for ${wins.length} coins (${skipped} would be skipped: > ${MAX_PAGES * 1000} curve txs, create not found or errors):`);
+  console.log(`  successful txs in the first ${WINDOW} s per coin: median ${q(wins, 0.5)}, 90th pct ${q(wins, 0.9)}, max ${q(wins, 1)}; ${capped} coins above --max-txs ${MAX_TXS} (covered for fewer seconds)`);
+  console.log(`  requests: ${pages} signature pages + ${txs} getTransaction (exact) + funding/outcome checks (at most ${fund} per coin, typically 20–50)`);
+  console.log(`  total ≈ ${(pages + txs + 35 * wins.length).toLocaleString("en-US")} (range ${(pages + txs + 15 * wins.length).toLocaleString("en-US")}–${(pages + txs + fund * wins.length).toLocaleString("en-US")}); this estimate used ${rpcCalls} requests.`);
+  console.log(`rpc: ${poolSummary()}`);
+}
+
 main().catch((e) => { console.error(e); process.exit(1); });

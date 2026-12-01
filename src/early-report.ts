@@ -63,8 +63,10 @@ const skips = new Map<string, number>(); for (const c of all) if (c.skip) skips.
 log(`Fetched ${ok.length}${skips.size ? `; skipped ${all.length - ok.length} (${[...skips].map(([k, v]) => `${k}: ${v}`).join("; ")})` : ""}.`
   + ` RPC requests: median ${med(ok.map((c) => c.calls))} per coin, ${ok.reduce((s, c) => s + c.calls, 0)} in all.`);
 const partial = ok.filter((c) => c.coveredSec < windowSec);
-log(`Window covered in full for ${ok.length - partial.length} coins; ${partial.length} had more transactions than were fetched (bots' txs that succeed without trading),`
-  + ` covered for a median ${med(partial.map((c) => c.coveredSec))} s.`);
+log(`Window covered in full for ${ok.length - partial.length} coins` + (partial.length ? `; ${partial.length} had more transactions than were fetched`
+  + ` (bots' txs that succeed without trading), covered for a median ${med(partial.map((c) => c.coveredSec))} s.` : "."));
+const miss = ok.filter((c) => c.missingTxs);
+if (miss.length) log(`The RPC couldn't return ${miss.reduce((s, c) => s + c.missingTxs!, 0)} window transactions in ${miss.length} coins (any trades in them are missing).`);
 let checkedSol = 0, allSol = 0;
 for (const r of rows) for (const [w, v] of r.buy) { allSol += v.sol; if (r.labels.get(w) !== "not checked") checkedSol += v.sol; }
 log(`Other wallets' buys in the covered window: ${SOL(allSol, 1)} SOL; ${pc(checkedSol / Math.max(1, allSol))} of it by buyers whose links were checked.`);
@@ -110,7 +112,7 @@ grp("no linked early buyer found", free);
 grp("… and unlinked buying < 10 pts", free.filter((r) => r.unlinkedPts < 0.1));
 grp("… and unlinked buying 10–30 pts", free.filter((r) => r.unlinkedPts >= 0.1 && r.unlinkedPts < 0.3));
 grp("… and unlinked buying ≥ 30 pts", free.filter((r) => r.unlinkedPts >= 0.3));
-for (const [lab, lo, hi] of bands.slice(0, 4)) grp(`no linked early buyer found, dev buy ${lab}`, free.filter((r) => r.c.devSol0 > lo && r.c.devSol0 <= hi));
+for (const [lab, lo, hi] of bands.slice(0, 4)) { const g = free.filter((r) => r.c.devSol0 > lo && r.c.devSol0 <= hi); if (g.some(closed)) grp(`no linked early buyer found, dev buy ${lab}`, g); }
 
 // ---------- bundles' true result ----------
 log(); log("## Bundles: the dev wallets' result vs the whole bundle's"); log();
