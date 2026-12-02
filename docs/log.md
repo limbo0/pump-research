@@ -2,6 +2,18 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 23:40 IST (the owner's local session, not the scheduled agent)
+- **24/7 local collecting designed, then put on hold by the owner.**
+  - GitHub collects 35 h a week, leaving 133 h for local runs.
+  - Chosen: handover (option B) plus focus mode.
+  - Things to settle first: the disk (99% full), how a background job pushes, linger, mains power, the ledger's credit cost.
+  - Written in `docs/owner-needs.md` item 4 and `docs/roadmap.md` → Data collection. Nothing built.
+- **The "first coin" caveat, examined (facts, local data):**
+  - First-coin launches of the spec: buying came on 33 of 35. Devs who sold into it won 22 of 23 (90.2% estimate; the cloud copy shows 92.1% on 42 coins).
+  - The misses: two launches where the buying never came (−3.5%, −4.9%), and one dev who sold only ~10% at the trigger and the rest later (−1.1%).
+  - No first-coin dev who sold everything into the trigger lost.
+  - Next: tag truly fresh deployer wallets (few transactions before the launch) from the early-buyers data.
+
 ## 2026-12-02 22:58 IST (the owner's local session, not the scheduled agent)
 - **Reports filed by type** (owner's request): `reports/<type>/<IST time>.md`, with folders `plan`, `deployers`, `launch-rules`, `launch-model`, `early`, `bots`
   and `backtest`. The existing 67 reports were moved with `git mv` and every link was rewritten. `reports/README.md` is the index: what each type answers,

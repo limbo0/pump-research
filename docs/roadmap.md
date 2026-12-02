@@ -54,6 +54,19 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    and back). Build it into the backtest as a per-run (leave-one-run-out) table once there are ≥ 5 runs.
 
 ## Data collection
+- **24/7 local collecting (ON HOLD, owner 2026-12-02 23:40 IST; their decisions: `docs/owner-needs.md` item 4).**
+  - **GitHub's share:** it collects 35 h a week (7 runs of 3 h discovering + 2 h following, IST starts Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00,
+    Fri 19:30, Sat 23:00, Mon 02:30). The gaps are 20–22.5 h, plus 0.5 h on Monday morning.
+  - **The live check:** GitHub sometimes skips crons (Tue and Wed 2026-12-02) and starts late (52 min), so the scheduler checks `gh` live.
+  - **Design:**
+    - a systemd user timer every 5 min starts `npm run local collect` runs of 3 h + 2 h, back to back;
+    - handover with GitHub, overlapping a few minutes rather than leaving a gap;
+    - focus mode, with each coin's sampling speed recorded and focus runs scored separately;
+    - no start on battery or with < 2 GB of disk free;
+    - pause, rather than fall back to the public RPC, when the credit budget is used up;
+    - crashed runs pushed as partial;
+    - `systemd-inhibit` also covering lid close;
+    - the ledger of local runs on plain SOL only (`--types`), since the ledger, not the collector, is the bigger credit cost at 4–5× the coins.
 - **Record the first minutes properly:** done in part 2026-12-02: the fast lane (2 s polls for the first 2 min) sees the first change at a median ~3 s
   (was 13 s). Still open: exact trades from the websocket. Before: the first change was seen at a median of 13 s and many peaks came before that. Real 2–5 SOL devs make their
   first sell at a median **3–4 s** (ledger, 2026-12-01), before our first poll: where others bought < 10 points, real devs won 52%, the simulation 35%.
