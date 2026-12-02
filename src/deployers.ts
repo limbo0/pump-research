@@ -157,14 +157,15 @@ for (const [dim, fn] of dims) {
 }
 
 // Deployers: the wallet that signed the create.
-interface Dep { deployer: string; launches: number; closed: number; wins: number; losses: number; open: number; moved: number; noTrade: number; net: number; median: number; medianBuy: number; medianFirstSell: number | null }
+interface Dep { deployer: string; launches: number; closed: number; wins: number; losses: number; open: number; moved: number; noTrade: number; net: number; median: number; medianBuy: number; medianFirstSell: number | null; coBuyers: number; ls: typeof launches }
 const byDep = new Map<string, typeof launches>();
 for (const l of launches) byDep.set(l.deployer, [...(byDep.get(l.deployer) ?? []), l]);
 const deps: Dep[] = [...byDep].map(([deployer, ls]) => {
   const c = ls.filter(closed), fs = c.filter((l) => l.firstSellAt !== null).map((l) => l.firstSellAt!);
   return { deployer, launches: ls.length, closed: c.length, wins: c.filter((l) => l.status === "win").length, losses: c.filter((l) => l.status === "loss").length,
     open: ls.filter((l) => l.status === "open").length, moved: ls.filter((l) => l.status === "moved").length, noTrade: ls.filter((l) => l.status === "no trade").length,
-    net: c.reduce((s, l) => s + l.result, 0), median: med(c.map((l) => l.result)), medianBuy: med(c.map((l) => l.devBuySol)), medianFirstSell: fs.length ? med(fs) : null };
+    net: c.reduce((s, l) => s + l.result, 0), median: med(c.map((l) => l.result)), medianBuy: med(c.map((l) => l.devBuySol)), medianFirstSell: fs.length ? med(fs) : null,
+    coBuyers: c.filter((l) => l.createTxOtherBuyers > 0).length / Math.max(1, c.length), ls };
 }).sort((x, y) => y.net - x.net || (x.deployer < y.deployer ? -1 : 1));
 
 log(); log(`## Deployers (the wallet that signed the create)`); log();
@@ -173,8 +174,25 @@ log(`${deps.length} deployers; ${deps.filter((d) => d.launches > 1).length} laun
 log(`A deployer counts as **successful** here if it is net positive over ≥ ${MIN_L} closed launches (one lucky coin doesn't count).`);
 const succ = repeat.filter((d) => d.net > 0);
 log(`Successful: **${succ.length} of ${repeat.length}** (${pc(succ.length / repeat.length)}).`);
-const depRow = (d: Dep) => `| ${short(d.deployer)} | ${d.launches} | ${d.wins} / ${d.losses} | ${d.open} / ${d.moved} / ${d.noTrade} | ${pc(d.wins / Math.max(1, d.closed), 0)} | ${sol(d.net)} | ${sol(d.median)} | ${sol(d.medianBuy)} | ${n0(d.medianFirstSell)} |`;
-const depHead = "| deployer | launches | wins / losses | open / moved / no trade | win rate | net SOL (closed) | median per launch | median dev buy | median first sell (s) |\n|---|---|---|---|---|---|---|---|---|";
+
+// What the successful deployers do differently (facts; per launch, over their closed launches). Correlations, not causes: a deployer with
+// bundles or a following can do things a new one can't.
+{
+  const groups: [string, Dep[]][] = [["successful (net > 0)", succ], ["not successful (net ≤ 0)", repeat.filter((d) => d.net <= 0)],
+    ["top 10% by net SOL", repeat.slice(0, Math.max(1, Math.round(repeat.length / 10)))]];
+  log(); log(`### What successful deployers do (closed launches of deployers with ≥ ${MIN_L} closed; facts, correlations not causes)`); log();
+  log("| group | deployers | launches | win rate | median dev buy (SOL) | dev buy 2–5 SOL | median first sell (s) | sold all in one sell | co-buyers in create tx | plain SOL | median launches per deployer | median result per SOL spent |");
+  log("|---|---|---|---|---|---|---|---|---|---|---|---|");
+  for (const [lab, ds] of groups) {
+    const L = ds.flatMap((d) => d.ls.filter(closed)), w = L.filter((l) => l.status === "win").length;
+    const fsl = L.filter((l) => l.firstSellAt !== null).map((l) => l.firstSellAt!);
+    log(`| ${lab} | ${ds.length} | ${L.length} | ${pc(w / Math.max(1, L.length))} | ${sol(med(L.map((l) => l.devBuySol)))} | ${pc(L.filter((l) => l.devBuySol > 2e9 && l.devBuySol <= 5.1e9).length / Math.max(1, L.length))}`
+      + ` | ${n0(fsl.length ? med(fsl) : null)} | ${pc(L.filter((l) => l.sells === 1).length / Math.max(1, L.length))} | ${pc(L.filter((l) => l.createTxOtherBuyers > 0).length / Math.max(1, L.length))}`
+      + ` | ${pc(L.filter((l) => l.type === "plain SOL").length / Math.max(1, L.length))} | ${med(ds.map((d) => d.launches))} | ${sol(1e9 * med(L.filter((l) => l.solIn > 0).map((l) => l.result / l.solIn)))} |`);
+  }
+}
+const depRow = (d: Dep) => `| ${short(d.deployer)} | ${d.launches} | ${d.wins} / ${d.losses} | ${d.open} / ${d.moved} / ${d.noTrade} | ${pc(d.wins / Math.max(1, d.closed), 0)} | ${sol(d.net)} | ${sol(d.median)} | ${sol(d.medianBuy)} | ${n0(d.medianFirstSell)} | ${pc(d.coBuyers, 0)} |`;
+const depHead = "| deployer | launches | wins / losses | open / moved / no trade | win rate | net SOL (closed) | median per launch | median dev buy | median first sell (s) | co-buyers in create tx |\n|---|---|---|---|---|---|---|---|---|---|";
 log(); log(`### Most profitable deployers with ≥ ${MIN_L} closed launches`); log(); log(depHead); for (const d of repeat.slice(0, 15)) log(depRow(d));
 const least = repeat.slice(15).slice(-10).reverse();
 if (least.length) { log(); log(`### Least profitable deployers with ≥ ${MIN_L} closed launches`); log(); log(depHead); for (const d of least) log(depRow(d)); }

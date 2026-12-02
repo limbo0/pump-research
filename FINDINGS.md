@@ -139,6 +139,25 @@ What each coin's own dev wallets actually won and lost, from their finalized tra
 Facts only: a launch is a **win/loss** only once the dev holds none of the coin; still holding is **open** (never valued), transfers are **moved**.
 Results exclude creator fees (vault, claimed separately). A **successful deployer** is net positive over ≥ 3 closed launches.
 
+### What successful deployers do (2026-12-02, `reports/deployers-20261202-0430.md`, 5 ledgers)
+Deployers with ≥ 3 closed launches (all coin types), compared as groups (facts; correlations, not causes). The distilled version lives in `docs/playbook.md`.
+
+| | successful (net > 0) | not successful (net ≤ 0) | top 10% by net SOL |
+|---|---|---|---|
+| deployers / closed launches | 272 / 2,989 | 447 / 6,574 | 72 / 1,030 |
+| win rate | 68.5% | 31.9% | 82.4% |
+| median dev buy / share 2–5 SOL | 1.00 SOL / 36% | 0.15 SOL / 3% | 3.24 SOL / 70% |
+| median first sell | 8 s | 23 s | 3 s |
+| sold everything in one sell | 54% | 81% | 31% |
+| bundle in the create tx | 1.2% | 0% | 3.1% |
+| median result per SOL spent | +0.20 | −0.16 | +0.26 |
+
+- Profitable deployers **buy big, sell within seconds and sell in parts**; bundling in the create tx is rare among them. This matches the best simulated plan
+  (a 3-step ladder after a copied 2–5 SOL buy).
+- **Instant migration** (one deployer, 3 launches: a lead, not a finding): `FcSC…4G58` bought the whole curve (793.1M tokens, ~85 SOL) in the create tx, so each coin
+  migrated to the PumpSwap AMM at once, then sold there in 25–71 pieces: +615, +1,380, +1,434 SOL. Exact balances of clean txs; outside our
+  sell-before-migration scenario, and it needs ~85 SOL per launch.
+
 ### First full ledgers (2026-12-01, `reports/deployers-20261130-2210.md`): 13,018 launches of the 4 full runs
 Ledger workflow run of 2026-11-30 17:05–22:01 UTC (Helius, 146,111 RPC calls, ~11 per coin): 9,411 closed launches (3,838 wins, 5,573 losses), 766 open, 209 moved,
 611 no trade, 33 unresolved, 1,988 skipped (other quote). Win rate of closed launches: plain SOL **36.7%**, Mayhem 40.4%, holder reward 52.9%.
@@ -213,7 +232,7 @@ the full 2–5 SOL run is next (cost estimate first). Facts established while bu
 Added `runs/20261201-0443` (3,971 coins of every type) and `-2153` (6,962, the most so far: ~23 creates/min at 22–03 UTC), both recorded with the 3-endpoint
 pool (0 websocket gaps; the second had 1 reconnect that cost nothing, since the other endpoints' websockets stayed up). Plain SOL coins: 7,866.
 Nothing moved: best 1 SOL plan 31.4% (out of sample 31.3%), others ≥ bag 34.2%; like for like 2–5 SOL ladder 15%/20%/25% 77.8%, out of sample 76.2%, #1.
-Real devs (facts, `reports/deployers-20261202-0413.md`, 5 ledgers; the 21:53 run's ledger was still being fetched): 2–5 SOL 82.1%, without co-buyers 78.3%.
+Real devs (facts, `reports/deployers-20261202-0430.md`, 5 ledgers; the 21:53 run's ledger was still being fetched): 2–5 SOL 82.1%, without co-buyers 78.3%.
 
 ### Four runs (2026-11-30, `reports/20261130-1949.md`): 4,548 plain SOL coins from `runs/20261129-0540`, `-1846`, `20261130-0224`, `-1205`, 1 SOL dev buy `backtest`
 Coverage: 00–24 UTC except 08–12 (158 coins). The 1205 run had 2 ws gaps (12 s in all); all runs healthy.

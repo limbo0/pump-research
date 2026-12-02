@@ -32,7 +32,7 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   First `ledger` workflow run: 2026-11-30 17:05–22:01 UTC, 146,111 calls, ledgers of all 4 runs on `data` (13,018 launches). Real-dev report: `reports/deployers-20261130-2210.md`
   (plain SOL 2–5 SOL devs won 81.0% of closed launches; 76.2% without co-buyers in the create tx; 3–3.5 SOL's 90% is bundles).
 - 2026-12-02: 6 full runs (+ `20261201-0443`, `-2153`: first with the 3-endpoint pool), 7,866 plain SOL coins; reports `reports/20261202-0413.md`,
-  `-0414-real.md`, `deployers-20261202-0413.md` (2–5 SOL real devs 82.1%, 78.3% without co-buyers). Early buyers: full 2–5 SOL run started on GitHub 04:13 UTC.
+  `-0414-real.md`, `deployers-20261202-0430.md` (2–5 SOL real devs 82.1%, 78.3% without co-buyers). Early buyers: full 2–5 SOL run started on GitHub 04:13 UTC.
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (UTC): Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00; each ~5 h.
 
@@ -119,6 +119,8 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   spam/test name, ticker derived from name, keyword theme, script, hour (UTC), metadata URI. The backtest's "By deployment feature" tables compare them on
   every coin type, with "others ≥ bag" (others' net buying ever exceeded our bag, so a win was possible at all). Keyword lists are small on purpose: extend them from the data.
 - **Strategies:** catalogue of the 12 families and building blocks, with the best result of each so far: `docs/strategies.md`.
+- **Playbook** (`docs/playbook.md`): the current answer to "how does a deployer become profitable" (best deployers and what they do, best sell plans,
+  open questions), every number labelled fact or simulation; `/new-run` rewrites it.
 - **Backtest** (`src/backtest.ts`): a **simulation** (labelled so in the report): population stats, what real devs did (from 15 s samples),
   every strategy's mean/median/P(profit)/90th pct/sells, bootstrap CI for the top 10, the top 10 by **P(profit)** (the goal metric, Wilson 90% CI),
   out-of-sample checks by mean and by P(profit) (rank on earlier half of coins, score on later half) once ≥40 coins, and others' buying at the first poll by

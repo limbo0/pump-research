@@ -13,6 +13,7 @@ This project records live Pump.fun token deployments, learns from what other dep
 - `npm run curve`: checks the exact curve math against `@pump-fun/pump-sdk` on live parameters.
 
 Every command, when to use it and in what order: `docs/commands.md`.
+The current answer (how a deployer becomes profitable, best deployers and strategies): `docs/playbook.md`; the evidence: `FINDINGS.md`.
 
 A scheduled GitHub Actions workflow collects the data and stores it on the `data` branch (`docs/github-actions.md`).
 Results: `FINDINGS.md` and `reports/`. Strategies: `docs/strategies.md`. Plans: `docs/roadmap.md`.

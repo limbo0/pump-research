@@ -48,6 +48,9 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
    ours too). "No link found" is not proof of independence: say so whenever you quote it.
 
 ## 3. Write it down
+- **docs/playbook.md** (the current answer to "how does a deployer become profitable"): rewrite the numbers, the "Profitable deployers" table (from the
+  deployers report's "What successful deployers do"), the named examples, the strategy table and "Not yet known"; set "Last updated". Keep every number
+  labelled fact or simulation. If a finding changed the answer (e.g. the early-buyers result), change "The answer so far", not only the numbers.
 - **FINDINGS.md:** add a dated section under "Backtest results" (date, runs, coins, report path), with what changed and what held, in short tables.
   Real-dev numbers go under "Real devs: wins and losses (on-chain facts)", with the deployers report path and how many launches are still open.
   Update "How close we are to the goal" and "Learning from deployers" when their numbers change; mark replaced numbers as superseded with the date

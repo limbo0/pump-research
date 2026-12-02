@@ -111,11 +111,19 @@ Win rate with its 90% Wilson interval. Result per SOL spent = result / SOL into 
 A deployer counts as **successful** here if it is net positive over ≥ 3 closed launches (one lucky coin doesn't count).
 Successful: **1 of 1** (100.0%).
 
+### What successful deployers do (closed launches of deployers with ≥ 3 closed; facts, correlations not causes)
+
+| group | deployers | launches | win rate | median dev buy (SOL) | dev buy 2–5 SOL | median first sell (s) | sold all in one sell | co-buyers in create tx | plain SOL | median launches per deployer | median result per SOL spent |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| successful (net > 0) | 1 | 4 | 25.0% | 3.000 | 75.0% | 16 | 100.0% | 0.0% | 0.0% | 5 | -0.586 |
+| not successful (net ≤ 0) | 0 | 0 | 0.0% | – | 0.0% | – | 0.0% | 0.0% | 0.0% | NaN | – |
+| top 10% by net SOL | 1 | 4 | 25.0% | 3.000 | 75.0% | 16 | 100.0% | 0.0% | 0.0% | 5 | -0.586 |
+
 ### Most profitable deployers with ≥ 3 closed launches
 
-| deployer | launches | wins / losses | open / moved / no trade | win rate | net SOL (closed) | median per launch | median dev buy | median first sell (s) |
-|---|---|---|---|---|---|---|---|---|
-| FETv…3mEz | 5 | 1 / 3 | 1 / 0 / 0 | 25% | 7.661 | -2.125 | 3.000 | 16 |
+| deployer | launches | wins / losses | open / moved / no trade | win rate | net SOL (closed) | median per launch | median dev buy | median first sell (s) | co-buyers in create tx |
+|---|---|---|---|---|---|---|---|---|---|
+| FETv…3mEz | 5 | 1 / 3 | 1 / 0 / 0 | 25% | 7.661 | -2.125 | 3.000 | 16 | 0% |
 
 ## Data quality
 
