@@ -387,6 +387,10 @@ time is its own choice made while watching the coin, so these are associations, 
 - **Bots don't pay for favouring round amounts:** on round 2–5 SOL coins their total return is +1.4% (1,333 pairs, median −3.4%), on other amounts
   +1.8% (983, median −3.3%). Nothing pushes them to stop, so the round edge looks like an equilibrium, not a mispricing that bots will learn away.
   (Who pays the devs, then? The later buyers the bots sell to: bots roughly break even in total.)
+- **Crowding and hour, first look (scratch analysis, facts, 2026-12-02):** round 2–5 SOL launches (no linked buyer) won 84.0% / 87.8% / 87.5% with
+  0–14 / 15–34 / 35+ other round ≥ 2 SOL launches in the previous 10 min (156 / 90 / 24). The busy case is one episode (2026-12-01 23:00 UTC); there bots
+  bought less (median 5 pts vs ~15) without hurting wins. By 4-hour block of the day no clear pattern (groups of 6–137). No launch-timing rule yet:
+  recheck when the runs cover every hour on several days.
 - **No drift yet:** round vs other, per day of creation: 79.5% vs 74.5% (11-29), 93.9% vs 56.0% (11-30), 84.0% vs 72.3% (12-01). Re-checked in
   every bots report.
 

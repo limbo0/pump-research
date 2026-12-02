@@ -11,8 +11,8 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
 2. **Is the round-amount edge stable?** Bots buy round dev buys more and bigger. If that loses them money they should learn to stop (the edge decays);
    if it pays them, it is an equilibrium and lasts. Measure bots' P&L on round vs other coins, and the round effect per day (drift). Facts.
 3. **Crowding:** if more devs pick 3.00 SOL, bots' money spreads over more coins (a congestion game). Measure bots' SOL per round coin against the
-   number of round launches in the same hour. Facts.
-4. **When bots are richest:** bot SOL per coin by hour and weekday → when to launch. Facts (needs more days of runs).
+   number of round launches in the same hour. Facts. **First look 2026-12-02: no effect on wins (FINDINGS → The game); recheck with more days.**
+4. **When bots are richest:** bot SOL per coin by hour and weekday → when to launch. Facts (needs more days of runs; first look 2026-12-02: no clear pattern).
 5. **Simulate the best response** on the fast-lane runs (2 s samples from 2026-12-02): "round 3.00/5.00 SOL, sell in parts into the bot wave".
    Simulation, labelled; compare with the facts above.
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias, and once enough data: a calibrated model
