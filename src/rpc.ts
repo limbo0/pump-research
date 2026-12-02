@@ -63,23 +63,33 @@ const clean = (t: string) => t.replace(/(https?|wss?):\/\/\S+/g, "<url>").replac
 // (0.5 s, doubling up to 30 s while it keeps failing; a burst of failures from requests already in flight counts once) and the retry goes
 // to another one. A getTransaction that one endpoint can't find (null: not indexed there, or not yet) is asked of the others before it counts
 // as missing. Permanent errors (invalid request, unsupported tx version) are thrown at once.
-interface Endpoint { url: string; host: string; lastError?: string; inFlight: number; limit: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
+interface Endpoint { url: string; host: string; lastError?: string; refused: number; byMethod: Map<string, { ok: number; refused: number }>; unsupported: Set<string>; inFlight: number; limit: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
 const START_LIMIT = 16, MAX_LIMIT = 64;
-const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), inFlight: 0, limit: START_LIMIT, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
+const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), refused: 0, byMethod: new Map(), unsupported: new Set(), inFlight: 0, limit: START_LIMIT, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
 let pool: Endpoint[] | null = null;
 const endpoints = () => (pool ??= rpcUrls().map(endpoint));
 /** For tests: forget the endpoints, so the next request reads the environment again. */
 export function resetPool() { pool = null; rpcCalls = 0; }
 
 const score = (e: Endpoint) => (e.inFlight + 1) * e.ewma;
-function pick(skip: Set<Endpoint>): Endpoint | { waitMs: number } {
-  const t = Date.now(), eps = endpoints().filter((e) => !skip.has(e));
+function pick(skip: Set<Endpoint>, method: string): Endpoint | { waitMs: number } | { none: true } {
+  const t = Date.now(), eps = endpoints().filter((e) => !skip.has(e) && !e.unsupported.has(method));
+  if (!eps.length) return { none: true };
   const ready = eps.filter((e) => e.coolUntil <= t && e.inFlight < Math.max(1, Math.floor(e.limit)));
   if (!ready.length) { // all cooling, or all at their limit: wait for the first to cool down, or for a request to finish
     const cooling = eps.filter((e) => e.coolUntil > t);
     return { waitMs: cooling.length === eps.length ? Math.max(1, Math.min(...cooling.map((e) => e.coolUntil)) - t) : 20 };
   }
   return ready.reduce((b, e) => (score(e) < score(b) || (score(e) === score(b) && e.requests < b.requests) ? e : b));
+}
+// A "not on your plan" answer (HTTP 403, method not found, archive/history not available) is a refusal, not a failure: the request goes to
+// another endpoint at once (no retry spent, no cooldown). Once an endpoint refuses a method more often than it serves it (≥ 50 refusals),
+// that method isn't sent there any more; the endpoint keeps serving the others (e.g. a plan without archive still serves recent data).
+const isRefusal = (status: number, text: string, code?: number) => status === 403 || code === -32601 || /not available on your|archive|upgrade your plan/i.test(text);
+const stat = (e: Endpoint, method: string) => { let m = e.byMethod.get(method); if (!m) e.byMethod.set(method, (m = { ok: 0, refused: 0 })); return m; };
+function refuse(e: Endpoint, method: string, code?: number) {
+  const m = stat(e, method); m.refused++; e.refused++;
+  if (code === -32601 || (m.refused >= 50 && m.refused > m.ok)) e.unsupported.add(method);
 }
 // A failure that arrives while the endpoint is already cooling came from a request sent before: a burst counts as one strike.
 const cool = (e: Endpoint, rateLimited: boolean) => {
@@ -97,11 +107,13 @@ const ATTEMPTS = 10;
 /** One JSON-RPC request through the pool (or only to `url`, if given). */
 export async function rpc<T = any>(method: string, params: unknown[], url?: string): Promise<T> {
   let last: unknown, failures = 0;
-  const nulls = new Set<Endpoint>(); // endpoints that answered null to getTransaction
+  const tried = new Set<Endpoint>(); // endpoints that refused this request, or answered null to getTransaction
+  let sawNull = false;
   const only = url ? endpoint(url) : undefined;
   while (failures < ATTEMPTS + (only ? 0 : endpoints().length)) {
-    const p = only ?? pick(nulls);
-    if ("waitMs" in p) { await sleep(p.waitMs); continue; } // every endpoint is cooling down
+    const p = only ?? pick(tried, method);
+    if ("none" in p) { if (sawNull) return null as T; throw new RpcError(`${method}: no configured endpoint serves it (${(last as Error)?.message ?? "refused"})`, -32601); }
+    if ("waitMs" in p) { await sleep(p.waitMs); continue; } // every endpoint is cooling down or busy
     const e = p, t0 = Date.now();
     e.inFlight++; e.requests++; rpcCalls++;
     try {
@@ -110,17 +122,22 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(30_000) });
       e.ewma = 0.8 * e.ewma + 0.2 * (Date.now() - t0);
       if (r.status === 429 || r.status >= 500) { e.limited++; cool(e, r.status === 429); failures++; last = new Error(`HTTP ${r.status} from ${e.host}`); e.lastError = `HTTP ${r.status}`; continue; }
-      if (!r.ok) { e.failed++; cool(e, false); failures++; e.lastError = `HTTP ${r.status} ${clean((await r.text()).slice(0, 120))}`; last = new Error(`${e.lastError} from ${e.host}`); continue; }
+      if (!r.ok) {
+        const text = await r.text();
+        if (!only && isRefusal(r.status, text)) { refuse(e, method); tried.add(e); e.lastError = `HTTP ${r.status} ${clean(text.slice(0, 120))}`; last = new Error(`${e.lastError} from ${e.host}`); continue; }
+        e.failed++; cool(e, false); failures++; e.lastError = `HTTP ${r.status} ${clean(text.slice(0, 120))}`; last = new Error(`${e.lastError} from ${e.host}`); continue;
+      }
       const j: any = await r.json();
       if (j.error) {
         const err = new RpcError(`${method}: ${j.error.code} ${j.error.message}`, j.error.code);
+        if (!only && isRefusal(200, String(j.error.message ?? ""), j.error.code)) { refuse(e, method, j.error.code); tried.add(e); last = err; continue; }
         if (PERMANENT.has(j.error.code)) { e.ok++; throw err; }
         const limitedErr = [-32005, -32429, 429].includes(j.error.code);
         if (limitedErr) e.limited++; else { e.failed++; e.lastError = clean(`${method}: ${j.error.code} ${j.error.message}`.slice(0, 160)); }
         cool(e, limitedErr); failures++; last = err; continue; // rate limit, or a server error that may pass
       }
-      e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit);
-      if (j.result === null && method === "getTransaction" && !only) { nulls.add(e); if (nulls.size < endpoints().length) continue; }
+      e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit); stat(e, method).ok++;
+      if (j.result === null && method === "getTransaction" && !only) { tried.add(e); sawNull = true; continue; } // ask the others; null when none has it
       return j.result as T;
     } catch (err) {
       if (err instanceof RpcError) throw err;
@@ -136,7 +153,8 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
 /** Per-endpoint request counts (hosts only; the last error with any URL removed), for the end of a job. */
 export function poolSummary(): string {
   return endpoints().map((e) => `${e.host}: ${e.requests} requests (${e.ok} ok, ${e.limited} rate-limited, ${e.failed} failed, ~${Math.round(e.ewma)} ms, takes ~${Math.floor(e.limit)} at once`
-    + `${e.failed && e.lastError ? `; last error: ${e.lastError}` : ""})`).join("; ");
+    + `${e.refused ? `, ${e.refused} refused by its plan` : ""}${e.unsupported.size ? ` (not sent any more: ${[...e.unsupported].join(", ")})` : ""}`
+    + `${(e.failed || e.refused) && e.lastError ? `; last error: ${e.lastError}` : ""})`).join("; ");
 }
 
 /** Runs `fn` over `items` with at most `limit` at once; results in input order. */

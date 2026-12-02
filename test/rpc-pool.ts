@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { defaultConcurrency, mapLimit, publicOnly, resetPool, rpc, rpcHosts, rpcUrls } from "../src/rpc";
 
 const counts: Record<string, number> = { A: 0, B: 0, C: 0 };
-function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean; maxAtOnce?: number } = {}): Promise<Server> {
+function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean; maxAtOnce?: number; noArchive?: boolean } = {}): Promise<Server> {
   let n = 0, open = 0;
   const srv = createServer((req, res) => {
     let body = "";
@@ -14,7 +14,12 @@ function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?:
     req.on("end", () => setTimeout(() => {
       const { method, params } = JSON.parse(body);
       if (++n <= (opts.limitFirst ?? 0) || open > (opts.maxAtOnce ?? Infinity)) { res.writeHead(429).end(); return; }
-      counts[name]++;
+      counts[name] = (counts[name] ?? 0) + 1;
+      if (opts.noArchive && method === "getTransaction") { // like a plan without history: HTTP 403 with a JSON error
+        res.writeHead(403, { "content-type": "application/json" })
+          .end(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32002, message: "Archive, Debug and Trace requests are not available on your current plan" } }));
+        return;
+      }
       const reply = (x: object) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: 1, ...x }));
       if (method === "getTransaction") reply({ result: opts.noTx || params[0] === "missing" ? null : { slot: 1, from: name } });
       else if (method === "badParams") reply({ error: { code: -32602, message: "invalid params" } });
@@ -64,6 +69,20 @@ const check = (name: string, ok: boolean, detail = "") => results.push([name, ok
   await mapLimit(Array.from({ length: 120 }, (_, i) => i), 16, () => rpc("getSlot", []).catch(() => { lost++; }));
   check("a strict rate limit is learned: all 120 requests answered, 16 at a time against a limit of 3", lost === 0 && counts.D === 120, `lost ${lost}, served ${counts.D}`);
   d.close();
+
+  // An endpoint whose plan refuses history (getTransaction) but serves the rest: refused requests go elsewhere at once, nothing fails,
+  // after 50 refusals it isn't asked for getTransaction any more, and it still serves getSlot.
+  const g = await fake("G", 5, { noArchive: true }), h = await fake("H", 20);
+  env["SOLANA_RPC_URL"] = `${url(g)},${url(h)}`; resetPool(); counts.G = 0; counts.H = 0;
+  const txs = await mapLimit(Array.from({ length: 150 }, (_, i) => i), 8, () => rpc<any>("getTransaction", ["abc", {}]));
+  const gAfter = counts.G;
+  await mapLimit(Array.from({ length: 20 }, (_, i) => i), 4, () => rpc<any>("getTransaction", ["abc", {}]));
+  check("a plan refusal goes to another endpoint: all 150 transactions found", txs.every((t) => t?.from === "H"), JSON.stringify(counts));
+  check("after enough refusals the method isn't sent there any more", counts.G === gAfter && gAfter >= 50, `G ${gAfter} → ${counts.G}`);
+  const before = counts.G;
+  await mapLimit(Array.from({ length: 40 }, (_, i) => i), 8, () => rpc<number>("getSlot", []));
+  check("the refusing endpoint still serves other methods", counts.G > before, `G getSlot ${counts.G - before}`);
+  g.close(); h.close();
 
   env["SOLANA_RPC_URL"] = "0123456789abcdef"; resetPool();
   let bad = ""; try { rpcUrls(); } catch (e) { bad = (e as Error).message; }

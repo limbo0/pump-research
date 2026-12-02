@@ -84,10 +84,13 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
 - **RPC endpoints** (`src/rpc.ts`, 2026-12-01): `SOLANA_RPC_URL` (one URL or several, comma/space-separated) plus `SOLANA_RPC_URL_2`, `_3`, … (GitHub secrets of the
   same names, up to `_3` in the workflows); unset → the public RPC. Every `rpc()` call goes through one **pool**: the ready endpoint with the lowest
   (in flight + 1) × recent latency gets the request, so faster endpoints take more; one that answers 429/5xx or fails cools down (0.5 s doubling to 30 s,
-  a burst counts once) and the retry goes elsewhere; a `getTransaction` that one endpoint returns null for is asked of the others first. The collector
+  a burst counts once) and the retry goes elsewhere; a `getTransaction` that one endpoint returns null for is asked of the others first. Each endpoint learns its rate limit
+  (requests in flight: a 429 halves it, successes raise it) and its plan: a "not on your plan" answer (403, archive not available, method not found)
+  sends the request elsewhere at once, and after ≥ 50 refusals outnumbering successes that method isn't sent there any more (e.g. Chainstack
+  without archive keeps polling and websockets, not ledger history). The collector
   polls its chunks in parallel (4 per endpoint, 2 on the public RPC) and subscribes on **every** endpoint's websocket at once, deduplicated by signature
   (a gap only when all are down). Bulk jobs default to 8 workers per keyed endpoint (`defaultConcurrency()`). Run files store `rpcHost` as the hosts,
-  comma-separated. Jobs end with `poolSummary()` (requests per host). Tested offline by `test/rpc-pool.ts` (check step 7).
+  comma-separated. Jobs end with `poolSummary()` (requests per host). Tested offline by `test/rpc-pool.ts` (check step 8).
 - **Discovery** (`src/collect.ts`): websocket `logsSubscribe {mentions: [TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM]}` (Pump's mint_authority;
   every create mentions it). Decodes `CreateEvent` + the dev's buy (`TradeEvent`) from `Program data:` logs with `BorshEventCoder(pumpIdl)`.
   No `getTransaction` (the public RPC can't keep up with ~26 creates/min that way — attempt 1 lost most coins).
