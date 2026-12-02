@@ -447,7 +447,7 @@ always up). 2–5 SOL plain coins: 162 (34 round). The first price change is now
 - **Not proven yet:** one 5-hour run (13:54–18:54 IST), 162 coins; round 34 (too few to separate round from other here: other amounts 89.8% late);
   the model still assumes nobody reacts to our sell. Each new fast-lane run adds ~160 coins; rerun with all fast-lane runs as they come.
 - 1 SOL on all 7 runs (8,752 plain coins, `reports/20261202-1900.md`): best `mkt-all-at +2pt` 40.6% (out of sample 41.9%): unchanged, size still the lever.
-- **Seconds plans (game plan 5, 19:30 IST; engine now replays every poll of fast-lane runs, not only stored changes):** on the same 162 coins
+- **Seconds plans (game plan 5, 19:25 IST; engine now replays every poll of fast-lane runs, not only stored changes):** on the same 162 coins
   fixed-time slices (sell at 3 s, 5 s, 3/6/10 s, 2/5/10/15 s, …) win **86–88%**; `mkt-all-at +2pt` with a cap (sell the rest at 10 / 20 / 30 s) 90–93%;
   partial `mkt-ladder +2/+4/+6pt` 91%; `mkt-all-at +2pt` uncapped **95.1%** (93.2% filled one poll ≈ 2 s late). Others' buying reaches +2 pts in
   154 of 162 coins, at a median **2 s** after the create (90th pct 7 s); the 8 that never got there were all non-round amounts. Best response so far:

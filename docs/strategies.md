@@ -56,9 +56,9 @@ sensitive to fill timing (2–5 SOL: 71.8% if filled one poll later): FINDINGS.m
 | mkt-single | 6 | Sell all once others' net buying reaches +2 to +30 pts (bag-relative; added 2026-12-02) | mkt-all-at +5pt 1.264 | – |
 | mkt-ladder | 27 | Equal parts at others' net buying levels (start +2/+5/+10 pts, step 2–10, 2–4 parts) | mkt-ladder +5pt/+7pt 1.264 | – |
 | value-ladder | 10 | Equal parts when the whole bag is worth 1.1×–3× its cost | value-all-at 1.1x 1.263 | – |
-| seconds | 19 | Equal parts at fixed seconds (3–30 s), or `mkt-*` with a deadline of 10–30 s (added 2026-12-02 19:30 IST; needs fast-lane samples) | – | – |
+| seconds | 19 | Equal parts at fixed seconds (3–30 s), or `mkt-*` with a deadline of 10–30 s (added 2026-12-02 19:25 IST; needs fast-lane samples) | – | – |
 
-**Seconds family on the first fast-lane run** (simulation, 162 coins, 2–5 SOL like for like, 2026-12-02 19:30 IST): fixed-time slices 86–88%, `mkt-all-at +2pt`
+**Seconds family on the first fast-lane run** (simulation, 162 coins, 2–5 SOL like for like, 2026-12-02 19:25 IST): fixed-time slices 86–88%, `mkt-all-at +2pt`
 capped at 10/20/30 s 90–93%, `mkt-all-at +2pt` uncapped **95.1%**. Trigger on others' buying, not on the clock: FINDINGS.md → Fast lane.
 
 Strategy ideas not built yet are in `docs/roadmap.md`.

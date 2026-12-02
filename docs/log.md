@@ -2,7 +2,7 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
-## 2026-12-02 19:35 IST (the owner's local session, not the scheduled agent)
+## 2026-12-02 19:25 IST (the owner's local session, not the scheduled agent)
 - **Owner:** "keep going until i say stop". Game plan 5 (best response in seconds):
 - **Built:** engine `pollTicks` (fast-lane runs replay every poll, not only stored changes: a quiet poll = same state; `--tick-until 1800`), and the
   `seconds` strategy family (19: fixed-time slices 3–30 s, `mkt-*` with a 10–30 s cap). Regression: only the new rows (old runs have no lanes).
