@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 00:25 IST (local session)
+- **First run with 1 s / 5 s lanes done** (`runs/20261202-1351`, 19:21 IST start, 5 h): 6,055 coins (33.6 creates a minute: the evening is busier,
+  the 13:54 IST run had 18.1), 0 websocket gaps (155 reconnects, always one endpoint up), 86.8k requests (Helius 21.6k, Alchemy 34.8k, Chainstack 30.3k;
+  my estimate was 60k: busier hours). fastPolls 9,657, plainPolls 2,327. Helius spent 18.3k of its 41k budget; Helius latency ~5.9 s under 429s.
+- **Fix:** `collect.yml` lacked `ALCHEMY_MONTHLY_CU`, so the collector ran without an Alchemy budget ("no budget"); added as in ledger/early-buyers.
+
 ## 2026-12-03 00:09 IST (local session)
 - **Deployer-history backfill done** (early-buyers run 46935727252: 1,632 coins, ~3,100 Helius credits; the bots step after it used ~4,900).
   Facts: the spec's 324 launches come from 117 wallets, 94 of them automated (3,000+ transactions in ~5 days, half failed); fresh wallets: 2 launches.
