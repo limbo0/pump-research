@@ -41,6 +41,7 @@ const allTypes: CoinRecord[] = []; // every type, after the dedupe and the seen-
 let bagFrac = 0.0431; // our bag as a share of curve progress (set from the run params)
 let skipped = { dup: 0, lag: 0, short: 0, otherType: 0, devSol: 0 };
 const runs: string[] = [];
+let fastRuns = 0; // runs with the fast lane (2 s polls for young coins, from 2026-12-02)
 // Load every copy of every coin first: overlapping runs (local + GitHub Actions, or the same run as .json and .json.gz) record the same mint twice.
 interface Copy extends Omit<Item, "cost"> { fullWindow: boolean }
 const copies = new Map<string, Copy[]>();
@@ -49,6 +50,7 @@ for (const f of files) {
   const rf: RunFile = JSON.parse((f.endsWith(".gz") ? gunzipSync(raw) : raw).toString("utf8"));
   if (rf.version !== 1 || !Array.isArray(rf.coins) || !rf.run) { console.error(`skip ${f}: not a v1 run file`); continue; }
   const curve = new Curve(rf.params);
+  if (rf.run.fastSec) fastRuns++;
   const bag0 = Number(curve.firstBuyTokens(BigInt(Math.round(DEV_BUY * 1e9))));
   bagFrac = bag0 / Number(rf.params.initialRealTokenReserves);
   const end = rf.run.endedAt ?? Math.max(...rf.coins.map((c) => c.t0 + (c.samples.at(-1)?.[0] ?? 0)));
@@ -89,7 +91,7 @@ log();
 log(REAL
   ? `Dev buy **like for like**: our dev buys exactly what each coin's real dev bought in the create tx (same tokens; cost = its SOL + fees), so the bag we replace is identical. **Results are per 1 SOL spent.** Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, real dev buy ${MIN_DEV}–${MAX_DEV === Infinity ? "any" : MAX_DEV} SOL${AMOUNT === "round" ? ", round amounts only (x.00 SOL)" : AMOUNT === "other" ? ", round amounts (x.00 SOL) left out" : ""}.`
   : `Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL${MAX_DEV === Infinity ? "" : ` and ≤ ${MAX_DEV} SOL`}.`);
-if (FILL_DELAY) log(`**Fill delay ${FILL_DELAY} poll(s):** every sell is filled at the price ${FILL_DELAY} poll(s) (~${FILL_DELAY * 15} s) after the poll that decided it.`);
+if (FILL_DELAY) log(`**Fill delay ${FILL_DELAY} poll(s):** every sell is filled at the price ${FILL_DELAY} poll(s) after the poll that decided it (a poll is ~15 s; ~2 s for coins < 2 min old in fast-lane runs: ${fastRuns} of ${runs.length}).`);
 log(`**${items.length} coins** (skipped: ${skipped.dup} duplicate copies, ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);
 log();
 log("Runs:"); for (const r of runs) log(`- ${r}`);
@@ -223,8 +225,9 @@ const byWin = (rs: Row[]) => [...rs].sort((x, y) => pWin(y.vals) - pWin(x.vals) 
 log(); log("### Top 10 by P(profit) (the goal metric: the share of coins where the dev gets back more than it spent)"); log();
 // Execution check: the same plans with every sell filled one poll (~15 s) later (pessimistic; a real sell takes ~1–2 s). The truth lies between the two.
 const byId = new Map(strats.map((st) => [st.id, st]));
+const pollGap = fastRuns === 0 ? "~15 s" : fastRuns === runs.length ? `~2 s while a coin is < 2 min old (fast lane), ~15 s after` : `~2 s in the ${fastRuns} fast-lane run(s) while a coin is < 2 min old, ~15 s otherwise`;
 const late = (id: string) => pWin(items.map((it) => { const r = replay(it.coin, byId.get(id)!, it.curve, it.bag0, it.cost, FILL_DELAY + 1); return REAL ? r.sol / it.cost : r.sol; }));
-log(`"Filled 1 poll later": every sell filled at the next poll's price (~15 s later${FILL_DELAY ? `, on top of --fill-delay ${FILL_DELAY}` : ""}); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.`); log();
+log(`"Filled 1 poll later": every sell filled at the next poll's price (${pollGap} later${FILL_DELAY ? `, on top of --fill-delay ${FILL_DELAY}` : ""}); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.`); log();
 log("| strategy | P(profit) (90% CI) | filled 1 poll later | mean SOL back | median | 10th pct | sells |"); log("|---|---|---|---|---|---|---|");
 for (const r of byWin(rows).slice(0, 10)) log(`| ${r.id} | ${pc(pWin(r.vals))} (${wilson(pWin(r.vals), r.vals.length)}) | ${pc(late(r.id))} | ${f3(mean(r.vals))} | ${f3(q(r.vals, 0.5))} | ${f3(q(r.vals, 0.1))} | ${r.sells.toFixed(1)} |`);
 log(); log("### Reference points"); log(); log(head);

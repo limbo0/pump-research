@@ -430,6 +430,24 @@ time is its own choice made while watching the coin, so these are associations, 
   every bots report.
 
 ## Backtest results (simulation)
+### Fast lane: selling ~2 s after the trigger (2026-12-02 19:05 IST, `reports/20261202-1903-real.md`, `-1904-real.md`) `backtest`
+First run with 2 s samples for coins under 2 min old (`runs/20261202-0824`, 13:54–18:54 IST, 0 websocket gaps, 23 reconnects with another endpoint
+always up). 2–5 SOL plain coins: 162 (34 round). The first price change is now seen at a median **2 s** after the create (previous run: 9 s).
+**Paired test (simulation):** the same 162 coins, once as recorded (2 s) and once resampled to 15 s polls, so only the reaction time differs:
+
+| like for like, 2–5 SOL | 15 s polls (resampled) | 2 s polls (recorded) |
+|---|---|---|
+| `mkt-all-at +2pt` (sell all when others hold ≥ 2 pts) | 87.0% | **95.1%** (90% CI 91–97%) |
+| same, filled one poll late | 73.5% (15 s late) | **92.0%** (2 s late) |
+| out of sample (later 81 coins), filled one poll late | – | 95.1% (89–98%), #1 by P(profit) on the earlier half too |
+| round amounts only (34) | 97.1% / 79.4% late | 100% (93–100%) / 100% late (94.1% two polls late) |
+
+- **Read:** the 87% / 72% of the six-run backtest were held down by the 15 s sampling: reacting within ~2 s adds ~8 points on the same coins, and a
+  one-poll-late fill costs 3 points instead of 13. This matches the facts (round devs whose first sell came within 5 s won 88–95%).
+- **Not proven yet:** one 5-hour run (13:54–18:54 IST), 162 coins; round 34 (too few to separate round from other here: other amounts 89.8% late);
+  the model still assumes nobody reacts to our sell. Each new fast-lane run adds ~160 coins; rerun with all fast-lane runs as they come.
+- 1 SOL on all 7 runs (8,752 plain coins, `reports/20261202-1900.md`): best `mkt-all-at +2pt` 40.6% (out of sample 41.9%): unchanged, size still the lever.
+
 ### Six runs (2026-12-02, `reports/20261202-0413.md`, like for like `reports/20261202-0414-real.md`) `backtest`
 Added `runs/20261201-0443` (3,971 coins of every type) and `-2153` (6,962, the most so far: ~23 creates/min at 22–03 UTC), both recorded with the 3-endpoint
 pool (0 websocket gaps; the second had 1 reconnect that cost nothing, since the other endpoints' websockets stayed up). Plain SOL coins: 7,866.

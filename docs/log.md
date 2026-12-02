@@ -2,6 +2,15 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 19:05 IST (the owner's local session, not the scheduled agent)
+- **Data:** collect run 46840984557 finished 18:55 IST: `runs/20261202-0824` (3,256 coins of every type, 886 plain SOL, 0 websocket gaps, 23 reconnects
+  covered by the other endpoints; flagged "many reconnects" by refresh, checked: no gap). First run with the fast lane: first change at a median 2 s
+  (was 9 s). Its ledger (run 46891253619) is still running, so the real-dev reports don't include it yet.
+- **Simulation** (`reports/20261202-1903-real.md`, round `-1904-real.md`): paired test on the same 162 2–5 SOL coins, 2 s vs resampled 15 s polls:
+  `mkt-all-at +2pt` 95.1% vs 87.0%, one poll late 92.0% vs 73.5%; out of sample 95.1%. Round alone 34 coins: too few to separate. 1 SOL on 7 runs: 40.6%.
+- **Built:** the backtest's "filled one poll later" text names the real poll gap (2 s in fast-lane runs) instead of a fixed 15 s.
+- **Next:** the ledger of the 0824 run → refresh the real-dev reports; a sell-in-parts plan timed to the bots' first sells (game plan 5); more fast-lane runs.
+
 ## 2026-12-02 17:05 IST (the owner's local session, not the scheduled agent)
 - **Owner:** "I want India standard time to be used for this project". From now on every time people read is **IST (UTC+05:30)**: report titles and
   file names (`reports/*-20261202-1702.md` = 17:02 IST), hour tables (`hour (IST)`, 4-hour IST bands), the per-day drift table (IST days), log lines,

@@ -42,6 +42,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 - 2026-12-02 07:10: `npm run launch-rules` (`reports/launch-rules-20261202-0708.md`): the only rule that held out of sample: dev buy > 2 SOL in a round amount
   (x.00) 86.8% on the later half (205), 83% for new deployers; round 2–5 SOL launches draw fast buying 72% vs 53%. Simulation (`--amount round`, 1 poll late):
   "sell immediately" 87.5% for round 2–5 SOL vs 82.3% other amounts (`reports/20261202-0711-real-*-delay1.md`). Collector fast lane (2 s polls, first 2 min).
+- 2026-12-02 19:05 IST: 7 full runs (8,752 plain SOL coins, `reports/20261202-1900.md`). First fast-lane run `runs/20261202-0824`: first change seen at a median 2 s;
+  paired simulation (same 162 coins at 2 s vs resampled 15 s): `mkt-all-at +2pt` 95.1% vs 87.0% like for like at 2–5 SOL (`reports/20261202-1903-real.md`). All bot pairs fetched (`reports/bots-20261202-1702.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
