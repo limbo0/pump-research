@@ -38,15 +38,14 @@ sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5�
 ## Model (backtest) — in priority order (from FINDINGS.md → Model checks, 2026-11-29)
 1. **Reaction to our sells:** calibrate from the 115+ real dev sells (others' net buying fell ~11 pts in 60 s after a dev sold ≥ half), apply it after
    each of our sells. Also report results by what the original dev did, or only on coins where the original dev held until our exit.
-2. **Execution delay** (priority up, 2026-12-02): fill a sell at the next sample's price instead of the current one, as a backtest option and a column.
-   The bag-relative leader `mkt-all-at +2pt` falls from 87.2% to 71.8% (2–5 SOL) when filled one poll later (scratch check, FINDINGS.md), so every
-   P(profit) should be reported with and without the delay. The fast lane (below) then narrows the gap between the two.
+2. ~~Execution delay~~ Done 2026-12-02: `--fill-delay N` and the "filled 1 poll later" column (FINDINGS.md → Bag-relative sell levels). With 15 s polls the
+   delay is coarse (one poll = ~15 s); the fast lane (below) is what measures a realistic 1–2 s fill.
 3. ~~Match the scenario~~ Done 2026-11-30: `--dev-buy real` (like for like) with `--min-dev-sol`/`--max-dev-sol`.
 4. **Validate across runs:** rank strategies on some days, score on others (done by hand for the like-for-like result, 2026-11-30: train 11-29 → test 11-30
    and back). Build it into the backtest as a per-run (leave-one-run-out) table once there are ≥ 5 runs.
 
 ## Data collection
-- **Fast lane** (2026-12-01, after the RPC pool): poll coins younger than 2 min every 2 s (~34 coins → one `getMultipleAccounts` per 2 s, ~0.5 requests/s
+- **Fast lane** (2026-12-01, after the RPC pool; priority up 2026-12-02: the simulated win rate depends mostly on being out within ~10 s, 84% at ~9 s vs 72% at ~24 s): poll coins younger than 2 min every 2 s (~34 coins → one `getMultipleAccounts` per 2 s, ~0.5 requests/s
   on top of ~2.7), the rest every 15 s. Cheap on one endpoint; with several, the pool spreads it.
 - **Record the first minutes properly:** the first change is seen at a median of 13 s and many peaks come before that. Real 2–5 SOL devs make their
   first sell at a median **3–4 s** (ledger, 2026-12-01), before our first poll: where others bought < 10 points, real devs won 52%, the simulation 35%.

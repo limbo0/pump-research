@@ -211,18 +211,20 @@ Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev bu
 
 ### Top 10 by P(profit) (the goal metric: the share of coins where the dev gets back more than it spent)
 
-| strategy | P(profit) (90% CI) | mean SOL back | median | 10th pct | sells |
-|---|---|---|---|---|---|
-| mkt-all-at +2pt | 48.6% (42%–55%) | 1.232 | 0.982 | 0.978 | 1.0 |
-| mkt-ladder +2pt/+12pt | 45.7% (39%–53%) | 1.237 | 0.982 | 0.978 | 1.2 |
-| mkt-ladder +2pt/+7pt | 45.7% (39%–53%) | 1.237 | 0.982 | 0.978 | 1.1 |
-| mkt-ladder +2pt/+4pt | 45.7% (39%–53%) | 1.232 | 0.982 | 0.978 | 1.1 |
-| mkt-all-at +5pt | 42.9% (36%–50%) | 1.243 | 0.978 | 0.978 | 1.0 |
-| mkt-ladder +5pt/+7pt/+9pt | 42.9% (36%–50%) | 1.243 | 0.978 | 0.978 | 1.1 |
-| mkt-ladder +5pt/+10pt | 42.9% (36%–50%) | 1.243 | 0.978 | 0.978 | 1.1 |
-| mkt-ladder +5pt/+7pt | 42.9% (36%–50%) | 1.242 | 0.978 | 0.978 | 1.1 |
-| mkt-ladder +5pt/+10pt/+15pt | 42.9% (36%–50%) | 1.242 | 0.978 | 0.978 | 1.2 |
-| mkt-ladder +5pt/+15pt | 42.9% (36%–50%) | 1.242 | 0.978 | 0.978 | 1.2 |
+"Filled 1 poll later": every sell filled at the next poll's price (~15 s later); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.
+
+| strategy | P(profit) (90% CI) | filled 1 poll later | mean SOL back | median | 10th pct | sells |
+|---|---|---|---|---|---|---|
+| mkt-all-at +2pt | 48.6% (42%–55%) | 42.1% | 1.232 | 0.982 | 0.978 | 1.0 |
+| mkt-ladder +2pt/+12pt | 45.7% (39%–53%) | 37.1% | 1.237 | 0.982 | 0.978 | 1.2 |
+| mkt-ladder +2pt/+7pt | 45.7% (39%–53%) | 38.6% | 1.237 | 0.982 | 0.978 | 1.1 |
+| mkt-ladder +2pt/+4pt | 45.7% (39%–53%) | 40.0% | 1.232 | 0.982 | 0.978 | 1.1 |
+| mkt-all-at +5pt | 42.9% (36%–50%) | 38.6% | 1.243 | 0.978 | 0.978 | 1.0 |
+| mkt-ladder +5pt/+7pt/+9pt | 42.9% (36%–50%) | 36.4% | 1.243 | 0.978 | 0.978 | 1.1 |
+| mkt-ladder +5pt/+10pt | 42.9% (36%–50%) | 35.7% | 1.243 | 0.978 | 0.978 | 1.1 |
+| mkt-ladder +5pt/+7pt | 42.9% (36%–50%) | 37.1% | 1.242 | 0.978 | 0.978 | 1.1 |
+| mkt-ladder +5pt/+10pt/+15pt | 42.9% (36%–50%) | 35.7% | 1.242 | 0.978 | 0.978 | 1.2 |
+| mkt-ladder +5pt/+15pt | 42.9% (36%–50%) | 35.7% | 1.242 | 0.978 | 0.978 | 1.2 |
 
 ### Reference points
 

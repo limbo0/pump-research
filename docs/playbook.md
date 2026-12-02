@@ -14,8 +14,9 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    only 31% of the time; unsuccessful deployers wait 24 s and dump it all at once 80% of the time. *(facts)* The best simulated plan for a copied 2–5 SOL buy is now
    **bag-relative**: sell everything at the first moment other wallets hold ≥ 2 curve points net (`mkt-all-at +2pt`, ~10 s after create): **87%** win rate,
    88% out of sample, #1 of 324 (the absolute ladder 15%/20%/25%: 78%). It also works above 5 SOL (73%) where absolute ladders fail. *(simulation)* But its
-   wins are thin (12% make < 5%) and it depends on selling at the price just seen: filled ~15 s later it drops to **72%**. So it says "sell into the first
-   buyers, as fast as you can", not "87% is reachable".
+   wins are thin (12% make < 5%) and it depends on selling at the price just seen: filled ~15 s later it drops to **72%**. With every sell one poll late, plain
+   "sell everything at the first poll (~9 s)" wins **84%** (out of sample 84%), at ~24 s 72%: the edge is being out within ~10 s. So it says "sell into
+   the first buyers, as fast as you can", not "87% is reachable".
 3. **Don't count on the bundle.** Bundling (other wallets buying inside the create tx) is rare among profitable deployers (1–3% of their launches). Where it is
    used (most launches at exactly 3–3.5 SOL), the dev wallet's "win" can hide the bundle wallets' losses: in the test coins, 2 dev-wallet wins became
    1 win and 1 loss once the bundle's own wallets were counted. *(facts; the full early-buyers run is under way)*

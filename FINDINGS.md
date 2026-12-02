@@ -49,6 +49,10 @@ Reports: `reports/20261202-0500.md` (1 SOL), `-0501-real.md` (2–5 SOL like for
   the price seen at the poll: **filled one poll (~15 s) later, 87.2% → 71.8%** (2–5 SOL), 78.7% → 67.3% (> 5 SOL, coins with samples). A real sell takes ~1–2 s,
   so the truth is in between, and the fast lane (2 s polling, roadmap) is what can measure it. (3) Other traders don't react to our sell in the model.
   (4) The early buyers may be the deployer's bundle wallets (early-buyers run pending): selling into them is not available to us.
+- **Timing, not the condition, does most of the work** (`--fill-delay 1`, `reports/20261202-0508-real-delay1.md`, 2–5 SOL): with every sell one poll late,
+  the best plan is "sell everything at the first poll" (median **9 s** after create; `sell-immediately` delayed by one poll): **84.1% (82–86%)**, out of sample
+  84.4%. Sold at the second poll (~24 s): 72.0%. So the simulated edge is "be out within ~10 s", which is what the top real deployers do (first sell 3 s).
+  The +2pt condition adds ~3 points on top when the price seen can be hit.
 - **Facts agree in direction:** real 2–5 SOL devs who sold fast won 81% (77.8% without co-buyers). The simulated 87% is above what real devs got, which is
   the expected size of the model's optimism, not a proven edge.
 

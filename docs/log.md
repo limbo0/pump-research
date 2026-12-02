@@ -12,8 +12,11 @@ What each run of the scheduled research agent did, newest first. Short and factu
 - **Built:** bag-relative sell families `mkt-single`, `mkt-ladder`, `value-ladder` (43 plans, 324 total). **Simulation:** `mkt-all-at +2pt` is #1 by P(profit)
   everywhere, out of sample too: 2–5 SOL like for like 87.2% (out of sample 87.8%; previous best 77.8%), > 5 SOL 73.4%, 1 SOL 39.5% (was 31.4%).
   Caveat measured with a scratch check: filled one poll (~15 s) later it drops to 71.8% (2–5 SOL); 12% of its wins make < 5%. Not an achievable number yet.
-- **Commits:** `b1c6b95` (strategies + reports + regression files), then the docs/log commit.
+- **Built (2):** `npm run backtest -- --fill-delay N` (sells filled N polls late) and a "filled 1 poll later" column in the top 10 by P(profit).
+  **Simulation:** with late fills the best 2–5 SOL plan is "sell all at the first poll (~9 s)", 84.1% (out of sample 84.4%); at ~24 s 72%. The edge is timing.
+- **Commits:** `b1c6b95` (strategies + reports + regression files), `797b857` (docs, log), then the fill-delay commit.
 - **Workflows started:** none (early-buyers already running; no 0.5–2 SOL control until the 2–5 SOL run's results are in).
-- **Next:** execution-delay option in the backtest (report every P(profit) with and without a one-poll fill delay); then the early-buyers report once
-  `early/*.json.gz` lands on `data`.
-- **Needs the owner:** nothing blocking. The open decisions in `docs/roadmap.md` stand (extra RPC endpoint, ledger `--since-days 2`, follow window 240/60).
+- **Next:** the early-buyers report once `early/*.json.gz` lands on `data` (the deciding question: are the first ~10 s buyers bots or bundles?);
+  offline, a launch rule scored on real outcomes using only features known at launch.
+- **Needs the owner:** nothing blocking. Worth a decision: the fast lane (2 s polls for coins < 2 min old, ~0.5 extra requests/s) now matters most for
+  the simulation, since its results hinge on the first ~10 s. The open decisions in `docs/roadmap.md` stand (extra RPC endpoint, ledger `--since-days 2`, follow window 240/60).

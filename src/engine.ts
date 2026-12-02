@@ -13,26 +13,45 @@ import type { CoinRecord } from "./types";
 
 export interface RunResult { sol: number; sells: number; exit: "strategy" | "end-of-window" | "pre-completion"; lastProgress: number }
 
-export function replay(coin: CoinRecord, strat: Strategy, curve: Curve, bag0: number, entrySol: number): RunResult {
+/**
+ * `fillDelay` (polls, default 0): a sell decided at a poll is filled at the price of the poll `fillDelay` later (the last pre-completion sample at most),
+ * a pessimistic stand-in for execution time (~15 s per poll). While an order is pending the strategy sees only the tokens not yet ordered.
+ */
+export function replay(coin: CoinRecord, strat: Strategy, curve: Curve, bag0: number, entrySol: number, fillDelay = 0): RunResult {
   const R0 = curve.r0;
   const pre = coin.samples.filter((x) => x[1] < 1);
   let held = bag0, sol = 0, sells = 0, peak = 0, peakMarket = 0, progress = 0;
-  for (const [t, p, devBal] of pre) {
+  const pending: { due: number; tokens: number }[] = []; // ordered, not yet filled (fillDelay > 0 only)
+  let ordered = 0;
+  for (let k = 0; k < pre.length; k++) {
+    const [t, p, devBal] = pre[k];
     const market = Math.max(0, p - devBal / R0);
     progress = Math.min(0.999, market + held / R0);
-    peak = Math.max(peak, progress); peakMarket = Math.max(peakMarket, market);
-    const prog = progress;
-    const s: TickState = {
-      t, progress: prog, market, peak, peakMarket, mcap: curve.mcapSol(prog), bag0, held, entrySol, soldSol: sol, sells, curve,
-      quote: (tokens) => curve.devSellSol(prog, Math.min(tokens, held)),
-    };
-    const want = Math.max(0, Math.min(held, strat.target(s)));
-    if (want < held - 1) {
-      sol += curve.devSellSol(progress, held - want); sells++; held = want;
+    while (pending.length && pending[0].due <= k) { // fills at this poll's price
+      const o = pending.shift()!;
+      sol += curve.devSellSol(progress, o.tokens); sells++; held -= o.tokens; ordered -= o.tokens;
       progress = Math.min(0.999, market + held / R0);
     }
     if (held <= 1) return { sol, sells, exit: "strategy", lastProgress: progress };
+    peak = Math.max(peak, progress); peakMarket = Math.max(peakMarket, market);
+    const prog = progress, free = held - ordered;
+    const s: TickState = {
+      t, progress: prog, market, peak, peakMarket, mcap: curve.mcapSol(prog), bag0, held: free, entrySol, soldSol: sol, sells, curve,
+      quote: (tokens) => curve.devSellSol(prog, Math.min(tokens, free)),
+    };
+    const want = Math.max(0, Math.min(free, strat.target(s)));
+    if (want < free - 1) {
+      if (fillDelay > 0) { pending.push({ due: k + fillDelay, tokens: free - want }); ordered += free - want; }
+      else {
+        sol += curve.devSellSol(progress, held - want); sells++; held = want;
+        progress = Math.min(0.999, market + held / R0);
+      }
+    }
+    if (held <= 1) return { sol, sells, exit: "strategy", lastProgress: progress };
   }
+  // Orders still pending and anything left are sold at the last pre-completion sample (or the end of the window).
+  for (const o of pending) { sol += curve.devSellSol(progress, o.tokens); sells++; held -= o.tokens; progress = Math.min(0.999, progress - o.tokens / R0); }
+  if (held <= 1) return { sol, sells, exit: "strategy", lastProgress: progress };
   sol += curve.devSellSol(progress, held);
   return { sol, sells: sells + 1, exit: coin.completeAt !== null ? "pre-completion" : "end-of-window", lastProgress: progress };
 }
