@@ -414,7 +414,7 @@ Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins),
   **Estimate for "Axiom, 3.00 SOL, sell all at +3 pts": ≈ 96% wins** (0.964 × 0.995, plus a few of the rest), losses small (~−3%).
   **Time split** (the tool and the threshold were picked on all data, so checked on each half by create time): earlier half +3 pts arrived 97.7%
   (133), plan followers won 101 of 102; **later half 95.3% (129), plan followers won 94 of 94**. It holds on the later half.
-- **The bots' side (equilibrium check, facts, `reports/bots-` from 20:10 IST):** bots' total return on Axiom round 2–5 SOL coins **+0.2%** (3,335 settled
+- **The bots' side (equilibrium check, facts, `reports/bots-20261202-2006.md`):** bots' total return on Axiom round 2–5 SOL coins **+0.2%** (3,335 settled
   pairs: break even, no pressure to stop buying them), on Axiom other amounts −8.8% (394), other tools round +5.5% (253), other tools other amounts −1.4%.
   The spec rides an equilibrium the bots have no reason to leave; watch this row with each bots report.
 - **Stable and not an hour effect:** Axiom round launches won 91% / 96% / 91% on 2026-11-30 / 12-01 / 12-02 (IST days; 122 / 49 / 129), and 88–100% in
