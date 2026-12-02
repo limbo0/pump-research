@@ -2,6 +2,15 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 05:45 UTC (the owner's local session, not the scheduled agent)
+- **Built:** RPC usage and budgets (`411783d`): `npm run rpc-usage`; `ledger`, `early-buyers` and `bots` read each plan's usage at start and keep within a
+  budget (20% reserve for the collector, at most 2 days' even share). Usage snapshots: `usage/history.json` on `data`.
+- **Usage (fact, 05:40 UTC):** Alchemy 2,413,920 of 30,000,000 CU (8.0%), cycle ends 2027-01-01. Helius: unknown, see below. Chainstack: no usage API.
+- **Decided:** ledger `--since-days 2` is the default (closed launches never changed after a day; ~3.5× fewer daily re-check requests).
+- **Next (decided):** the fast lane in the collector (2 s polls for coins < 2 min old), since the simulation's edge is the first ~10 s.
+- **Needs the owner:** the GitHub secret `HELIUS_PROJECT_ID` is **empty** (the workflow got a blank value): set it again with
+  `gh secret set HELIUS_PROJECT_ID --body "<project id>"` (Helius dashboard → project). Until then Helius runs without a budget.
+
 ## 2026-12-02 05:15 UTC
 - **Data processed:** runs `20261129-0540`, `-1846`, `20261130-0224`, `-1205`, `20261201-0443`, `-2153` (6 full, all healthy; same runs as the 04:13 reports).
   Ledgers: 6 (new: `20261201-2153`, from the ledger workflow of 02:53 UTC). Early-buyer files: none on `data` yet. Bots: none.

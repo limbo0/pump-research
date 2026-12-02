@@ -117,7 +117,7 @@ A second, separate workflow turns each run into on-chain facts about the real de
 2. **Steps:** checkout, Node 24, `npm ci`, `npm run fetch-data` (all runs and existing ledgers from `data`), then
    `npm run ledger -- --max-minutes 270` with the `SOLANA_RPC_URL…` secrets (8 workers per endpoint) (stops taking new coins after 270 min, below the 300-min job
    timeout, and saves; the next run continues where it stopped). It needs an RPC with transaction history; the public RPC rate-limits heavily (HTTP 429).
-3. **Which coins:** every coin of every full run, except coins already settled: a coin is re-checked while it is younger than 7 days, and while its dev still
+3. **Which coins:** every coin of every full run, except coins already settled: a coin is re-checked while it is younger than 2 days (7 until 2026-12-02), and while its dev still
    holds tokens (or moved them, or its facts are incomplete) up to 30 days. Each dev token account keeps the newest signature fetched, so a re-check asks only for newer ones.
    Cost per new coin: ~4 RPC calls (signatures per token account, then one `getTransaction` per signature); a 3,000-coin run is ~12,000 calls.
    Failed signatures are fetched only when a check finds ≤ 25 for a coin; bots can send thousands to a pumping coin's dev account, which are only counted.

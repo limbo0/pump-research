@@ -36,7 +36,7 @@ sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5�
 - **Helius budget for the ledger** (2026-11-30; measured 2026-12-01): the first run used **146,111 calls for 13,018 coins (~11 per coin**, not the ~4 planned:
   more token accounts and txs per dev than in the fixture). Bulk failed txs (411,208 on 540 launches) were counted, not fetched. **Daily re-checks:** the 12:00 cron
   re-checks every coin younger than `--since-days 7` (≥ 1 `getSignaturesForAddress` per dev token account, ~28,000 coins at 4,000/day). Facts: once a dev's
-  balance reached 0, a later token change came after 6 h in 9 of 9,684 launches and after 1 day in none (≤ 1.6 days observed). **Recommendation:** `--since-days 2`
+  balance reached 0, a later token change came after 6 h in 9 of 9,684 launches and after 1 day in none (≤ 1.6 days observed). **Decided 2026-12-02 (Claude, under the owner's autonomy instruction): `--since-days 2` is now the default.** Recommendation was: `--since-days 2`
   (about 3.5× fewer re-check calls; open/moved coins keep `--settle-days 30`). Owner: compare with the plan's monthly credits.
 - **Scheduled local runs** (2026-11-29): a systemd user timer that runs the collector between GitHub runs, then `npm run push-data`. Do a few manual
   long local runs first to see that the laptop keeps them alive (`systemd-inhibit`).

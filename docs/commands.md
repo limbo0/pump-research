@@ -100,11 +100,11 @@ Your checkout and branches are untouched (it uses a temporary worktree).
 
 ### `npm run ledger` (RPC with transaction history, e.g. Helius): fetch the real devs' transactions
 **Does:** for each coin of the full runs in `./data`, fetches every transaction of the coin's own dev wallets for that coin (create, buys, sells, transfers)
-and stores them as facts in `data/ledgers/<run id>.json`. Incremental: a re-run asks only for newer transactions. Re-checks coins younger than 7 days,
+and stores them as facts in `data/ledgers/<run id>.json`. Incremental: a re-run asks only for newer transactions. Re-checks coins younger than 2 days,
 and coins whose dev still holds tokens (or moved them) up to 30 days. Prints the RPC call count (~4 per new coin).
 **When:** normally never by hand: the `ledger` GitHub workflow runs it after every collect run and daily at 12:00 UTC. Run it yourself only to get facts
 sooner or to backfill; then `push-data` so the workflow and you share them.
-**Options:** `[run files…]` (default: the full runs in `./data`), `--since-days 7`, `--settle-days 30`, `--concurrency N` (default 8 per endpoint, 1 on the public RPC), `--limit N` (test on a few coins),
+**Options:** `[run files…]` (default: the full runs in `./data`), `--since-days 2`, `--settle-days 30`, `--concurrency N` (default 8 per endpoint, 1 on the public RPC), `--limit N` (test on a few coins),
 `--max-minutes M` (stop taking new coins after M minutes and save; the next run continues),
 `--out-dir data/ledgers`, `--refetch` (parse everything again from scratch: only after a parser change in `src/ledger-core.ts`).
 

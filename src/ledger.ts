@@ -1,5 +1,5 @@
 // `npm run ledger`: fetch the on-chain facts of what each recorded coin's own dev wallets did (read-only RPC).
-//   npm run ledger -- [run files…] [--since-days 7] [--settle-days 30] [--concurrency N (default 8 per endpoint, 1 on the public RPC)] [--limit N] [--max-minutes M] [--out-dir data/ledgers] [--refetch] [--no-budget]
+//   npm run ledger -- [run files…] [--since-days 2] [--settle-days 30] [--concurrency N (default 8 per endpoint, 1 on the public RPC)] [--limit N] [--max-minutes M] [--out-dir data/ledgers] [--refetch] [--no-budget]
 // --max-minutes: stop taking new coins after M minutes and save (the next run continues: it's incremental). The workflow sets it below its job timeout.
 //   env: SOLANA_RPC_URL (needs transaction history: Helius works; the public RPC works too, slowly)
 // Default input: the full runs in ./data (same choice as `npm run refresh`). Writes data/ledgers/<run id>.json, one per run.
@@ -21,7 +21,7 @@ import { FAILED_FETCH_MAX, type LedgerCoin, type LedgerFile, mergeLedgers, parse
 import type { CoinRecord, RunFile } from "./types";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
-  "since-days": { type: "string", default: "7" }, "settle-days": { type: "string", default: "30" }, concurrency: { type: "string" },
+  "since-days": { type: "string", default: "2" }, "settle-days": { type: "string", default: "30" }, concurrency: { type: "string" },
   limit: { type: "string" }, "max-minutes": { type: "string" }, "out-dir": { type: "string", default: "data/ledgers" }, refetch: { type: "boolean", default: false }, "no-budget": { type: "boolean", default: false },
 } });
 const SINCE_S = Number(a["since-days"]) * 86400, SETTLE_S = Number(a["settle-days"]) * 86400, CONC = a.concurrency ? Number(a.concurrency) : defaultConcurrency(), LIMIT = a.limit ? Number(a.limit) : Infinity, OUT_DIR = a["out-dir"]!;

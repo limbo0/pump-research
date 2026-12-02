@@ -62,7 +62,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run fetch-data` | Copy all run files and ledgers from the `data` branch into `./data`, `./data/ledgers` (SSH, falls back to public HTTPS) |
 | `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz`, and local ledgers (merged per coin) as `ledgers/<id>.json.gz` |
 | `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
-| `npm run ledger -- [run files] [--since-days 7] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
+| `npm run ledger -- [run files] [--since-days 2] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
 | `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run early-buyers -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12] [--min-buy-sol 0.05] [--mint X]… [--max-minutes M] [--estimate]` | Every trade in each coin's first seconds + the big buyers' funding (RPC with history, heavy) → `data/early/<run id>.json` |
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
@@ -188,7 +188,7 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
   only the minutes it ran, `discoveryMin` in `src/runs.ts`), and refuses a file whose run info holds a URL or key.
   **Overlapping runs record the same coins:** the backtest keeps one copy per mint (full window first, then seen soonest, then most samples) and reports the duplicates it dropped.
 - **Ledgers:** `ledgers/<run id>.json.gz` on the `data` branch (run id = run file name without `local-`), written by `.github/workflows/ledger.yml`
-  (after every collect run, daily at 12:00 UTC for coins < 7 days old or still open < 30 days, and by hand; needs RPCs with history) or by the owner's
+  (after every collect run, daily at 12:00 UTC for coins < 2 days old or still open < 30 days, and by hand; needs RPCs with history) or by the owner's
   `npm run ledger` + `npm run push-data`. Incremental: each token account keeps its newest fetched signature. Copies are merged per coin, the most recently checked wins,
   so pushes never replace newer facts. `npm run fetch-data` copies them to `data/ledgers/`. `data/deployers.json` is derived: rebuilt by every `npm run deployers`, never edited.
 - **Early-buyer files:** `early/<run id>.json.gz` on the `data` branch, from `npm run early-buyers` + `npm run push-data` or the manual `early-buyers` workflow;
