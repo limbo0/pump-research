@@ -21,7 +21,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    on-chain facts about *other* deployers, or a simulation. The only way to know what *your* launches get is to launch with `token-launch`. When the
    findings are stable, this file will hold a launch spec (dev buy, sell plan, when to launch), and you decide if, when and with how much.
    Current spec (2026-12-02 20:00 IST): **launch from Axiom** (axiom.trade) with its **3.00 or 5.00 SOL** preset (5.00: 97.9% vs 94.8% estimate, overlapping), no bundle, small
-   priority fees/tips; watch other wallets' net buying and **sell everything once it reaches ~0.8 SOL (+3 curve points)**, usually 2–3 s after the
+   priority fees/tips; watch other wallets' net buying and **sell everything once it reaches ~0.8 SOL (+3 curve points)**, landing the sell **within ~1 s** of seeing it (each second later loses ~1 point of win rate, 23:44 IST), usually 2–3 s after the
    create; if it hasn't come by 5 s, sell then (the loss case, ~−3%; waiting longer didn't bring buyers on any of 10 such coins, and their devs who held lost a mean 13%). Facts behind it: Axiom round devs who sold into ≥ 3 pts within 5 s won
    99.5% (213 of 214, mean +49%); that buying came within 5 s on 96.4% of Axiom round launches. Together ≈ 96% wins (estimate), but **≈ 92% for a deployer's first coin** (42 coins, 2026-12-02 23:41 IST; was ~90% from a local-only count)
    (like yours; 33 coins, wide interval): most of these launches come from serial deployers. Not a promise for

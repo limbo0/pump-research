@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 23:44 IST (local session)
+- **Reaction time (facts, new section of `npm run plan`):** after +3 pts of unlinked buying within 5 s (297 Axiom round coins), others' net buying is
+  still ≥ +2 pts on 99.0% at 0 s, 97.3% at 1 s, 96.0% at 2 s and 94.9% at 5 s. So the sell must land within ~1 s; with a 1–2 s reaction the estimate is
+  ≈ 93–94%. Playbook, owner-needs spec and FINDINGS updated.
+
 ## 2026-12-02 23:41 IST (local session; the owner handed over fully again)
 - **First-coin row, why the copies differed:** local `data/` had two finished 10-minute test runs from 2026-11-29 that are never pushed (< 30 min of
   discovery), so 7 first coins looked like repeats locally. `plan` now reads the full runs only (`pickFullRuns`, as `refresh`): 92.1% (42) everywhere.

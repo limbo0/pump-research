@@ -38,3 +38,16 @@ No cell has ≥ 20 devs who did it on the earlier half: too few coins to choose.
 - reaches +3 pts within 15 s after all: –
 - the real devs of these coins (closed, one buy, no co-buyers): won –, mean result – per SOL (facts; they chose their own sells)
 - under 20 coins: noise, shown for the record.
+
+## Reaction time: the others' net buying 0–10 s after the trigger (+3 pts within 5 s; 0 coins where it fired)
+What a sell landing that late would sell into. Facts: the other (unlinked) wallets' net buying in curve points, block times in whole seconds.
+Devs who sold into ≥ 2 pts won ~97–99% (above); below ~0.5 pts the fees and costs aren't covered.
+
+| sell lands after the trigger | coins covered | still ≥ +2 pts | ≥ +1 pt | below +0.5 pts | median net (pts) |
+|---|---|---|---|---|---|
+| 0 s | 0 | – | – | – | – |
+| 1 s | 0 | – | – | – | – |
+| 2 s | 0 | – | – | – | – |
+| 3 s | 0 | – | – | – | – |
+| 5 s | 0 | – | – | – | – |
+| 10 s | 0 | – | – | – | – |

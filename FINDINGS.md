@@ -401,6 +401,20 @@ earlier coins in the local run files, and the owner's local `data/` held extra f
 **Fixed 2026-12-02 23:41 IST:** the extra files were two finished 10-minute test runs from 2026-11-29 that `push-data` never uploads (< 30 min of discovery).
 `plan` now reads only the full runs (`pickFullRuns`, as `refresh`), so every copy gives the same row: **92.1% (42 first coins)** is the number.
 
+
+### Reaction time: the sell must land within ~1 s of the trigger (2026-12-02 23:44 IST, `npm run plan` → "Reaction time") `early` facts
+Axiom round 2–5 SOL coins where unlinked net buying reached +3 pts within 5 s (297): the others' net buying 0–10 s after the trigger, i.e. what a sell
+landing that late would sell into. The buying overshoots (median **+15.6 pts** at the trigger's second), but a few coins collapse within seconds.
+
+| sell lands after the trigger | 0 s | 1 s | 2 s | 3 s | 5 s | 10 s |
+|---|---|---|---|---|---|---|
+| others' net still ≥ +2 pts | 99.0% | 97.3% | 96.0% | 95.6% | 94.9% | 92.6% (272) |
+| below +0.5 pts (a loss) | 1.0% | 2.0% | 3.4% | 3.4% | 4.4% | 5.1% |
+
+Each second costs ~1 point of win rate. Combined with "the buying comes" (96.7%), a 1–2 s reaction gives ≈ **93–94%** (estimate), not the 96% that
+assumes an instant sell. The real devs who followed the plan (99.6%) already include their own reaction time. **For `token-launch`:** detect the trigger
+from the websocket (trades in logs) and send a pre-built sell at once; every second matters more than the exact trigger level.
+
 ### Refresh 2026-12-02 20:50 IST: the 13:54 IST run's ledger and early buyers added (`reports/plan/20261202-2050.md`) `ledger` `early`
 7 ledgers, 1,632 early coins, 324 coins of the spec. **The plan holds:** buying comes 96.7% (307), plan followers won 99.6% (230 of 231), estimate 96.3%;
 later half 95.4% / 100% (113 of 113); 2026-12-02 (IST) 95.0% / 100% (105). A deployer's first coin 90.2% (35). Top launch rule out of sample:

@@ -137,6 +137,19 @@ const mc = miss.filter((x) => x.eligible);
 log(`- the real devs of these coins (closed, one buy, no co-buyers): won ${pc(mc.filter((x) => x.win).length, mc.length)}, mean result ${mc.length ? `${((100 * mc.reduce((s2, x) => s2 + x.result, 0)) / mc.length).toFixed(1)}%` : "–"} per SOL (facts; they chose their own sells)`);
 if (miss.length < 20) log(`- under 20 coins: noise, shown for the record.`);
 
+// Reaction time (2026-12-02): after the trigger fires, how long does the buying stay? Our sell lands some time after we see it (websocket, signing,
+// the next slot); the others' net buying at that later moment is what we sell into. Facts (others' trades; one-second block times).
+const netAt = (x: Row, T: number) => { let n = 0; for (const [t, v] of x.path) { if (t > T) break; n = v; } return n; };
+const fired = rows.filter((x) => x.noLinked && x.reach).map((x) => ({ x, t: x.path.find(([t, n]) => t <= SEC && n >= PTS)![0] }));
+log(); log(`## Reaction time: the others' net buying 0–10 s after the trigger (+${a.pts} pts within ${SEC} s; ${fired.length} coins where it fired)`);
+log("What a sell landing that late would sell into. Facts: the other (unlinked) wallets' net buying in curve points, block times in whole seconds.");
+log("Devs who sold into ≥ 2 pts won ~97–99% (above); below ~0.5 pts the fees and costs aren't covered.");
+log(); log("| sell lands after the trigger | coins covered | still ≥ +2 pts | ≥ +1 pt | below +0.5 pts | median net (pts) |"); log("|---|---|---|---|---|---|");
+for (const d of [0, 1, 2, 3, 5, 10]) {
+  const g = fired.filter(({ x, t }) => x.cov >= t + d), v = g.map(({ x, t }) => 100 * netAt(x, t + d)).sort((p, q) => p - q);
+  log(`| ${d} s | ${g.length} | ${pc(v.filter((n) => n >= 2).length, g.length)} | ${pc(v.filter((n) => n >= 1).length, g.length)} | ${pc(v.filter((n) => n < 0.5).length, g.length)} | ${g.length ? v[Math.floor(v.length / 2)].toFixed(1) : "–"} |`);
+}
+
 if (!a["no-report"]) {
   console.error(`→ ${writeReport("plan", out)}`);
 }
