@@ -43,6 +43,9 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
 6. **Launch when you haven't just launched.** Deployers with no coin in the previous 60 min won 70.4% at 2–5 SOL (no bundle), those with 1+ won 79.4%:
    repeat launchers do *better*, likely because they have a following or tooling we don't. *(facts; correlation, not cause)*
 
+**Model estimate** (`npm run launch-model`, out-of-sample AUC 0.855; its top predictions ran ~10 points high on later launches): a typical launch with
+exactly 3.00 or 5.00 SOL scores ~92%, so expect ~80–88%. *(estimate)*
+
 **Expected win rate for a deployer like us** (one launch, 2.5–5 SOL in a round amount, no bundle, fast laddered sell): about **70–80%** by the facts above (first coins of
   new deployers at 2–5 SOL: 70% overall; the established-deployer numbers are higher). Real, but not the
 ~100% goal. The rest of the gap is the fast-buyer question (item 4).

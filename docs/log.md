@@ -10,6 +10,9 @@ What each run of the scheduled research agent did, newest first. Short and factu
 - **Built:** bots report → the game (exit race, bots' payoff round vs other, round effect per day). **Facts** (`reports/bots-20261202-1023.md`): devs that
   first sold after the first bot but before the median bot won 91.5% (189), before any bot 87.1%, after the median 68.6%; bots' first sell median 11 s;
   bots' total return on round coins +1.4% vs +1.8% (no pressure to stop: an equilibrium); round > other on each of 3 days.
+- **Built (2):** `npm run launch-model` (L2 logistic regression, Newton, no dependency; check step 6c; in refresh). **Estimate:** out of sample AUC 0.855
+  (rule 0.594), log-loss 0.458 vs base 0.652; predicted 90–100% won 82.4% (overconfident at the top). 3.00 SOL typical launch: 91.9% model, 88.2% real.
+  Game items 3–4 first look: no crowding or hour effect on round launches yet. Cloud agent prompt updated for the takeover (10:24 UTC).
 - **Next:** remaining bot pairs (bots-only run); fast-lane run → simulate the best response; Helius credit pacing for the collector.
 
 ## 2026-12-02 09:25 UTC (the owner's local session, not the scheduled agent)

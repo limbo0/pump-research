@@ -15,8 +15,9 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
 4. **When bots are richest:** bot SOL per coin by hour and weekday → when to launch. Facts (needs more days of runs; first look 2026-12-02: no clear pattern).
 5. **Simulate the best response** on the fast-lane runs (2 s samples from 2026-12-02): "round 3.00/5.00 SOL, sell in parts into the bot wave".
    Simulation, labelled; compare with the facts above.
-6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias, and once enough data: a calibrated model
-   of P(win | launch choices) with time-based cross-validation, instead of hand-picked rules.
+6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
+   (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
+   a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.
 
 ## Engineering decisions (Claude decides under the owner's autonomy instruction; the owner's list: `docs/owner-needs.md`)
 - **Helius `getTransactionsForAddress`** (2026-12-02): Helius-only JSON-RPC method returning up to 1,000 *full* transactions of an address, oldest first,

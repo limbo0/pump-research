@@ -70,6 +70,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run ledger -- [run files] [--since-days 2] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
 | `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]` | Launch choices (dev buy, round amount, …) scored on real devs' closed outcomes: chosen on the earlier half, scored on the later (facts, offline) → `reports/launch-rules-<ts>.md` |
+| `npm run launch-model -- [ledger files/dirs] [--runs data] [--train 0.7] [--l2 1] [--no-report]` | P(win \| launch choices): L2 logistic regression on real devs' closed outcomes, fitted on the earlier 70%, scored on the rest (log-loss, AUC, calibration), P(win) per candidate dev buy (model estimate) → `reports/launch-model-<ts>.md` |
 | `npm run early-buyers -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12] [--min-buy-sol 0.05] [--mint X]… [--max-minutes M] [--estimate] [--no-gtfa]` | Every trade in each coin's first seconds + the big buyers' funding (RPC with history, heavy) → `data/early/<run id>.json` |
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
 | `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots-<ts>.md` |
@@ -84,7 +85,7 @@ accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest 
 `runs/20261129-0540`, the 77-coin all-types live test, 20 duplicates for the dedupe; 3 offensive names redacted), which must reproduce `test/expected/backtest.md` exactly
 (and with `--dev-buy real`, `test/expected/backtest-real.md`),
 (5) `parseTx` on 5 real raw transactions (`test/fixtures/txs.json.gz`) against `test/expected/ledger-txs.json`, (6) `npm run deployers` on the real ledgers
-of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md` (and `npm run launch-rules --min-n 3` against `test/expected/launch-rules.md`), (7) `npm run early-report` on 5 real coins' first 15 s (`test/fixtures/early/`: a bundle, a quiet coin, busy ones; fetched 2026-12-01) against
+of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md` (and `npm run launch-rules --min-n 3` / `npm run launch-model` against `test/expected/launch-rules.md` / `launch-model.md`), (7) `npm run early-report` on 5 real coins' first 15 s (`test/fixtures/early/`: a bundle, a quiet coin, busy ones; fetched 2026-12-01) against
 `test/expected/early.md`, (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
 A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
 commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
@@ -181,6 +182,9 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
 - **Launch rules (facts, `src/launch-rules.ts`, 2026-12-02):** every rule of one or two choices known before launching, chosen on the earlier half of closed
   plain SOL launches without co-buyers in the create tx (bundles left out: the co-buyers are the operator's wallets, not in the dev wallet's result), scored
   on the later half and on deployers not seen in the earlier half. Rules allowing the same launches count once. The earlier-half pick overstates by ~11 points.
+- **Launch model (estimate, `src/launch-model.ts`, 2026-12-02):** same population and choices as one-hot features (round split at 2 SOL: round 1.00 SOL loses,
+  round 3.00 wins), logistic regression with an L2 penalty by Newton's method (no dependency), fitted on the earlier 70% by create time, scored on the rest
+  against the base rate and the round rule (log-loss, Brier, AUC, calibration table); then P(win) per candidate dev buy, refitted on all.
 
 ## Adding a strategy
 1. Write a builder in `src/strategies/basic.ts` (or a new file) returning `Strategy { id, family, target(state) }`.

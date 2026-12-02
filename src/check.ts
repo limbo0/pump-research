@@ -7,6 +7,7 @@
 //   5. ledger parser: real raw transactions (test/fixtures/txs.json.gz) must parse to test/expected/ledger-txs.json
 //   6. deployers regression: the real-dev report on test/fixtures/ledgers must reproduce test/expected/deployers.md exactly
 //   6b. launch-rules regression: the rule search on the same fixture (--min-n 3) must reproduce test/expected/launch-rules.md exactly
+//   6c. launch-model regression: the model on the same fixture must reproduce test/expected/launch-model.md exactly
 //   7. early-buyers regression: the early-buyer report on test/fixtures/early (8 real coins) must reproduce test/expected/early.md exactly
 //   8. bots regression: the bot report on the same fixture (+ test/fixtures/early/bots) must reproduce test/expected/bots.md exactly
 //   9. RPC endpoint pool (test/rpc-pool.ts): load sharing, failover, cooldown, missing-tx retry, against local fake servers (no network)
@@ -90,6 +91,13 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   const r = run("node_modules/.bin/tsx", ["src/launch-rules.ts", "test/fixtures/ledgers", "--runs", "test/fixtures/runs", "--min-n", "3", "--top", "10", "--no-report"]);
   if (r.status !== 0) results.push(["launch-rules regression", false, `launch-rules crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("launch-rules regression", dropTitle(r.stdout, "# Launch rules"), "test/expected/launch-rules.md");
+}
+
+// 6c. Launch model regression on the same fixture (deterministic: Newton's method from zero)
+{
+  const r = run("node_modules/.bin/tsx", ["src/launch-model.ts", "test/fixtures/ledgers", "--runs", "test/fixtures/runs", "--no-report"]);
+  if (r.status !== 0) results.push(["launch-model regression", false, `launch-model crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
+  else regress("launch-model regression", dropTitle(r.stdout, "# Launch model"), "test/expected/launch-model.md");
 }
 
 // 7. Early-buyer report regression on the fixture coins (pure: no RPC, no clock except the title line)

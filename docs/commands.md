@@ -28,6 +28,7 @@ npm run fetch-data   data branch ──► ./data/*.json.gz and ./data/ledgers/*
 npm run backtest     ./data runs ──► reports/<ts>.md            (SIMULATION of our strategies)
 npm run deployers    ./data/ledgers + runs ──► reports/deployers-<ts>.md, data/deployers.json   (ON-CHAIN FACTS about real devs)
 npm run launch-rules ./data/ledgers + runs ──► reports/launch-rules-<ts>.md   (ON-CHAIN FACTS: launch choices scored out of sample)
+npm run launch-model ./data/ledgers + runs ──► reports/launch-model-<ts>.md   (MODEL ESTIMATE: P(win | launch choices), checked out of sample)
 npm run early-buyers runs ──► data/early/<id>.json ──► push-data ──► early/<id>.json.gz   (by hand or the manual workflow: RPC-heavy)
 npm run early-report ./data/early + ledgers ──► reports/early-<ts>.md   (ON-CHAIN FACTS: who bought in the first seconds)
 npm run bots         ./data/early ──► data/bots/bots.json ──► reports/bots-<ts>.md   (ON-CHAIN FACTS: bots' entries, exits, P&L)
@@ -125,6 +126,13 @@ Writes `reports/launch-rules-<ts>.md`. Facts only (the real devs' outcomes, with
 **When:** after new ledgers (`refresh` runs it for you).
 **Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data`, `--min-n 40` (launches a rule needs on the earlier half), `--top 20`,
 `--within round-2-5` (search only among round 2–5 SOL dev buys, for a second condition), `--no-report`.
+
+### `npm run launch-model` (offline): P(win | launch choices), checked out of sample
+**Does:** fits a logistic regression (L2 penalty) of the real devs' closed outcomes on the choices made before launching (dev buy band, round amount
+above/below 2 SOL, deployer's and ticker's coins in the previous hour, hour, name features), on the earlier 70% of launches; scores it on the rest
+(log-loss, Brier, AUC, calibration) against the base rate and the round rule; prints the coefficients and P(win) for candidate dev buys.
+Writes `reports/launch-model-<ts>.md`. A **model estimate**: the calibration table says how far to trust its top predictions.
+**When:** after new ledgers (`refresh` runs it). **Options:** `[ledger files/dirs]`, `--runs data`, `--train 0.7`, `--l2 1`, `--no-report`.
 
 ### `npm run early-buyers` (RPC with transaction history): who bought in the first seconds
 **Does:** for plain SOL coins whose real dev bought `--min-dev-sol`–`--max-dev-sol` SOL (default 2–5), every Pump trade in the first `--window-sec`

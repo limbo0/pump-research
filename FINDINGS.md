@@ -216,6 +216,23 @@ used in the last hour, hour, name features), chosen on the earlier half of close
   later-half candidates: ticker derived from the name 88.3% (120), dev buy 2.5–4 SOL (i.e. 3.00 or 4.00) with a metadata URI 91.2% (91; new deployers 92.6%
   of 54). Within noise of the base; recheck as ledgers grow. The top 10 picked on the earlier half averaged 92.9% there and 89.3% later.
 
+### Launch model: P(win | launch choices) (2026-12-02 10:28 UTC, `reports/launch-model-20261202-1028.md`) `ledger` *estimate*
+Logistic regression (L2) on 4,896 closed plain SOL launches without co-buyers; fitted on the earlier 70% (to 2026-12-01 05:30 UTC), scored on the later 1,469:
+
+| predictor, later launches | log-loss | Brier | AUC |
+|---|---|---|---|
+| base rate (33.8%) | 0.652 | 0.230 | 0.500 |
+| round dev buy > 2 SOL or not (the rule) | 0.603 | 0.207 | 0.594 |
+| **the model** | **0.458** | **0.147** | **0.855** |
+
+- Calibration on the later launches: predicted 60–80% → 73.8% won; 80–90% → 77.7%; **90–100% → 82.4%** (91). The top is overconfident by ~10 points,
+  so read its P(win) for the best plans as ~80–88%, not 92%.
+- Strongest effects (log-odds vs the baseline): dev buy < 0.5 SOL −1.89; 4–5 SOL +1.67; 2.5–3 +1.47; spam/test name −1.25; **round amount > 2 SOL +1.05**;
+  round ≤ 2 SOL −0.70; deployer launched nothing in the previous hour +0.64; ticker taken from the name +0.58. Hour blocks +0.5–1.1 against 00–04 UTC:
+  partly which day each run covered (runs sit at different hours on different days), so not a timing rule yet.
+- Model estimate for a typical launch (new deployer, new ticker from the name, metadata URI): 3.00 SOL 91.9% (real, similar: 88.2% of 153), 5.00 SOL
+  92.2% (83.0% of 106), 4.00 SOL 90.1% (96.3% of 27), 2.96 SOL 83.1% (74.8% of 163), 1.00 SOL 38.0% (18.5% of 211).
+
 ### A newcomer's first coin: fast buying follows the dev buy size (2026-12-02, real-dev report "first coin in our data")
 Each deployer's first coin in our data only (plain SOL, no co-buyers in the create tx), so no repeat operator or its copy-traders weighs in. Facts; small groups.
 

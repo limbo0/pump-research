@@ -6,7 +6,7 @@
 // 3. Print a health table and flag problems (websocket gaps, short runs, no coins).
 // 4. Backtest the picked runs → reports/<ts>.md (simulation; duplicates across overlapping runs are dropped by the backtest).
 // 5. If there are real-dev ledgers (data/ledgers, from the data branch or `npm run ledger`): `npm run deployers` → reports/deployers-<ts>.md (facts).
-//     Then `npm run launch-rules` → reports/launch-rules-<ts>.md (facts: launch choices scored out of sample on real devs' outcomes).
+//     Then `npm run launch-rules` → reports/launch-rules-<ts>.md (facts: launch choices scored out of sample) and `npm run launch-model` → reports/launch-model-<ts>.md (P(win | launch choices), a model estimate).
 // 5b. If there are early-buyer files (data/early): `npm run early-report` → reports/early-<ts>.md (facts).
 // 6. Say what's new since the last refresh (state in data/.refresh-state.json) and which reports to compare with.
 // The /new-run skill (.claude/skills/new-run) runs this, then interprets the report and updates FINDINGS.md.
@@ -67,6 +67,8 @@ if (hasLedgers) {
   else depReport = readdirSync("reports").filter((f) => isDeployers(f) && !before.has(f)).sort().at(-1);
   const lr = spawnSync("node_modules/.bin/tsx", ["src/launch-rules.ts", "data/ledgers", "--runs", "data"], { encoding: "utf8", maxBuffer: 1 << 26 });
   if (lr.status !== 0) console.log(`\nlaunch-rules failed:\n${lr.stderr}`);
+  const lm = spawnSync("node_modules/.bin/tsx", ["src/launch-model.ts", "data/ledgers", "--runs", "data"], { encoding: "utf8", maxBuffer: 1 << 26 });
+  if (lm.status !== 0) console.log(`\nlaunch-model failed:\n${lm.stderr}`);
 }
 const depPrevious = [...before].filter(isDeployers).sort().at(-1);
 // 5b. Early buyers (facts), when early-buyer files exist (from `npm run early-buyers` or the data branch)
@@ -93,6 +95,7 @@ console.log(`previous: ${previous ? `reports/${previous}` : "(none)"}`);
 console.log(`\n## Real devs (on-chain facts)`);
 if (!hasLedgers) console.log("no ledgers yet (the ledger workflow writes them to the data branch; locally: npm run ledger)");
 else { console.log(`report:   ${depReport ? `reports/${depReport}` : "(failed)"}`); console.log(`previous: ${depPrevious ? `reports/${depPrevious}` : "(none)"}`);
-  console.log(`rules:    ${readdirSync("reports").filter((f) => /^launch-rules-/.test(f) && !before.has(f)).sort().at(-1) ?? "(failed)"}`); }
+  console.log(`rules:    ${readdirSync("reports").filter((f) => /^launch-rules-/.test(f) && !before.has(f)).sort().at(-1) ?? "(failed)"}`);
+  console.log(`model:    ${readdirSync("reports").filter((f) => /^launch-model-/.test(f) && !before.has(f)).sort().at(-1) ?? "(failed)"}`); }
 if (hasEarly) console.log(`\n## Early buyers and bots (on-chain facts)\nreport:   ${earlyReport ? `reports/${earlyReport}` : "(failed)"}\nbots:     ${readdirSync("reports").filter((f) => /^bots-/.test(f) && !before.has(f)).sort().at(-1) ?? "(none)"}`);
 console.log(`new runs since the last refresh: ${fresh.length ? fresh.join(", ") : "none"}`);
