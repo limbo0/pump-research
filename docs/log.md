@@ -4,7 +4,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
 
 ## 2026-12-02 08:25 UTC (the owner's local session, not the scheduled agent)
 - **Workflow finished:** early-buyers 2–5 SOL, run 46808057895: 1,183 coins saved and pushed (`early/*.json.gz`), 361,004 requests (305/coin; Chainstack
-  served getTransaction but refused getSignaturesForAddress). Report `reports/early-20261202-0816.md`.
+  served getTransaction but refused getSignaturesForAddress). Report `reports/early-20261202-0817.md`.
 - **Built:** label "operator pattern (one exact dev buy)" (`operatorWallets` in early-core.ts): wallets in ≥ 5 coins, ≥ 80% at one exact non-round dev buy,
   in ≥ 30% of all coins at it. Counted as linked in early-report and excluded from bots. Found 11 wallets on the 3.46 SOL series (94 deployers), 22 on 3.49.
 - **Facts:** early SOL: 6.1% linked per coin, 11.2% operator pattern, 59.6% no link, 21.2% not checked. No linked buyer at 2–5 SOL: 75.9% wins; round 85.6%

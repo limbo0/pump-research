@@ -37,7 +37,7 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   `mkt-all-at +2pt` 87.2% like for like at 2–5 SOL (simulation; 71.8% if filled one poll later), `reports/20261202-0500.md`, `-0501-real.md`, `-0501-real-2.md` (> 5 SOL).
   `--fill-delay N` (2026-12-02) fills sells N polls late; with 1, "sell everything at the first poll (~9 s)" wins 84.1% (`reports/20261202-0508-real-delay1.md`).
   Scheduled research agent: what each run did is in `docs/log.md`.
-- 2026-12-02 08:20: early-buyers 2–5 SOL done (1,183 coins, `reports/early-20261202-0816.md`): early SOL 6% linked, 11% serial operators (3.46/3.49 SOL series),
+- 2026-12-02 08:20: early-buyers 2–5 SOL done (1,183 coins, `reports/early-20261202-0817.md`): early SOL 6% linked, 11% serial operators (3.46/3.49 SOL series),
   ~60% no link; no linked buyer: 75.9% wins, round amounts 85.6% vs 67.9%.
 - 2026-12-02 07:10: `npm run launch-rules` (`reports/launch-rules-20261202-0708.md`): the only rule that held out of sample: dev buy > 2 SOL in a round amount
   (x.00) 86.8% on the later half (205), 83% for new deployers; round 2–5 SOL launches draw fast buying 72% vs 53%. Simulation (`--amount round`, 1 poll late):

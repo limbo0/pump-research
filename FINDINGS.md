@@ -318,7 +318,7 @@ the full 2–5 SOL run is next (cost estimate first). Facts established while bu
   the bundle wallets lost (e.g. −1.50, −0.47, −0.13 SOL on this coin). In the 2 bundled test coins: dev wallets +4.47 SOL in total (2 wins), the whole
   bundle +2.70 SOL (1 win, 1 loss). This is why a bundled dev's "win" can't be copied, and why the report also counts the bundle's own wallets.
 
-### Full 2–5 SOL run (2026-12-02 08:20 UTC, `reports/early-20261202-0816.md`): 1,183 coins, 935 closed launches
+### Full 2–5 SOL run (2026-12-02 08:20 UTC, `reports/early-20261202-0817.md`): 1,183 coins, 935 closed launches
 GitHub run 46808057895 (04:11–08:10 UTC, 361,004 requests over Helius, Alchemy and Chainstack; 10 coins skipped: > 20,000 curve txs; 105 capped at 600
 txs, covered a median 9 s). **Who the fast buyers are, answered:**
 
