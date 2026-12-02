@@ -11,6 +11,9 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | deployer's first coin in our data (like ours) | – | – | – | – |
 | deployer with earlier coins | – | – | – | – |
 
+Deployer wallet rows (facts): 0 coins with the deployer wallet's history fetched.
+Up to 3,000 transactions before the create are counted; the age is the oldest counted one's. A wallet with more than that is at least that old: it is in an age row only once its counted transactions already span 30 days.
+
 Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),
 and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.
 

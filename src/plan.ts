@@ -42,7 +42,7 @@ const pc = (k: number, n: number) => (n ? `${((100 * k) / n).toFixed(1)}% (${k} 
 const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
 
 const ops = operatorWallets([...early.values()]);
-interface Row { t0: number; dev: number; prior: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; sellT: number; atSell: number;
+interface Row { t0: number; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; sellT: number; atSell: number;
   win: boolean; closed: boolean; result: number; reach: boolean; followed: boolean }
 // unlinked net buying (curve points) after each trade, the dev's first sell: enough to score any trigger (pts, sec) on the same coins
 const reachBy = (x: Row, pts: number, sec: number) => x.path.some(([t, n]) => t <= sec && n >= pts);
@@ -59,7 +59,9 @@ for (const c of early.values()) {
   const k = c.trades.findIndex((t) => W.has(t.user) && !t.buy);
   const atSell = k < 0 ? 0 : c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / c.r0;
   const eligible = !!l && closed(l) && l.createTxOtherBuyers === 0 && l.buys === 1 && linked.size === 0;
-  const x: Row = { t0: c.t0, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size, cov: c.coveredSec, noLinked: linked.size === 0,
+  const x: Row = { t0: c.t0, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size,
+    ...(c.deployerHistory ? { wTxs: c.deployerHistory.txs, wMore: c.deployerHistory.more,
+      wAgeDays: c.deployerHistory.oldest ? (c.createTime - c.deployerHistory.oldest) / 86400 : 0 } : {}), cov: c.coveredSec, noLinked: linked.size === 0,
     eligible, path, sellT: k < 0 ? Infinity : c.trades[k].t, atSell, win: l?.status === "win", closed: !!l && closed(l), result: l && l.devBuySol ? l.result / l.devBuySol : 0, reach: false, followed: false };
   x.reach = reachBy(x, PTS, SEC); x.followed = followedBy(x, PTS, SEC);
   all.push(x);
@@ -83,6 +85,19 @@ line("earlier half (by create time)", rows.filter((x) => x.t0 < mid)); line("lat
 for (const d of [...new Set(rows.map((x) => istDay(x.t0)))].sort()) line(`${d} (IST)`, rows.filter((x) => istDay(x.t0) === d));
 for (const v of [...new Set(rows.map((x) => Math.round(x.dev)))].sort()) line(`dev buy ${v}.00 SOL`, rows.filter((x) => Math.round(x.dev) === v));
 line("deployer's first coin in our data (like ours)", rows.filter((x) => x.prior === 0)); line("deployer with earlier coins", rows.filter((x) => x.prior > 0));
+// The deployer wallet's own on-chain history before the create (early-buyers' deployerHistory; a new wallet = like a launch from a fresh wallet).
+const hist = rows.filter((x) => x.wTxs !== undefined);
+if (hist.length) {
+  line("deployer wallet: < 20 earlier transactions (fresh)", hist.filter((x) => x.wTxs! < 20));
+  line("deployer wallet: 20–999 earlier transactions", hist.filter((x) => x.wTxs! >= 20 && x.wTxs! < 1000));
+  line("deployer wallet: 1,000 or more", hist.filter((x) => x.wTxs! >= 1000));
+  line("deployer wallet younger than 1 day", hist.filter((x) => !x.wMore && x.wAgeDays! < 1));
+  line("deployer wallet 1–30 days old", hist.filter((x) => !x.wMore && x.wAgeDays! >= 1 && x.wAgeDays! < 30));
+  line("deployer wallet 30 days or older", hist.filter((x) => x.wAgeDays! >= 30));
+}
+const noHist = rows.length - hist.length;
+log(); log(`Deployer wallet rows (facts): ${hist.length} coins with the deployer wallet's history fetched${noHist ? `, ${noHist} without (\`npm run early-buyers -- --deployer-history\`)` : ""}.`);
+log("Up to 3,000 transactions before the create are counted; the age is the oldest counted one's. A wallet with more than that is at least that old: it is in an age row only once its counted transactions already span 30 days.");
 log(); log("Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),");
 log("and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.");
 

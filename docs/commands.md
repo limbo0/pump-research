@@ -150,7 +150,8 @@ IPFS URIs go through gateways that answer scripts (filebase, 4everland, Pinata),
 ### `npm run early-buyers` (RPC with transaction history): who bought in the first seconds
 **Does:** for plain SOL coins whose real dev bought `--min-dev-sol`–`--max-dev-sol` SOL (default 2–5), every Pump trade in the first `--window-sec`
 (default 15) seconds, read from the bonding curve's own transactions; for the `--max-buyers` (12) largest other buyers and the deployer, who last sent them
-SOL before their buy (one hop); for buyers linked to the deployer, what they made or lost on the coin. Writes `data/early/<run id>.json`; coins already
+SOL before their buy (one hop); for buyers linked to the deployer, what they made or lost on the coin; the deployer wallet's own history before the
+create (how many transactions, up to `--history-pages` × 1,000, and the oldest one's time = the wallet's age; 1–3 requests). Writes `data/early/<run id>.json`; coins already
 fetched are skipped (a coin's first seconds never change). Facts only; the labels (linked or not) are derived later by the report.
 **When:** by decision of the owner, after `--estimate` (it is RPC-heavy: roughly 30 requests for a quiet coin and 300–600 for a busy one, whose first seconds carry hundreds
 of bots' transactions that succeed without trading; with a Helius endpoint the window is one `getTransactionsForAddress` request instead, ~10× fewer
@@ -160,7 +161,8 @@ credits). Then `npm run push-data` to share the file, and `npm run early-report`
 (smaller buyers aren't funding-checked), `--funding-txs 3`,
 `--max-pages 20` (curve signature pages of 1,000), `--no-outcomes`, `--no-gtfa` (don't use Helius `getTransactionsForAddress`), `--mint <address>` (repeatable: only these coins), `--concurrency N`, `--limit N`,
 `--max-minutes M`, `--refetch`, `--out-dir data/early`, **`--estimate`** (run this first: lists only each coin's curve signatures, 1–2 requests
-per coin, and prints what the full fetch would cost; writes nothing).
+per coin, and prints what the full fetch would cost; writes nothing), `--history-pages 3`, **`--deployer-history`** (only fill in the deployer wallets'
+history of coins already fetched, no trades refetched: the workflow with args `--deployer-history`).
 
 ### `npm run early-report` (offline): what the early buyers were
 **Does:** joins the early-buyer files with the ledgers: who bought in the window by label (in the create tx, signed/paid by a dev wallet, funded by a dev

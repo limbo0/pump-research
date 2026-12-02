@@ -2,6 +2,7 @@
 //   npm run early-buyers -- [run files…] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12]
 //                           [--min-buy-sol 0.05] [--funding-txs 3] [--max-pages 20] [--no-outcomes] [--concurrency N (default 8 per endpoint)] [--limit N]
 //                           [--max-minutes M] [--out-dir data/early] [--refetch] [--mint <address>]… (only these coins, any dev buy) [--estimate] [--no-gtfa]
+//                           [--history-pages 3] [--deployer-history] (only fill in the deployer wallets' history of coins already fetched)
 // --no-gtfa: don't use Helius getTransactionsForAddress (the two-step fetch everywhere; to compare the two).
 // --estimate: only list each coin's curve signatures (1–2 requests per coin) and print what the full fetch would cost; writes nothing.
 //   env: SOLANA_RPC_URL (needs transaction history: Helius works; the public RPC works too, slowly)
@@ -18,13 +19,16 @@
 //    trading, so a busy coin may be covered for fewer seconds: `coveredSec`): every Pump trade of this mint.
 // 3. For the --max-buyers largest other buyers that bought ≥ --min-buy-sol (and the deployer), the newest --funding-txs transactions before
 //    their buy (one getSignaturesForAddress + up to that many getTransaction): who last sent them SOL. Skipped for buyers already linked by their own tx.
+// 3b. The deployer wallet's history before the create: getSignaturesForAddress pages of 1,000 back from the create (at most --history-pages):
+//    how many transactions it had and the oldest one's time (the wallet's age, a lower bound when capped). 1–3 requests. --deployer-history
+//    fills this in for coins already fetched (no trades refetched) and saves them with a new checkedAt.
 // 4. For linked buyers (unless --no-outcomes): all transactions of their token account for this mint: what they made or lost.
 // Cost: ~30 requests for a quiet coin, 300–650 for a busy one (hundreds of bots' txs that succeed without trading in its first seconds; no
 // per-coin account separates them from trades, so all are fetched). Run --estimate first: it prints the exact count for the coins chosen.
 import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { type EarlyBuyer, type EarlyCoin, type EarlyFile, type EarlyTrade, type Funding, LINKED, fundingIn, labelBuyers, mergeEarly,
+import { type DeployerHistory, type EarlyBuyer, type EarlyCoin, type EarlyFile, type EarlyTrade, type Funding, LINKED, fundingIn, labelBuyers, mergeEarly,
   othersBuying, outcomeOf, parseEarlyTx } from "./early-core";
 import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts, rpcUrls } from "./rpc";
 import { providerOf } from "./rpc-usage";
@@ -42,7 +46,7 @@ const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: t
   "funding-txs": { type: "string", default: "3" }, "max-pages": { type: "string", default: "20" }, "no-outcomes": { type: "boolean", default: false },
   concurrency: { type: "string" }, limit: { type: "string" }, "max-minutes": { type: "string" },
   "out-dir": { type: "string", default: "data/early" }, refetch: { type: "boolean", default: false }, mint: { type: "string", multiple: true }, "no-budget": { type: "boolean", default: false },
-  "no-gtfa": { type: "boolean", default: false },
+  "no-gtfa": { type: "boolean", default: false }, "history-pages": { type: "string", default: "3" }, "deployer-history": { type: "boolean", default: false },
 } });
 const N = (k: keyof typeof a) => Number(a[k]);
 const MIN = N("min-dev-sol"), MAX = N("max-dev-sol"), WINDOW = N("window-sec"), MAX_TXS = N("max-txs"), MAX_BUYERS = N("max-buyers");
@@ -95,6 +99,19 @@ async function funding(req: Req, wallet: string, beforeSig: string, buyTime: num
     if (got) return { ...f, funder: got.funder, sol: got.sol, sig: s.signature, secBefore: buyTime - (tx.blockTime ?? buyTime) };
   }
   return f;
+}
+
+/** The deployer's transactions before the create, newest first, up to --history-pages pages of 1,000. */
+async function deployerHistory(req: Req, deployer: string, createSig: string): Promise<DeployerHistory> {
+  let txs = 0, ok = 0, oldest: number | undefined, before = createSig, more = false;
+  for (let p = 0; p < N("history-pages"); p++) {
+    const page = await req<any[]>("getSignaturesForAddress", [deployer, { limit: 1000, before, commitment: "finalized" }]);
+    txs += page.length; ok += page.filter((s) => s.err == null).length;
+    if (page.length) { oldest = page.at(-1).blockTime ?? oldest; before = page.at(-1).signature; }
+    more = page.length === 1000;
+    if (!more) break;
+  }
+  return { txs, ok, more, ...(oldest ? { oldest } : {}), checkedAt: now() };
 }
 
 /** The curve's signatures, newest first, back to the create tx (null: more than --max-pages pages). */
@@ -161,6 +178,7 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
   }
   coin.buyers = buyers;
   if (buyers.some((b) => b.funding)) coin.deployerFunding = await funding(req, deployer, c.sig, createTime);
+  coin.deployerHistory = await deployerHistory(req, deployer, c.sig);
   // 4. What the linked buyers did with their tokens.
   if (!a["no-outcomes"]) {
     const labels = labelBuyers(coin);
@@ -184,6 +202,7 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
 
 async function main() {
   if (!a["no-budget"]) await applyBudgets("early-buyers"); // per-endpoint budget from the providers' usage; the job stops when it's used up
+  if (a["deployer-history"]) return fillDeployerHistory();
   const runFiles = positionals.length ? positionals : pickFullRuns("data").runs.map((r) => r.file);
   if (!runFiles.length) { console.error("no run files (run `npm run fetch-data`, or pass files)"); process.exit(1); }
   // Candidates across all run files, one per mint (the first run file that has it), minus coins already fetched.
@@ -225,6 +244,29 @@ async function main() {
   console.log(`rpc: ${poolSummary()}`);
   console.log(`${rpcCalls} RPC requests (${picked.length ? (rpcCalls / Math.max(1, n)).toFixed(0) : 0} per coin)`);
 }
+/** --deployer-history: the deployer wallets' history for coins already in OUT_DIR that lack it (the trades aren't refetched). */
+async function fillDeployerHistory() {
+  const ids = [...new Set(files().map((f) => f.replace(/\.json(\.gz)?$/, "")))].sort();
+  const todo: { id: string; c: EarlyCoin }[] = [];
+  const byRun = new Map(ids.map((id) => [id, load(id)]));
+  for (const [id, m] of byRun) for (const c of m.values()) if (!c.skip && !c.deployerHistory && (!a.mint || a.mint.includes(c.mint))) todo.push({ id, c });
+  const list = todo.slice(0, a.limit ? Number(a.limit) : Infinity);
+  console.log(`deployer history: rpc ${rpcHosts()} (${CONC} workers); ${list.length} of ${todo.length} coins without it (≤ ${N("history-pages")} pages of 1,000 each)`);
+  let n = 0, failed = 0, lastSave = Date.now(), stopped = false;
+  const queue = [...list];
+  await Promise.all(Array.from({ length: CONC }, async () => {
+    for (let x = queue.shift(); x; x = queue.shift()) {
+      if (Date.now() > DEADLINE || poolExhausted()) { stopped = true; queue.unshift(x); break; }
+      try { const h = await deployerHistory(rpc, x.c.deployer, x.c.createSig); byRun.get(x.id)!.set(x.c.mint, { ...x.c, deployerHistory: h, checkedAt: h.checkedAt }); }
+      catch (e) { failed++; console.error(`  ${x.c.mint}: ${(e as Error).message}`); }
+      if (++n % 100 === 0 || Date.now() - lastSave > 60_000) { for (const [id, m] of byRun) save(id, m); lastSave = Date.now(); console.log(`  ${n}/${list.length} coins, ${rpcCalls} RPC requests`); }
+    }
+  }));
+  for (const [id, m] of byRun) if (m.size) save(id, m);
+  console.log(`done: ${n - failed} coins${failed ? `, ${failed} failed (re-run to retry)` : ""}${stopped ? `; stopped at ${poolExhausted() ? "this job's RPC budget" : "--max-minutes"} with ${queue.length} left (re-run to continue)` : ""}`);
+  console.log(`rpc: ${poolSummary()}`);
+}
+
 /** --estimate: the curve signatures only (1–2 requests per coin), then what the full fetch would cost. Writes nothing. */
 async function estimate(coins: CoinRecord[]) {
   const q = (xs: number[], f: number) => { const s = [...xs].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * f))] : 0; };

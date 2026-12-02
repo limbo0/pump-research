@@ -34,6 +34,13 @@ export interface Outcome {                // a linked buyer's own trades of this
   solIn?: number; solOut?: number;        // Pump-logged SOL into its buys / out of its sells (fees included), lamports (fetched from 2026-12-02)
   firstBuyAt?: number; firstSellAt?: number; lastSellAt?: number; // block times (unix s) of its first buy, first and last sell of this mint
 }
+/** The deployer wallet's own history before the create (2026-12-02): how used the wallet is and its age (a lower bound when `more`). Facts. */
+export interface DeployerHistory {
+  txs: number; ok: number;                // signatures before the create tx that were listed (all / successful), at most --history-pages × 1,000
+  more: boolean;                          // the cap was reached: the wallet has more (older) transactions than counted
+  oldest?: number;                        // block time (unix s) of the oldest listed signature: age ≥ createTime − oldest
+  checkedAt: number;
+}
 export interface EarlyBuyer { wallet: string; funding?: Funding; outcome?: Outcome }
 export interface EarlyCoin {
   mint: string; t0: number; createSig: string; createSlot: number; createTime: number;
@@ -47,6 +54,7 @@ export interface EarlyCoin {
   skip?: string;                          // why it wasn't fetched (e.g. too many curve transactions)
   trades: EarlyTrade[];                   // every Pump trade of this mint in the window (dev wallets included), in chain order
   deployerFunding?: Funding;
+  deployerHistory?: DeployerHistory;
   buyers: EarlyBuyer[];                   // the checked buyers (largest SOL bought first)
 }
 export interface EarlyFile { version: 1; run: string; updatedAt: number; windowSec: number; coins: EarlyCoin[] }

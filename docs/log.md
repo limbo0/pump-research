@@ -2,6 +2,17 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 23:55 IST (the owner's local session, not the scheduled agent)
+- **Deployer wallet history** (the owner asked why it matters, then to build it): our launch would come from our own wallet. If bots filter on the dev
+  wallet's history, a new wallet gets less buying than the ~96% estimate assumes. "First coin in our data" was only a stand-in for "new".
+  - **What the old data already showed** (facts): 314 of 319 spec launches came from deployer wallets with ≥ 20 earlier transactions, the old cap of the
+    funding check; only 5 from fresh ones. Even "first coin in our data" launches used wallets with history (34 of 38). Winning Axiom launchers use
+    active wallets, and a brand-new wallet would be an outlier that can't be scored yet.
+  - **Built:** `deployerHistory` in early-buyers counts up to 3,000 transactions before the create, plus the oldest one's time (= the wallet's age):
+    1–3 requests per coin. `--deployer-history` backfills the coins already fetched. The plan report gets rows by wallet transactions (< 20 / 20–999 /
+    1,000+) and age (< 1 day / 1–30 days / ≥ 30 days).
+  - Started the early-buyers workflow with `--deployer-history` for the backfill.
+
 ## 2026-12-02 23:40 IST (the owner's local session, not the scheduled agent)
 - **24/7 local collecting designed, then put on hold by the owner.**
   - GitHub collects 35 h a week, leaving 133 h for local runs.
