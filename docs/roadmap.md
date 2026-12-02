@@ -3,33 +3,28 @@
 Everything planned or proposed but not built yet, and the decisions waiting for the owner. When an item is done, delete it here and record
 the result in `FINDINGS.md` (results) or `CLAUDE.md` (how things work). Dates are when the item was raised.
 
-## Next: who are the early buyers? (2026-11-30, highest priority; narrowed 2026-12-01)
-**Known from the ledger now (facts, 2026-12-01):** real plain SOL devs with a 2–5 SOL buy won 81.0% of closed launches; 22% of those launches had other wallets
-buying **inside the create tx** (a bundle), concentrated at 3–3.5 SOL (76%). Without them: 76.2%, and the split is sharp: where others had bought < 10 points by
-~11 s, real devs won 51.7%; ≥ 10 points, 88–95%. **Still unknown:** who those fast buyers are in the 263 launches with ≥ 10 points and no co-buyers
-(bots reacting to the dev buy, or the deployer's wallets in separate txs, e.g. Jito bundles). That decides whether ~76% (or more) is achievable for us.
-**Built 2026-12-01:** `npm run early-buyers` + `npm run early-report` + the manual `early-buyers` workflow (CLAUDE.md → Early buyers). **Owner: run it**
-(Actions → early-buyers, default args = all 2–5 SOL coins; then a 0.5–2 SOL control with `--sample 300`). What was built, against the plan below:
-1. For each sampled coin, `getSignaturesForAddress(bonding curve)` back to the create tx, then `getTransaction` for the trades in the first 30 s.
-2. Per early trade, record facts: wallet, seconds and slots after create, position in the block, SOL in/out, fee payer and signers (does the deployer sign or pay?),
-   and the wallet's funding source one hop back (`getSignaturesForAddress(wallet)` just before its buy: SOL sent by the deployer or the dev wallet?).
-3. Label each early buyer **linked** (paid, signed or funded by the deployer/dev wallets) or **not linked**; unknown stays unknown.
-4. Report the share of early buying that is linked, by dev-buy size, and the real devs' win rate counting linked wallets' SOL as the deployer's (a bundle's true result).
-Cost: planned 50–80 calls per coin; **measured on the public RPC (8 fixture coins): see FINDINGS / the fixture note** — busy coins need
-300–600 because their first seconds carry hundreds of bot txs that succeed without trading (no per-coin account separates them; all are fetched). The 2–5 SOL launches without co-buyers (~480) ≈ 25–40k calls; the 128 with co-buyers (their wallets'
-sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5–2 SOL ≈ 20k. Run by the owner (`npm run local`-style, needs the Helius key) or as a workflow input.
+## Game plan (2026-12-02: the current research agenda)
+A launch is a game between the dev and the wallets that buy in its first seconds: bots (≈ 90% of 2–5 SOL coins; they buy, hold ~11 s and lose ~3% on
+the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and snipers in the create slot. The dev's edge is the bots' money. Questions, in order:
+1. **The exit race** (who sells first): when do the bots sell relative to the dev's first sell, and does the dev win more when it sells *before* the
+   bots' sell wave? → the dev's best response (sell schedule in seconds). Data: bot pairs (`firstSellAt`, `lastSellAt`) + ledger. Facts.
+2. **Is the round-amount edge stable?** Bots buy round dev buys more and bigger. If that loses them money they should learn to stop (the edge decays);
+   if it pays them, it is an equilibrium and lasts. Measure bots' P&L on round vs other coins, and the round effect per day (drift). Facts.
+3. **Crowding:** if more devs pick 3.00 SOL, bots' money spreads over more coins (a congestion game). Measure bots' SOL per round coin against the
+   number of round launches in the same hour. Facts.
+4. **When bots are richest:** bot SOL per coin by hour and weekday → when to launch. Facts (needs more days of runs).
+5. **Simulate the best response** on the fast-lane runs (2 s samples from 2026-12-02): "round 3.00/5.00 SOL, sell in parts into the bot wave".
+   Simulation, labelled; compare with the facts above.
+6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias, and once enough data: a calibrated model
+   of P(win | launch choices) with time-based cross-validation, instead of hand-picked rules.
 
-## Open decisions (owner)
-- **Usage budgets** (2026-12-02, built): add the secrets `HELIUS_PROJECT_ID` and `ALCHEMY_ADMIN_KEY` and the variable `ALCHEMY_MONTHLY_CU` (GitHub → Settings →
-  Secrets and variables → Actions), and the same in your shell for local runs. Until then the jobs run unbudgeted. Check: `npm run rpc-usage`.
+## Engineering decisions (Claude decides under the owner's autonomy instruction; the owner's list: `docs/owner-needs.md`)
 - **Helius `getTransactionsForAddress`** (2026-12-02): Helius-only JSON-RPC method returning up to 1,000 *full* transactions of an address, oldest first,
   filtered by block time and status, for **10 credits per 100 transactions** (vs 1 credit per `getTransaction` + signature pages today). For early-buyers
   (up to 600 window txs per busy coin) and the ledger that is roughly a 10× saving on Helius. The pool already routes a method only to endpoints that serve
   it (others answer "method not found" and are dropped for it). **Built 2026-12-02 for early-buyers** (window + linked buyers' outcomes; `--no-gtfa`
-  forces the old path); pending a live comparison of both paths on the same coins. Next: the ledger (dev token accounts) and the bots' pairs, where a
+  forces the old path); verified live (identical trades on 4 coins; 29 requests per coin instead of 305). Next: the ledger (dev token accounts) and the bots' pairs, where a
   history has ≥ ~10 txs (below that the 10-credit minimum costs more than 1 + n single calls).
-- **Extra RPC endpoints** (2026-12-01): the pool is built (`SOLANA_RPC_URL_2`, `_3`, …; CLAUDE.md → RPC endpoints). Add the second endpoint as a shell variable
-  and as the Actions secret `SOLANA_RPC_URL_2`: polling, ledger and early-buyers then share the load, and the collector's websocket runs on both.
 - **Follow window 240/60 instead of 180/120** (2026-11-29). Nothing happens after 30–60 min (all completions within 30 min; cutting coins to 60 min leaves
   the top 25 strategies and their means unchanged within 0.01), so 240 min discovery + 60 min follow gives ~33% more coins in the same ~5 h job.
   Needs only the workflow defaults and inputs. Catch: "hold to end" then means 60 min.

@@ -2,6 +2,16 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 10:30 UTC (the owner's local session, not the scheduled agent)
+- **Owner:** "take over completely and keep a report of what you need from me … use game theories". New: `docs/owner-needs.md` (the owner's list;
+  keep it current), roadmap "Game plan" (exit race, stability of the round edge, crowding, when bots are richest, simulate the best response, model).
+- **Helius budget live:** `HELIUS_PROJECT_ID` was set as a repository variable; workflows read secret or variable (`46ea2ca`). Free plan: 421,076 of
+  1,000,000 credits used (42.1%) by 10:15 UTC, cycle ends 2026-12-29; jobs get ~43k each.
+- **Built:** bots report → the game (exit race, bots' payoff round vs other, round effect per day). **Facts** (`reports/bots-20261202-1023.md`): devs that
+  first sold after the first bot but before the median bot won 91.5% (189), before any bot 87.1%, after the median 68.6%; bots' first sell median 11 s;
+  bots' total return on round coins +1.4% vs +1.8% (no pressure to stop: an equilibrium); round > other on each of 3 days.
+- **Next:** remaining bot pairs (bots-only run); fast-lane run → simulate the best response; Helius credit pacing for the collector.
+
 ## 2026-12-02 09:25 UTC (the owner's local session, not the scheduled agent)
 - **Workflows:** 0.5–2 SOL control sample (run 46840386086): 300 coins, all via Helius getTransactionsForAddress, 29 requests/coin (was 305); bots step
   7,527 pairs (9,406 left). Queued: bots-only run 46844145943 (`bots_only` input; time left of the job). Collect run 46840984557 started by hand at 08:24

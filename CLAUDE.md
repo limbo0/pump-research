@@ -159,7 +159,8 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
 - **Bots (facts only)** (`src/bots.ts`, 2026-12-02): a bot = a wallet that bought in the early window of ≥ 3 coins of ≥ 3 deployers and was never linked to
   a deployer. For each (bot, coin): all transactions of its token account for the mint → `outcomeOf` (SOL in/out, sells, first buy / first and last sell
   times, holds). Stored in `bots/bots.json.gz` on `data` (merged per pair). Report: bots' share of early buying and the real devs' win rate with/without a
-  bot entry by dev-buy size (trigger), the registry, trading by entry speed, operators (shared funder). Runs after `early-buyers` in its workflow.
+  bot entry by dev-buy size (trigger), the registry, trading by entry speed, the game (2026-12-02: the dev's first sell against its bots' sells,
+  the bots' payoff on round vs other amounts, the round effect per day as a drift check), operators (shared funder). Runs after `early-buyers` in its workflow.
 - **Real-dev ledger (facts only)** (`src/ledger-core.ts`, `src/ledger.ts`, `src/deployers.ts`): what each coin's own dev wallets (devWallet, deployer, creator)
   actually did, from finalized transactions, with every fetched signature kept. `ledger.ts` calls `getSignaturesForAddress` on each dev wallet's **token account for that mint**
   (only that coin's buys, sells, transfers and closes touch it; cheap even for bots with thousands of txs) plus the create tx, then `getTransaction`
@@ -226,6 +227,7 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 ## Rules
 - Never sign or send transactions; never add keypairs.
 - `SOLANA_RPC_URL`, `SOLANA_RPC_URL_2`, … / `SOLANA_WS_URL` / `HELIUS_PROJECT_ID` / `ALCHEMY_ADMIN_KEY` may embed or be API keys: they are Actions secrets / local env only. Print `hostOf(url)` / `rpcHosts()` only, never a URL.
+- **What the research needs from the owner** lives in `docs/owner-needs.md` (blocking items first): keep it current; don't ask in chat what can wait there.
 - Keep `FINDINGS.md`, `docs/roadmap.md` and this file updated as learnings come in (owner's standing request), not only at the end.
 - **Facts vs simulation (owner, 2026-11-30):** findings about real devs come only from on-chain facts (the ledger). Never present an estimate as a fact:
   unknowns get their own status (open, moved, unresolved), and anything simulated (the backtest) or estimated is labelled as such.

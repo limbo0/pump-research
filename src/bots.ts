@@ -165,6 +165,58 @@ function report() {
     }
   }
 
+  // ---------- the game: the exit race and whether the bots' habits pay them ----------
+  // Per closed launch with no linked early buyer: when did its bots make their first sells (s after the create), and did the dev sell before them?
+  {
+    const isRound = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
+    interface G { c: EarlyCoin; l: ReturnType<typeof summarize>; botSells: number[]; ps: BotPair[] }
+    const games: G[] = [];
+    for (const c of [...coins.values()].sort((x, y) => (x.mint < y.mint ? -1 : 1))) {
+      const lc = ledger.get(c.mint); if (!lc) continue;
+      const l = summarize(lc); if (l.status !== "win" && l.status !== "loss") continue;
+      const labels = labelBuyers(c, operators); if ([...labels.values()].some((x) => LINKED.has(x))) continue;
+      const ps = [...othersBuying(c).keys()].filter((w) => bots.has(w)).map((w) => pairs.get(`${w} ${c.mint}`)).filter(settled) as BotPair[];
+      const botSells = ps.filter((p) => p.outcome!.firstSellAt).map((p) => p.outcome!.firstSellAt! - c.createTime);
+      games.push({ c, l, botSells, ps });
+    }
+    const withBots = games.filter((g) => g.botSells.length >= 2);
+    log(); log("## The exit race: the dev's first sell against its bots' sells (closed launches, no linked early buyer)"); log();
+    log("Bots' first sells, seconds after the create, over settled (bot, coin) pairs. A dev that sells while the bots still hold sells into their buying;");
+    log("after they sell, it competes with them for the remaining buyers. The dev's choice of when to sell is shown with its result (facts; the dev also");
+    log("sees how the coin goes, so this is not a controlled experiment).");
+    const allSells = withBots.flatMap((g) => g.botSells);
+    log(); log(`Bots' first sell: 10th pct ${n0(q(allSells, 0.1))} s, 25th ${n0(q(allSells, 0.25))} s, median ${n0(med(allSells))} s, 75th ${n0(q(allSells, 0.75))} s`
+      + ` (${allSells.length} pairs in ${withBots.length} launches with ≥ 2 settled bots).`);
+    log(); log("| dev's first sell (Pump) | launches | win rate | result per SOL spent | median bots' first sell in them (s) |"); log("|---|---|---|---|---|");
+    const rps = (gs: G[]) => { const k = gs.filter((g) => g.l.solIn > 0); const i = k.reduce((s, g) => s + g.l.solIn, 0); return i ? k.reduce((s, g) => s + g.l.result, 0) / i : NaN; };
+    for (const [lab, f] of [
+      ["before any of its bots sold", (g: G) => g.l.firstSellAt !== null && g.l.firstSellAt < Math.min(...g.botSells)],
+      ["after the first bot, before the median bot", (g: G) => g.l.firstSellAt !== null && g.l.firstSellAt >= Math.min(...g.botSells) && g.l.firstSellAt <= med(g.botSells)],
+      ["after the median bot", (g: G) => g.l.firstSellAt !== null && g.l.firstSellAt > med(g.botSells)],
+      ["no Pump sell recorded", (g: G) => g.l.firstSellAt === null]] as [string, (g: G) => boolean][]) {
+      const gs = withBots.filter(f); if (!gs.length) continue;
+      log(`| ${lab} | ${gs.length} | ${pc(gs.filter((g) => g.l.status === "win").length / gs.length)} | ${pc(rps(gs))} | ${n0(med(gs.map((g) => med(g.botSells))))} |`);
+    }
+    // Do the bots' habits pay them? If buying round dev buys loses them money, they should learn to stop (the dev's edge would decay).
+    log(); log("## Do the bots' habits pay them? (settled pairs, 2–5 SOL coins, no linked early buyer)"); log();
+    log("If bots lose more on round-amount coins, a learning bot should stop favouring them and the round edge would fade; if they gain, it should last.");
+    log(); log("| coins | settled pairs | bots' win rate | median return | total return (net / SOL in) |"); log("|---|---|---|---|---|");
+    for (const [lab, f] of [["round amount (x.00)", (g: G) => isRound(g.c.devSol0)], ["other amounts", (g: G) => !isRound(g.c.devSol0)]] as [string, (g: G) => boolean][]) {
+      const ps = games.filter((g) => g.c.devSol0 > 2 && g.c.devSol0 <= 5 && f(g)).flatMap((g) => g.ps);
+      const ret = ps.filter((p) => p.outcome!.solIn).map((p) => p.outcome!.net / p.outcome!.solIn!), inS = ps.reduce((s, p) => s + (p.outcome!.solIn ?? 0), 0);
+      log(`| ${lab} | ${ps.length} | ${pc(ps.filter((p) => p.outcome!.net > 0).length / Math.max(1, ps.length))} | ${pc(med(ret))} | ${inS ? pc(ps.reduce((s, p) => s + p.outcome!.net, 0) / inS) : "–"} |`);
+    }
+    // Drift: the round effect per day of creation (real devs, closed, no linked buyer, 2–5 SOL).
+    log(); log("## The round-amount effect by day (real devs, closed, no linked early buyer, 2–5 SOL)"); log();
+    log("| created (UTC day) | round: launches | win rate | other: launches | win rate |"); log("|---|---|---|---|---|");
+    const days = [...new Set(games.map((g) => new Date(g.c.createTime * 1000).toISOString().slice(0, 10)))].sort();
+    for (const d of days) {
+      const gs = games.filter((g) => g.c.devSol0 > 2 && g.c.devSol0 <= 5 && new Date(g.c.createTime * 1000).toISOString().slice(0, 10) === d);
+      const r = gs.filter((g) => isRound(g.c.devSol0)), o = gs.filter((g) => !isRound(g.c.devSol0)), w = (x: G[]) => x.length ? pc(x.filter((g) => g.l.status === "win").length / x.length) : "–";
+      if (gs.length) log(`| ${d} | ${r.length} | ${w(r)} | ${o.length} | ${w(o)} |`);
+    }
+  }
+
   // Operators: bots sharing a funder.
   const byFunder = new Map<string, Set<string>>();
   for (const r of rows) for (const e of r.es) if (e.funder) byFunder.set(e.funder, (byFunder.get(e.funder) ?? new Set()).add(r.w));

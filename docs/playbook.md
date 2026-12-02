@@ -4,13 +4,14 @@ The current answer in one place, rewritten as the data grows (by `/new-run`). Th
 Every number says whether it is an **on-chain fact** (what real deployers actually got, from the ledger) or a **simulation** (our dev replayed into
 recorded coins, `npm run backtest`). Facts outrank simulations; neither is a promise for the next launch. A **win** = more SOL back than the dev buy cost.
 
-**Last updated:** 2026-12-02 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
+**Last updated:** 2026-12-02 10:30 UTC (exit race, `reports/bots-20261202-1023.md`); 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
 reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
 
 ## The answer so far
 1. **Buy big at launch: 2.5–5 SOL.** The single strongest lever, in facts and in simulation. Real plain SOL devs who bought 2–5 SOL won **81%** of their
    closed launches (78% without a bundle in the create tx), against 42% at 0.5–2 SOL and 7% under 0.5 SOL. 68% of the top 10% of deployers buy 2–5 SOL. *(facts)*
-2. **Sell within seconds, in parts.** Round 2–5 SOL devs who made their first sell within 5 s won **88–95%**; after 30 s, 0–33%. *(facts)* The top 10% of deployers make their first sell a median **3 s** after the create and sell everything in a single sell
+2. **Sell within seconds, in parts, while the bots still hold.** Round 2–5 SOL devs who made their first sell within 5 s won **88–95%**; after 30 s,
+   0–33%. Bots sell a median 11 s after the create; devs who sold after the first bot but before half of them won **91.5%**, after half of them 68.6%. *(facts)* The top 10% of deployers make their first sell a median **3 s** after the create and sell everything in a single sell
    only 31% of the time; unsuccessful deployers wait 24 s and dump it all at once 80% of the time. *(facts)* The best simulated plan for a copied 2–5 SOL buy is now
    **bag-relative**: sell everything at the first moment other wallets hold ≥ 2 curve points net (`mkt-all-at +2pt`, ~10 s after create): **87%** win rate,
    88% out of sample, #1 of 324 (the absolute ladder 15%/20%/25%: 78%). It also works above 5 SOL (73%) where absolute ladders fail. *(simulation)* But its

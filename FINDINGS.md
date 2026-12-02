@@ -372,6 +372,24 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
   Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
+### The game: exit race, bots' payoff, drift (2026-12-02 10:25 UTC, `reports/bots-20261202-1023.md`) `early` `ledger`
+Closed launches with no linked early buyer; bot pairs settled so far (2,774 first sells in 431 launches with ≥ 2 settled bots). Facts; the dev's sell
+time is its own choice made while watching the coin, so these are associations, not a controlled test.
+
+| dev's first sell, relative to its bots' first sells | launches | real win rate | result per SOL spent |
+|---|---|---|---|
+| before any bot sold | 186 | 87.1% | +47.6% |
+| **after the first bot, before the median bot** | 189 | **91.5%** | **+67.5%** |
+| after the median bot | 51 | 68.6% | +26.0% |
+
+- Bots' first sells: 10th pct 2 s, 25th 5 s, **median 11 s**, 75th 22 s. Best response for the dev: sell (in parts) while the bots are still buying,
+  i.e. from ~2–3 s to ~10 s; after half of them have sold, the win rate drops by ~20 points.
+- **Bots don't pay for favouring round amounts:** on round 2–5 SOL coins their total return is +1.4% (1,333 pairs, median −3.4%), on other amounts
+  +1.8% (983, median −3.3%). Nothing pushes them to stop, so the round edge looks like an equilibrium, not a mispricing that bots will learn away.
+  (Who pays the devs, then? The later buyers the bots sell to: bots roughly break even in total.)
+- **No drift yet:** round vs other, per day of creation: 79.5% vs 74.5% (11-29), 93.9% vs 56.0% (11-30), 84.0% vs 72.3% (12-01). Re-checked in
+  every bots report.
+
 ## Backtest results (simulation)
 ### Six runs (2026-12-02, `reports/20261202-0413.md`, like for like `reports/20261202-0414-real.md`) `backtest`
 Added `runs/20261201-0443` (3,971 coins of every type) and `-2153` (6,962, the most so far: ~23 creates/min at 22–03 UTC), both recorded with the 3-endpoint

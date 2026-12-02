@@ -33,6 +33,32 @@ Their results are Pump-logged amounts for each coin (fees included; tx fees, tip
 | > 10 slots | 1 | 100.0% | 1.1% | 10 | 3 |
 | all | 3 | 33.3% | -3.1% | 28 | 3 |
 
+## The exit race: the dev's first sell against its bots' sells (closed launches, no linked early buyer)
+
+Bots' first sells, seconds after the create, over settled (bot, coin) pairs. A dev that sells while the bots still hold sells into their buying;
+after they sell, it competes with them for the remaining buyers. The dev's choice of when to sell is shown with its result (facts; the dev also
+sees how the coin goes, so this is not a controlled experiment).
+
+Bots' first sell: 10th pct – s, 25th – s, median – s, 75th – s (0 pairs in 0 launches with ≥ 2 settled bots).
+
+| dev's first sell (Pump) | launches | win rate | result per SOL spent | median bots' first sell in them (s) |
+|---|---|---|---|---|
+
+## Do the bots' habits pay them? (settled pairs, 2–5 SOL coins, no linked early buyer)
+
+If bots lose more on round-amount coins, a learning bot should stop favouring them and the round edge would fade; if they gain, it should last.
+
+| coins | settled pairs | bots' win rate | median return | total return (net / SOL in) |
+|---|---|---|---|---|
+| round amount (x.00) | 0 | 0.0% | – | – |
+| other amounts | 2 | 50.0% | 1.1% | -0.2% |
+
+## The round-amount effect by day (real devs, closed, no linked early buyer, 2–5 SOL)
+
+| created (UTC day) | round: launches | win rate | other: launches | win rate |
+|---|---|---|---|---|
+| 2026-11-29 | 1 | 0.0% | 2 | 50.0% |
+
 ## Operators (bots last funded by the same wallet)
 
 None found (funding is checked only for the 12 largest early buyers of each coin).
