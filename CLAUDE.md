@@ -77,6 +77,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
 | `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots-<ts>.md` |
 | `npm run metadata -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--concurrency 3] [--limit N]` | Each coin's public metadata JSON (socials, createdOn, image host) via HTTPS, no RPC; IPFS through gateways that answer scripts → `data/meta/metadata.json` (cache, local) |
+| `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"] [--pts 3] [--sec 5] [--no-report]` | The current launch spec scored on facts: does the buying come (unlinked +pts within sec), did devs who sold into it win, the estimate, time split, per IST day (drift) → `reports/plan-<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run rpc-usage` | Helius/Alchemy plan usage (used, left, cycle end) per endpoint → `data/usage/history.json`; bulk jobs read it and keep a budget (`--no-budget` to skip) |
 | `npm run rpc-check` | Test every configured RPC endpoint (HTTP, transaction history, websocket) and the pool's load sharing; prints hosts only |
@@ -89,7 +90,7 @@ accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest 
 (and with `--dev-buy real`, `test/expected/backtest-real.md`),
 (5) `parseTx` on 5 real raw transactions (`test/fixtures/txs.json.gz`) against `test/expected/ledger-txs.json`, (6) `npm run deployers` on the real ledgers
 of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md` (and `npm run launch-rules --min-n 3` / `npm run launch-model` against `test/expected/launch-rules.md` / `launch-model.md`), (7) `npm run early-report` on 5 real coins' first 15 s (`test/fixtures/early/`: a bundle, a quiet coin, busy ones; fetched 2026-12-01) against
-`test/expected/early.md`, (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
+`test/expected/early.md` (and `npm run plan` against `test/expected/plan.md`, a smoke test), (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
 A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
 commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
 The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.

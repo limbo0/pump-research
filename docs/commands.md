@@ -134,6 +134,12 @@ above/below 2 SOL, deployer's and ticker's coins in the previous hour, hour, nam
 Writes `reports/launch-model-<ts>.md`. A **model estimate**: the calibration table says how far to trust its top predictions.
 **When:** after new ledgers (`refresh` runs it). **Options:** `[ledger files/dirs]`, `--runs data`, `--train 0.7`, `--l2 1`, `--no-report`.
 
+### `npm run plan` (offline): the current launch spec, scored on facts
+**Does:** for the spec (launch tool `--tool`, default Axiom; round 2–5 SOL dev buy; no bundle; sell everything once unlinked wallets' net buying reaches
+`--pts` (3) curve points within `--sec` (5) s), from the early-buyer files, ledgers and run files: (1) how often that buying comes, (2) how real devs did who
+sold into it, their product (an estimate), and the same for the earlier/later half and each IST day (the drift check). Writes `reports/plan-<ts>.md`.
+**When:** after new early-buyer data or ledgers (`refresh` runs it). This is the number to watch before a live launch.
+
 ### `npm run metadata` (HTTPS, no RPC): what each coin's metadata says
 **Does:** for plain SOL coins with a metadata URI and a dev buy of `--min-dev-sol`–`--max-dev-sol` (2–5), fetches the public metadata JSON once and caches
 socials (twitter: a tweet or a profile; telegram; website), `createdOn`, description length and image host in `data/meta/metadata.json` (local, gitignored).

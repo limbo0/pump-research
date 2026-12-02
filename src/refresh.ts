@@ -7,7 +7,7 @@
 // 4. Backtest the picked runs → reports/<ts>.md (simulation; duplicates across overlapping runs are dropped by the backtest).
 // 5. If there are real-dev ledgers (data/ledgers, from the data branch or `npm run ledger`): `npm run deployers` → reports/deployers-<ts>.md (facts).
 //     Then `npm run launch-rules` → reports/launch-rules-<ts>.md (facts: launch choices scored out of sample) and `npm run launch-model` → reports/launch-model-<ts>.md (P(win | launch choices), a model estimate).
-// 5b. If there are early-buyer files (data/early): `npm run early-report` → reports/early-<ts>.md (facts).
+// 5b. If there are early-buyer files (data/early): `npm run early-report` → reports/early-<ts>.md (facts), the bots report, and `npm run plan` → reports/plan-<ts>.md (the launch spec scored on facts).
 // 6. Say what's new since the last refresh (state in data/.refresh-state.json) and which reports to compare with.
 // The /new-run skill (.claude/skills/new-run) runs this, then interprets the report and updates FINDINGS.md.
 import { spawnSync } from "node:child_process";
@@ -83,6 +83,9 @@ if (hasEarly) {
   // Bots (facts): registry, entries, exits and P&L of wallets that buy early across unrelated deployers (offline; fetched pairs from data/bots).
   const bt2 = spawnSync("node_modules/.bin/tsx", ["src/bots.ts", "data/early", "--ledgers", "data/ledgers", "--report-only"], { encoding: "utf8", maxBuffer: 1 << 26 });
   if (bt2.status !== 0) console.log(`\nbots report failed:\n${bt2.stderr}`);
+  // The launch plan (facts): the current spec's two halves (buying comes / devs who did it won), time split and per day.
+  const pl = spawnSync("node_modules/.bin/tsx", ["src/plan.ts", "data/early", "--ledgers", "data/ledgers", "--runs", "data"], { encoding: "utf8", maxBuffer: 1 << 26 });
+  if (pl.status !== 0) console.log(`\nplan report failed:\n${pl.stderr}`);
 }
 const coinsLine = bt.stdout.split("\n").find((l) => l.startsWith("**")) ?? "";
 
@@ -98,5 +101,5 @@ if (!hasLedgers) console.log("no ledgers yet (the ledger workflow writes them to
 else { console.log(`report:   ${depReport ? `reports/${depReport}` : "(failed)"}`); console.log(`previous: ${depPrevious ? `reports/${depPrevious}` : "(none)"}`);
   console.log(`rules:    ${readdirSync("reports").filter((f) => /^launch-rules-/.test(f) && !before.has(f)).sort().at(-1) ?? "(failed)"}`);
   console.log(`model:    ${readdirSync("reports").filter((f) => /^launch-model-/.test(f) && !before.has(f)).sort().at(-1) ?? "(failed)"}`); }
-if (hasEarly) console.log(`\n## Early buyers and bots (on-chain facts)\nreport:   ${earlyReport ? `reports/${earlyReport}` : "(failed)"}\nbots:     ${readdirSync("reports").filter((f) => /^bots-/.test(f) && !before.has(f)).sort().at(-1) ?? "(none)"}`);
+if (hasEarly) console.log(`\n## Early buyers and bots (on-chain facts)\nreport:   ${earlyReport ? `reports/${earlyReport}` : "(failed)"}\nbots:     ${readdirSync("reports").filter((f) => /^bots-/.test(f) && !before.has(f)).sort().at(-1) ?? "(none)"}\nplan:     ${readdirSync("reports").filter((f) => /^plan-/.test(f) && !before.has(f)).sort().at(-1) ?? "(none)"}`);
 console.log(`new runs since the last refresh: ${fresh.length ? fresh.join(", ") : "none"}`);

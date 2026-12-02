@@ -106,6 +106,12 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   if (r.status !== 0) results.push(["early-buyers regression", false, `early-report crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("early-buyers regression", dropTitle(r.stdout, "# Early buyers"), "test/expected/early.md");
 }
+// 7b. Launch-plan report on the fixture coins (a smoke test: the fixture runs predate recorded metadata URIs, so the spec has no coins there)
+{
+  const r = run("node_modules/.bin/tsx", ["src/plan.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--runs", "test/fixtures/runs", "--no-report"]);
+  if (r.status !== 0) results.push(["plan regression", false, `plan crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
+  else regress("plan regression", dropTitle(r.stdout, "# The launch plan"), "test/expected/plan.md");
+}
 // 8. Bot report regression (offline: --report-only on the fixture's early coins and fetched bot pairs)
 {
   const r = run("node_modules/.bin/tsx", ["src/bots.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--bots-dir", "test/fixtures/early/bots", "--report-only", "--no-report"]);

@@ -17,6 +17,7 @@
     "launch-rules": "tsx src/launch-rules.ts",
     "launch-model": "tsx src/launch-model.ts",
     "metadata": "tsx src/metadata.ts",
+    "plan": "tsx src/plan.ts",
     "early-buyers": "tsx src/early-buyers.ts",
     "early-report": "tsx src/early-report.ts",
     "bots": "tsx src/bots.ts",
