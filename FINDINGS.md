@@ -193,6 +193,18 @@ Facts established while building it (not results), with what the full ledgers ad
   `closed` (lamports of emptied accounts) per tx from now on, and the check subtracts it. The rent-exempt minimum is now **5,080 lamports per byte** (incl. the 128-byte overhead; it was 6,960).
 - **Bot traffic at scale:** 411,208 failed txs on 540 launches were counted, not fetched (446 of those launches are wins).
 
+## Early buyers: who bought in the first seconds (on-chain facts) `early`
+Method: CLAUDE.md → Early buyers; report: `npm run early-report`. **Status (2026-12-01):** built and tested on 5 real coins (`test/fixtures/early/`);
+the full 2–5 SOL run is next (cost estimate first). Facts established while building it (method facts and one worked example, not results):
+- **Busy coins' first seconds are mostly bot noise:** 344–490 *successful* transactions touched the curve in the first 15 s of each busy test coin, of which
+  only 1 in 4 to 1 in 12 was a trade (39 trades in 344 txs, 32 in 383, 130 in 490). One bot program lists ~46 accounts (curves, mints and curve token accounts
+  of ~10 coins) per tx and succeeds without trading. No per-coin account separates trades from these, so every window tx must be fetched:
+  ~30 requests for a quiet coin, ~300–650 for a busy one.
+- **What a bundle looks like** (coin FtjT…pump, 3.46 SOL dev buy; one example): besides the 3 co-buyers inside the create tx, ten wallets bought in the create's
+  own slot in separate transactions signed by 5–6 wallets each; the dev wallet had sent them 20 SOL each 46 s before. The dev wallet ended up ahead,
+  the bundle wallets lost (e.g. −1.50, −0.47, −0.13 SOL on this coin). In the 2 bundled test coins: dev wallets +4.47 SOL in total (2 wins), the whole
+  bundle +2.70 SOL (1 win, 1 loss). This is why a bundled dev's "win" can't be copied, and why the report also counts the bundle's own wallets.
+
 ## Backtest results (simulation)
 ### Four runs (2026-11-30, `reports/20261130-1949.md`): 4,548 plain SOL coins from `runs/20261129-0540`, `-1846`, `20261130-0224`, `-1205`, 1 SOL dev buy `backtest`
 Coverage: 00–24 UTC except 08–12 (158 coins). The 1205 run had 2 ws gaps (12 s in all); all runs healthy.
