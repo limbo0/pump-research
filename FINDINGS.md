@@ -412,6 +412,8 @@ Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins),
   who sold into **≥ 3 pts** of others' net buying within 5 s: **99.5% (213 of 214)**, mean result +49%; ≥ 2 pts within 5 s 98.1% (216); sold before
   2 pts 7.7% (13), mean −2.6%. Unlinked buying reached +3 pts within 5 s on **96.4%** of Axiom round launches (276; +2 pts 97.1%; pump.fun site 64%).
   **Estimate for "Axiom, 3.00 SOL, sell all at +3 pts": ≈ 96% wins** (0.964 × 0.995, plus a few of the rest), losses small (~−3%).
+  **Time split** (the tool and the threshold were picked on all data, so checked on each half by create time): earlier half +3 pts arrived 97.7%
+  (133), plan followers won 101 of 102; **later half 95.3% (129), plan followers won 94 of 94**. It holds on the later half.
 - **Stable and not an hour effect:** Axiom round launches won 91% / 96% / 91% on 2026-11-30 / 12-01 / 12-02 (IST days; 122 / 49 / 129), and 88–100% in
   every 4-hour IST block (12–16 IST: 95% of 20). The 12–14 IST "lead" below was the tool mix: only 69% of round launches there came from Axiom (84–100%
   in the other blocks). Superseded: no time-of-day rule.
