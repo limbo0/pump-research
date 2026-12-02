@@ -2,6 +2,17 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 17:05 IST (the owner's local session, not the scheduled agent)
+- **Owner:** "I want India standard time to be used for this project". From now on every time people read is **IST (UTC+05:30)**: report titles and
+  file names (`reports/*-20261202-1702.md` = 17:02 IST), hour tables (`hour (IST)`, 4-hour IST bands), the per-day drift table (IST days), log lines,
+  docs, this log and `docs/owner-needs.md`. New `src/time.ts`. Unchanged on purpose: stored data (unix seconds), run ids (`runs/YYYYMMDD-HHMM` = UTC
+  start; they key ledgers and early files), GitHub cron lines (UTC only; IST added as comments). Entries above this one say UTC and stay as written.
+  The cloud agent's prompt says the same; it runs at 09:00 and 22:00 IST.
+- **Data:** bots-only run 46844145943 finished: 16,583 pairs saved, every bot pair fetched (14,657 of 14,659). **Facts** (`reports/bots-20261202-1702.md`):
+  exit race holds (first bot < dev's first sell < median bot: 89.0% of 326; after the median bot 61.0% of 105); bots' total return round −0.1% vs other
+  −2.1%; by IST day round beat other on 3 of 4 days (2026-11-29: 67.9% vs 73.2%, 28 vs 41 launches): the "every day" claim is corrected in FINDINGS.
+- **Next:** collect run 46840984557 (first with the 2 s fast lane) ends ~19:00 IST → simulate the best response; Helius credit pacing for the collector.
+
 ## 2026-12-02 10:30 UTC (the owner's local session, not the scheduled agent)
 - **Owner:** "take over completely and keep a report of what you need from me … use game theories". New: `docs/owner-needs.md` (the owner's list;
   keep it current), roadmap "Game plan" (exit race, stability of the round edge, crowding, when bots are richest, simulate the best response, model).

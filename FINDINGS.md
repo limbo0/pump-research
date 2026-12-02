@@ -389,7 +389,25 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
   Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
-### The game: exit race, bots' payoff, drift (2026-12-02 10:25 UTC, `reports/bots-20261202-1023.md`) `early` `ledger`
+### The game with every bot pair (2026-12-02 17:05 IST, `reports/bots-20261202-1702.md`) `early` `ledger`
+All bot pairs fetched now (14,657 of 14,659; 13,658 settled; the bots-only run 46844145943). Times from here on are IST (owner, 2026-12-02). Facts.
+
+| dev's first sell, relative to its bots' first sells | launches | real win rate | result per SOL spent |
+|---|---|---|---|
+| before any bot sold | 136 | 83.8% | +43.0% |
+| **after the first bot, before the median bot** | 326 | **89.0%** | **+62.2%** |
+| after the median bot | 105 | 61.0% | +16.9% |
+
+- **The exit race holds with 2.5× the pairs:** the window between the first and the median bot's first sell is still the best (89.0%), and waiting past
+  half the bots costs ~28 points. Bots' first sells: 10th pct 2 s, 25th 5 s, **median 12 s**, 75th 23 s (7,529 pairs in 573 launches).
+- **Bots' payoff (supersedes +1.4% / +1.8%):** total return on round 2–5 SOL coins **−0.1%** (3,273 pairs, win 35.8%), other amounts **−2.1%** (2,776,
+  33.8%). Bots roughly break even on round amounts and lose on others, so they have a reason to keep favouring round amounts: still an equilibrium, and
+  the edge is not one they would learn away.
+- **Drift check, by IST day (corrects "round > other on each of 3 days"):** 2026-11-29 round **67.9%** vs other 73.2% (28 / 41 launches: small, but
+  round lost), 11-30 90.5% vs 63.5% (116 / 137), 12-01 80.6% vs 70.2% (62 / 47), 12-02 89.1% vs 68.9% (64 / 90). Round wins on 3 of 4 days; the UTC-day
+  split hid the first day's reversal. Not drift (the reversal is the oldest day), but the edge is not on every day: keep watching it per day.
+
+### The game: exit race, bots' payoff, drift (2026-12-02 10:25 UTC, `reports/bots-20261202-1023.md`; superseded 17:05 IST above) `early` `ledger`
 Closed launches with no linked early buyer; bot pairs settled so far (2,774 first sells in 431 launches with ≥ 2 settled bots). Facts; the dev's sell
 time is its own choice made while watching the coin, so these are associations, not a controlled test.
 
