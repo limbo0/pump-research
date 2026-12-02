@@ -404,6 +404,20 @@ earlier coins in the local run files, and the owner's local `data/` held extra f
 
 
 
+
+### 5.00 (or 4.00) SOL over 3.00: ahead in every split, a lean (2026-12-03 00:37 IST, plan rows, Axiom round, no linked buyer) `early` facts
+"The buying comes" (+3 pts of unlinked buying within 5 s):
+
+| dev buy | earlier half | later half | one-off launchers |
+|---|---|---|---|
+| 3.00 SOL | 96.7% (92; 43 wallets) | **93.6%** (78; 42) | 88% (32) |
+| 4.00 SOL | 100% (15; 7) | 100% (18; 8) | 96% (25, 4–5 SOL) |
+| 5.00 SOL | 100% (49; 25) | **96.4%** (55; 28) | |
+
+Devs who sold into it won at every size (3.00: 128 of 129; 4–5: all). The bigger round amounts are ahead in every split by ~3–4 pts, but the intervals
+overlap: a lean, not a proven rule. Cheap to follow (the miss case costs ~3–5% of the stake). The spec's default moves from 3.00 to 5.00 SOL.
+Among one-off launchers the wallet's history made no clear difference (> 3,000 transactions 93% of 41, fewer 88% of 16).
+
 ### Simulation on both fast-sampled runs: the spec 96–97% (2026-12-03 00:28 IST, `reports/backtest/20261203-0027-real-axiom-round.md`, `-0027-real.md`) simulation
 Runs `20261202-0824` (2 s lane) and `20261202-1351` (first 1 s / 5 s run), like for like at 2–5 SOL, 0.02 SOL launch cost per coin, poll ticks.
 | coins | `mkt-all-at +2pt` | `+3pt` | filled 1 poll later (+2pt) |

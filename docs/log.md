@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 00:37 IST (local session)
+- **Ledger of `20261202-1351`:** GitHub's `workflow_run` trigger didn't fire after the collect run (it did after the 13:54 run; same config). The
+  backup dispatched it by hand (run 46947365963). The daily 17:30 IST cron is the backstop. Early-buyers for the run started at 00:30 IST (46945923360).
+- **Dev buy (facts):** 4–5 SOL drew the buying more often than 3.00 in both halves (later 97.3% vs 93.6%) and for one-off launchers (96% vs 88%);
+  overlapping intervals. The spec's default moves to 5.00 SOL (or 4.00). Wallet history among one-off launchers: no clear difference.
+
 ## 2026-12-03 00:28 IST (local session)
 - **Simulation on both fast-sampled runs** (446 coins 2–5 SOL; 98 Axiom round): `mkt-all-at +2pt` 96.9% on Axiom round (93–99%), 92.8% on all;
   agrees with the facts. Reports `reports/backtest/20261203-0027-real*.md`. Ledger of `20261202-1351`: waiting for the workflow trigger.

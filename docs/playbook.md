@@ -9,7 +9,8 @@ reports: `reports/deployers/20261202-0458.md` (facts), `reports/backtest/2026120
 
 ## The answer so far (rewritten 2026-12-02 19:41 IST; the history is in FINDINGS.md)
 **The plan**
-1. **Launch from Axiom with a dev buy of exactly 3.00 SOL** (4.00 and 5.00 also work), plain SOL coin, **no bundle**; keep the launch's extra costs
+1. **Launch from Axiom with a dev buy of exactly 5.00 SOL (or 4.00)**; 3.00 works but drew the buying less often (later half 93.6% vs 97.3% for
+   4–5 SOL; ahead in both halves and for one-off launchers, intervals overlapping: a lean, 2026-12-03 00:37 IST). Plain SOL coin, **no bundle**; keep the launch's extra costs
    (rent, priority fees, tips) near 0.02 SOL. The launch tool matters more than the amount: Axiom round launches won 91.7% (300), the pump.fun site's 56% (25).
 2. **Watch other wallets' net buying and sell everything at once when it reaches +3 curve points** (≈ 0.82 SOL after a 3.00 SOL buy; +2 pts ≈ 0.54 SOL
    also works when costs are low). That is usually **2–3 s** after the create. Not on a clock, not in parts. **Land the sell within ~1 s of seeing
