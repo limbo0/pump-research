@@ -4,7 +4,7 @@ The current answer in one place, rewritten as the data grows (by `/new-run`). Th
 Every number says whether it is an **on-chain fact** (what real deployers actually got, from the ledger) or a **simulation** (our dev replayed into
 recorded coins, `npm run backtest`). Facts outrank simulations; neither is a promise for the next launch. A **win** = more SOL back than the dev buy cost.
 
-**Last updated:** 2026-12-02 08:25 UTC (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
+**Last updated:** 2026-12-02 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
 reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
 
 ## The answer so far
@@ -34,6 +34,8 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    **Buy a round amount (3.00, 4.00, 5.00 SOL).** The only launch rule that held out of sample so far (`npm run launch-rules`, 1,905 rules chosen on the
    earlier half of launches, scored on the later half): dev buy > 2 SOL in a round amount won **86.8%** of later launches (205; 83% for deployers not seen
    before), vs 72.8% for other 2–5 SOL amounts. Round 2–5 SOL launches drew fast buying 72% of the time vs 53%. *(facts; correlation, 122 deployers)*
+   **It is the exact amount that triggers the bots:** with no linked buyer, exactly 3.00 SOL drew a median 14 pts of unlinked buying in 15 s and won 87%;
+   2.90–2.99 SOL drew 3.5 pts and won 70%; 3.01–3.5 SOL 3.9 pts, 65%. Bots make 46% more and 60% bigger entries after a round dev buy. *(facts)*
    The other "best" rules lost ~11 points out of sample: in-sample 90%+ rules are noise. In the simulation (like for like, every sell one poll late),
    "sell immediately" wins **87.5%** of round 2–5 SOL coins vs 82.3% of other amounts. *(simulation)* This looks like a trigger: something buys fast after a big enough dev buy, whoever the deployer is. Whether it is bots that would buy ours
    too is the early-buyers question.

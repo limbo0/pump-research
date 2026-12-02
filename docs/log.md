@@ -2,6 +2,15 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 09:25 UTC (the owner's local session, not the scheduled agent)
+- **Workflows:** 0.5–2 SOL control sample (run 46840386086): 300 coins, all via Helius getTransactionsForAddress, 29 requests/coin (was 305); bots step
+  7,527 pairs (9,406 left). Queued: bots-only run 46844145943 (`bots_only` input; time left of the job). Collect run 46840984557 started by hand at 08:24
+  (the 07:00 schedule never fired).
+- **Facts** (`reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`): the trigger is the **exact round amount**: no linked buyer, 3.00 SOL →
+  median 14 pts unlinked buying, 87% wins; 2.90–2.99 → 3.5 pts, 70%; 5.00 → 15 pts, 82%; 4.50–4.99 → 2.7 pts, 69%; 0.5–2 SOL 46.9%. Bots: 11.8 vs 8.1
+  entries per coin, median 0.48 vs 0.30 SOL, round vs other. In FINDINGS, playbook.
+- **Next:** remaining bot pairs; launch plan "3.00 / 5.00 SOL, sell into the bots within ~10 s" scored in the like-for-like backtest on the fast-lane run.
+
 ## 2026-12-02 08:25 UTC (the owner's local session, not the scheduled agent)
 - **Workflow finished:** early-buyers 2–5 SOL, run 46808057895: 1,183 coins saved and pushed (`early/*.json.gz`), 361,004 requests (305/coin; Chainstack
   served getTransaction but refused getSignaturesForAddress). Report `reports/early-20261202-0842.md`.

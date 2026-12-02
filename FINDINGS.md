@@ -347,6 +347,27 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   bots come but how much they buy that differs. Bundles, whole result (dev + linked wallets, 210 settled): 85.2% vs dev wallets alone 88.1%.
 - Next: the rest of the bot pairs and the 0.5–2 SOL control sample (do these bots also enter smaller dev buys? the trigger threshold).
 
+### Control sample and the trigger (2026-12-02 09:20 UTC, `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`) `early`
+300 coins at 0.5–2 SOL (Helius path: 29 requests per coin, was 305) + 7,527 more bot pairs (5,330 settled). Facts, no linked early buyer:
+
+| real dev buy | coins | others' unlinked buying in 15 s, median | ≥ 10 pts | real win (closed) |
+|---|---|---|---|---|
+| 0.5–2 SOL (control) | 274 | 0.4–8 pts | 14–48% | **46.9%** (226) |
+| 2–2.9 SOL | 113 | 2.2 pts | 29–30% | 53–56% (88) |
+| 2.90–2.99 SOL | 75 | 3.5 pts | 41% | 70% (63) |
+| **exactly 3.00** | 176 | **14.1 pts** | 57% | **87%** (146) |
+| 3.01–3.5 SOL | 63 | 3.9 pts | 44% | 65% (52) |
+| **exactly 4.00** | 36 | 11.3 pts | 50% | 96% (24) |
+| 4.50–4.99 SOL | 76 | 2.7 pts | 33% | 69% (48) |
+| **exactly 5.00** | 124 | **15.0 pts** | 57% | 82% (98) |
+
+- **The trigger is the exact round amount, not a size threshold:** 2.96 SOL or 3.2 SOL draw a quarter of the buying 3.00 SOL draws. Bots enter 77% of
+  0.5–2 SOL coins too (89–95% at 2–5 SOL), but buy far less there.
+- **How:** in round 2–5 SOL coins bots make **11.8 entries per coin vs 8.1**, with a median entry of **0.48 SOL vs 0.30**. Bots that buy *only* round
+  amounts (69 wallets) add ~1 of the ~4 extra SOL per round coin: mostly the same general bots buy more often and bigger after a round dev buy.
+  (Our guess at why, not a fact: their filters treat an exact UI-style amount as a human dev; a scripted odd amount as a farm.)
+- Bots overall (5,330 settled pairs): win 36.8% of coins, median return −2.9%, hold a median 11 s (5 s when they enter in the create slot).
+
 ## Backtest results (simulation)
 ### Six runs (2026-12-02, `reports/20261202-0413.md`, like for like `reports/20261202-0414-real.md`) `backtest`
 Added `runs/20261201-0443` (3,971 coins of every type) and `-2153` (6,962, the most so far: ~23 creates/min at 22–03 UTC), both recorded with the 3-endpoint
