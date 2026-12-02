@@ -19,7 +19,7 @@ exact rule gives 91–95% (one fast-lane run, 162 coins). Not yet 100%: the miss
 covered). Not a promise for your launches: bots could adapt, and only a live test shows your own numbers (`docs/owner-needs.md`).
 
 **Why (evidence)**
-1. **Size: 2–5 SOL.** Real plain SOL devs who bought 2–5 SOL won ~79–82% of closed launches (no bundle), 42% at 0.5–2 SOL, 7% under 0.5. *(facts)*
+1. **Size: 2–5 SOL.** Real plain SOL devs who bought 2–5 SOL won 81.3% of closed launches (78.6% without co-buyers in the create tx), 47.8% at 0.5–2 SOL (`reports/deployers-20261202-1930.md`). *(facts)*
 2. **The exact round amount triggers the bots.** Dev buy > 2 SOL in a round amount was the only launch rule that held out of sample (86.8% of later
    launches, 83% for new deployers). With no linked buyer, exactly 3.00 SOL drew a median 14 pts of unlinked buying in 15 s; 2.90–2.99 SOL 3.5 pts.
    Independent buying of ≥ 2 pts within 10 s: **3.00 SOL 94.8%** (172), 4.00 94.7%, 5.00 90.8%, other 2–5 SOL amounts 61%. *(facts)*
