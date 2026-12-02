@@ -32,7 +32,7 @@ const choices = (l: L, dev = devSol(l)): Rec => ({
   "dev buy": band(dev), "round amount": !isRound(dev) ? "no" : dev > 2 ? "yes, > 2 SOL" : "yes, ≤ 2 SOL",
   "deployer's coins in the previous 60 min": l.f!.deployerBefore, "ticker's coins in the previous 60 min": l.f!.tickerBefore,
   "hour (IST)": l.f!.hourIst, "ticker from the name": l.f!.tickerMatch ? "yes" : "no", "spam/test name": l.f!.spam ? "yes" : "no",
-  "metadata URI": l.f!.hasUri,
+  "metadata URI": l.f!.hasUri, "launch tool": l.f!.tool,
 });
 const dims = Object.keys(choices(P[0]));
 const levels = new Map(dims.map((d) => [d, [...new Set(P.map((l) => choices(l)[d]))].sort()]));
@@ -116,11 +116,15 @@ const mode = (d: string) => { const m = new Map<string, number>(); for (const l 
 const typical: Rec = Object.fromEntries(dims.map((d) => [d, mode(d)]));
 log(); log("## Candidate launch plans (model refitted on all launches; other choices at their most common level)"); log();
 log(`Other choices: ${dims.filter((d) => d !== "dev buy" && d !== "round amount").map((d) => `${d} = ${typical[d]}`).join("; ")}.`);
-log(); log("| dev buy | P(win), model estimate | similar real launches (closed) | their win rate |"); log("|---|---|---|---|");
+// By launch tool too (2026-12-02): the metadata host tells which tool launched the coin (Axiom, pump.fun's site, …), a launch-time choice.
+const tools = ["Axiom (j7m.io)", "pump.fun site (ipfs.io)"].filter((t) => P.some((l) => choices(l)["launch tool"] === t));
+log(); log(`| dev buy | P(win), model estimate (tool = ${typical["launch tool"]}) | ${tools.map((t) => `with ${t}`).join(" | ")} | similar real launches (closed) | their win rate |`);
+log(`|---|---|${tools.map(() => "---|").join("")}---|---|`);
 for (const x of [1, 2, 2.5, 2.96, 3, 3.2, 4, 4.5, 5]) {
-  const p = predict(wAll, { ...typical, "dev buy": band(x), "round amount": !isRound(x) ? "no" : x > 2 ? "yes, > 2 SOL" : "yes, ≤ 2 SOL" });
+  const plan = { ...typical, "dev buy": band(x), "round amount": !isRound(x) ? "no" : x > 2 ? "yes, > 2 SOL" : "yes, ≤ 2 SOL" };
+  const p = predict(wAll, plan);
   const sim = P.filter((l) => band(devSol(l)) === band(x) && isRound(devSol(l)) === isRound(x));
-  log(`| ${x.toFixed(2)} SOL | ${pc(p)} | ${sim.length} | ${sim.length ? pc(sim.filter((l) => y(l)).length / sim.length) : "–"} |`);
+  log(`| ${x.toFixed(2)} SOL | ${pc(p)} | ${tools.map((t) => pc(predict(wAll, { ...plan, "launch tool": t }))).join(" | ")} | ${sim.length} | ${sim.length ? pc(sim.filter((l) => y(l)).length / sim.length) : "–"} |`);
 }
 
 if (!a["no-report"]) {

@@ -76,6 +76,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run early-buyers -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12] [--min-buy-sol 0.05] [--mint X]… [--max-minutes M] [--estimate] [--no-gtfa]` | Every trade in each coin's first seconds + the big buyers' funding (RPC with history, heavy) → `data/early/<run id>.json` |
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
 | `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots-<ts>.md` |
+| `npm run metadata -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--concurrency 3] [--limit N]` | Each coin's public metadata JSON (socials, createdOn, image host) via HTTPS, no RPC; IPFS through gateways that answer scripts → `data/meta/metadata.json` (cache, local) |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run rpc-usage` | Helius/Alchemy plan usage (used, left, cycle end) per endpoint → `data/usage/history.json`; bulk jobs read it and keep a budget (`--no-budget` to skip) |
 | `npm run rpc-check` | Test every configured RPC endpoint (HTTP, transaction history, websocket) and the pool's load sharing; prints hosts only |
@@ -143,7 +144,8 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   **known at launch:** ticker used in the previous 60 min (`tickerBefore`), deployer's coins in the previous 60 min (`deployerBefore`; both "history unknown"
   when the data doesn't cover that hour), known-memecoin ticker; **hindsight** (they count later coins, e.g. copycats of a coin that pumped; describe only,
   never use in a launch rule): ticker reuse within ±60 min, trend role (first with the ticker or follower), deployer's coin count and rank. Also:
-  spam/test name, ticker derived from name, keyword theme, script, hour (IST, 4-hour bands; `hourIst`), metadata URI. The backtest's "By deployment feature" tables compare them on
+  spam/test name, ticker derived from name, keyword theme, script, hour (IST, 4-hour bands; `hourIst`), metadata URI, **launch tool** (`tool`, from the URI's
+  host: `j7m.io` = Axiom, `ipfs.io` = pump.fun's site, Uxento, …; 2026-12-02: the strongest launch choice after size). The backtest's "By deployment feature" tables compare them on
   every coin type, with "others ≥ bag" (others' net buying ever exceeded our bag, so a win was possible at all). Keyword lists are small on purpose: extend them from the data.
 - **Strategies:** catalogue of the 12 families and building blocks, with the best result of each so far: `docs/strategies.md`.
 - **Playbook** (`docs/playbook.md`): the current answer to "how does a deployer become profitable" (best deployers and what they do, best sell plans,

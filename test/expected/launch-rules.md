@@ -8,7 +8,7 @@ an hour, a ticker other coins used in the last hour, hour, name). Each launch's 
 Bundles (other wallets buying inside the create tx) are left out: those wallets signed the create, so they are the operator's, and the dev wallet's
 result leaves out theirs. Rules that allow exactly the same launches are counted once.
 "New deployers only" keeps the later-half launches whose deployer launched nothing in the earlier half (no operator, or its followers, on both sides).
-181 distinct rules tried (971 before merging); ranked by the lower end of the 90% Wilson interval of the win rate on the earlier half (≥ 3 launches there).
+181 distinct rules tried (1041 before merging); ranked by the lower end of the 90% Wilson interval of the win rate on the earlier half (≥ 3 launches there).
 Picking the best of many rules on one half makes its earlier-half rate optimistic by construction: **the later half is the honest number**,
 and even it is one draw (a rule that holds on several later batches counts more).
 
@@ -57,6 +57,7 @@ and even it is one draw (a rule that holds on several later batches counts more)
 | ticker from the name: yes | 22 | 63.6% (46%–78%) | 70.0% (10) | 58.3% (12) | +0.582 |
 | known memecoin ticker: no | 28 | 53.6% (38%–68%) | 50.0% (14) | 57.1% (14) | +0.519 |
 | metadata URI: has URI | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.010 |
+| launch tool: pump.fun site (ipfs.io) | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.010 |
 
 ## Bundles, left out above (dev wallet only)
 

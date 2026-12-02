@@ -77,6 +77,12 @@ Features marked *hindsight* count coins created after the launch (e.g. copycats 
 | theme | crypto/money | 6 | 6 | 100.0% | 2.444 |
 | theme | food | 1 | 1 | 100.0% | 0.010 |
 | theme | politics | 1 | 0 | 0.0% | -0.010 |
+| launch tool (metadata host) | not recorded | 25 | 14 | 56.0% | 0.173 |
+| launch tool (metadata host) | pump.fun site (ipfs.io) | 15 | 7 | 46.7% | -0.003 |
+| launch tool (metadata host) | RapidLaunch | 4 | 1 | 25.0% | -2.125 |
+| launch tool (metadata host) | Axiom (j7m.io) | 3 | 2 | 66.7% | 0.091 |
+| launch tool (metadata host) | Uxento | 1 | 1 | 100.0% | 4.328 |
+| launch tool (metadata host) | other IPFS/Arweave host | 1 | 1 | 100.0% | 1.751 |
 
 ## Plain SOL: dev buy size and bundles (closed launches)
 

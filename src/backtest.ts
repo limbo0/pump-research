@@ -145,6 +145,7 @@ log("Runs:"); for (const r of runs) log(`- ${r}`);
   table("script", (f) => f.script);
   table("hour (IST)", (f) => f.hourIst);
   table("metadata URI", (f) => f.hasUri);
+  table("launch tool (metadata host)", (f) => f.tool);
 }
 if (!items.length) process.exit(0);
 const ex = items[0];

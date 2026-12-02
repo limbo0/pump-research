@@ -389,6 +389,28 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
   Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
+### The launch tool: Axiom launches win, the pump.fun site's don't (2026-12-02 19:57 IST, `reports/launch-rules-20261202-1957.md`, `reports/launch-model-20261202-1955.md`) `ledger` `early`
+Facts. The metadata URI's host tells which tool launched a coin (recorded since 2026-11-29 15:02 UTC): `j7m.io` = **Axiom** (its JSON's images sit on
+Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins), `meta.uxento.io` = Uxento. Closed 2–5 SOL launches, no co-buyers:
+
+| launch tool | round amount (x.00) | other amounts | unlinked +2 pts within 10 s: round / other |
+|---|---|---|---|
+| **Axiom** | **91.7%** (300) | 81.6% (103) | **97.1%** (276) / 90.2% (92) |
+| pump.fun site | 56.0% (25) | 62.4% (178) | 72.0% (25) / 63.0% (200) |
+| Uxento | – | 82.8% (58) | – / 96.6% (58) |
+
+- 168 of the 188 exactly-3.00-SOL launches came through Axiom (3.00 SOL 91.1%, 4.00 100% of 34, 5.00 89.8% of 98). **The "round amount" edge is mostly
+  an Axiom edge** (round amounts are Axiom's quick-buy presets); on Axiom, round adds ~10 points; on the pump.fun site, round doesn't help (25 launches).
+- Out of sample (launch rules, earlier half → later half): "2.5–5 SOL + Axiom" **90.8%** of later launches (262), **87.1% for deployers not seen before**;
+  "3.5–5 SOL + Axiom" 93.3% (105). The launch model with the tool: AUC 0.876 out of sample (was 0.855); 3.00 SOL via Axiom 92.6%, via the pump.fun
+  site 85.7% (model estimates; the model smooths the small pump.fun-site round group).
+- **Not the socials:** metadata fetched for 1,034 of 1,178 2–5 SOL coins (`npm run metadata`): Axiom launches win ~89% with a tweet link (293) or
+  without (8 of 8); pump.fun-site launches with a tweet link 65% (120). Telegram, website and description make no consistent difference.
+- **Not visible in the transaction:** Axiom's create txs call only the Pump program, like the site's; they cost ~0.013 SOL more (median 0.021 vs
+  0.008 SOL beyond the dev buy). Why Axiom launches draw buyers (Axiom's own traders, or bots that watch Axiom launches) isn't known.
+- **For our launches:** `token-launch` uploads its own metadata (Pinata/pump.fun IPFS), so its coins would look like the pump.fun-site row (~60%), not
+  Axiom's. Launching from Axiom is the owner's choice (docs/owner-needs.md). Imitating Axiom's metadata from another tool is out (it would mislead buyers).
+
 ### Selling into buying: the condition that decides a fast sell (2026-12-02 19:35 IST, `reports/early-20261202-1934.md`) `early` `ledger`
 Facts. Closed launches with one dev buy and no co-buyers in the create tx whose dev first sold inside the early window (856, all early files, 0.5–5 SOL).
 "Net buying" = every other wallet's Pump buys minus sells before the dev's first sell, in chain order, in curve points (+2 pts ≈ 0.54 SOL of others'

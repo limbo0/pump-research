@@ -1,5 +1,5 @@
 
-**28 closed plain SOL launches without co-buyers in the create tx** (2 ledger files). Fitted on the earlier 70% (19, before 2026-11-29 11:34 IST), scored on the later 9. Logistic regression, L2 penalty 1, 12 one-hot features of choices
+**28 closed plain SOL launches without co-buyers in the create tx** (2 ledger files). Fitted on the earlier 70% (19, before 2026-11-29 11:34 IST), scored on the later 9. Logistic regression, L2 penalty 1, 13 one-hot features of choices
 made before launching. Outcomes are the real devs' own (their selling); a P(win) below is a **model estimate** for a launch like theirs, not a promise.
 
 ## Out of sample (later launches)
@@ -33,19 +33,20 @@ Calibration (later launches, by the model's P(win)): does a predicted 80% win 80
 | dev buy | 3.5–4 (0.5–1) | +0.00 |
 | dev buy | 3–3.5 (0.5–1) | +0.00 |
 | hour (IST) | 20–24 IST (08–12 IST) | +0.00 |
+| launch tool | pump.fun site (ipfs.io) (not recorded) | +0.00 |
 
 ## Candidate launch plans (model refitted on all launches; other choices at their most common level)
 
-Other choices: deployer's coins in the previous 60 min = history unknown; ticker's coins in the previous 60 min = history unknown; hour (IST) = 08–12 IST; ticker from the name = yes; spam/test name = no; metadata URI = not recorded.
+Other choices: deployer's coins in the previous 60 min = history unknown; ticker's coins in the previous 60 min = history unknown; hour (IST) = 08–12 IST; ticker from the name = yes; spam/test name = no; metadata URI = not recorded; launch tool = not recorded.
 
-| dev buy | P(win), model estimate | similar real launches (closed) | their win rate |
-|---|---|---|---|
-| 1.00 SOL | 63.3% | 0 | – |
-| 2.00 SOL | 64.7% | 0 | – |
-| 2.50 SOL | 73.3% | 1 | 100.0% |
-| 2.96 SOL | 75.9% | 1 | 100.0% |
-| 3.00 SOL | 81.9% | 2 | 100.0% |
-| 3.20 SOL | 55.5% | 1 | 0.0% |
-| 4.00 SOL | 58.0% | 1 | 0.0% |
-| 4.50 SOL | 79.1% | 3 | 100.0% |
-| 5.00 SOL | 84.4% | 1 | 100.0% |
+| dev buy | P(win), model estimate (tool = not recorded) | with pump.fun site (ipfs.io) | similar real launches (closed) | their win rate |
+|---|---|---|---|---|
+| 1.00 SOL | 63.3% | 62.5% | 0 | – |
+| 2.00 SOL | 64.7% | 63.9% | 0 | – |
+| 2.50 SOL | 73.4% | 72.7% | 1 | 100.0% |
+| 2.96 SOL | 75.9% | 75.3% | 1 | 100.0% |
+| 3.00 SOL | 81.9% | 81.3% | 2 | 100.0% |
+| 3.20 SOL | 55.7% | 54.8% | 1 | 0.0% |
+| 4.00 SOL | 58.0% | 57.2% | 1 | 0.0% |
+| 4.50 SOL | 79.1% | 78.5% | 3 | 100.0% |
+| 5.00 SOL | 84.4% | 83.9% | 1 | 100.0% |

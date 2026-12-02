@@ -48,7 +48,7 @@ const featDims: [string, (l: L) => string][] = [
   ["deployer's coins in the previous 60 min", (l) => l.f!.deployerBefore], ["ticker's coins in the previous 60 min", (l) => l.f!.tickerBefore],
   ["hour (IST)", (l) => l.f!.hourIst], ["theme", (l) => l.f!.theme], ["script", (l) => l.f!.script], ["spam/test name", (l) => (l.f!.spam ? "yes" : "no")],
   ["ticker from the name", (l) => (l.f!.tickerMatch ? "yes" : "no")], ["known memecoin ticker", (l) => (l.f!.knownTicker ? "yes" : "no")],
-  ["metadata URI", (l) => l.f!.hasUri]];
+  ["metadata URI", (l) => l.f!.hasUri], ["launch tool", (l) => l.f!.tool]];
 for (const [dim, fn] of featDims)
   for (const v of [...new Set(P.map(fn))].filter((v) => !UNKNOWN.has(v)).sort()) conds.push({ dim, label: `${dim}: ${v}`, test: (l) => fn(l) === v });
 

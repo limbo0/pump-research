@@ -129,10 +129,16 @@ Writes `reports/launch-rules-<ts>.md`. Facts only (the real devs' outcomes, with
 
 ### `npm run launch-model` (offline): P(win | launch choices), checked out of sample
 **Does:** fits a logistic regression (L2 penalty) of the real devs' closed outcomes on the choices made before launching (dev buy band, round amount
-above/below 2 SOL, deployer's and ticker's coins in the previous hour, hour, name features), on the earlier 70% of launches; scores it on the rest
-(log-loss, Brier, AUC, calibration) against the base rate and the round rule; prints the coefficients and P(win) for candidate dev buys.
+above/below 2 SOL, deployer's and ticker's coins in the previous hour, hour, name features, launch tool), on the earlier 70% of launches; scores it on the rest
+(log-loss, Brier, AUC, calibration) against the base rate and the round rule; prints the coefficients and P(win) for candidate dev buys, also per launch tool (Axiom, pump.fun site).
 Writes `reports/launch-model-<ts>.md`. A **model estimate**: the calibration table says how far to trust its top predictions.
 **When:** after new ledgers (`refresh` runs it). **Options:** `[ledger files/dirs]`, `--runs data`, `--train 0.7`, `--l2 1`, `--no-report`.
+
+### `npm run metadata` (HTTPS, no RPC): what each coin's metadata says
+**Does:** for plain SOL coins with a metadata URI and a dev buy of `--min-dev-sol`–`--max-dev-sol` (2–5), fetches the public metadata JSON once and caches
+socials (twitter: a tweet or a profile; telegram; website), `createdOn`, description length and image host in `data/meta/metadata.json` (local, gitignored).
+IPFS URIs go through gateways that answer scripts (filebase, 4everland, Pinata), rotating on refusals; failed fetches are retried next time.
+**When:** after new runs, before looking at socials vs outcomes. **Options:** `[run files/dirs]`, `--concurrency 3`, `--limit N`.
 
 ### `npm run early-buyers` (RPC with transaction history): who bought in the first seconds
 **Does:** for plain SOL coins whose real dev bought `--min-dev-sol`–`--max-dev-sol` SOL (default 2–5), every Pump trade in the first `--window-sec`

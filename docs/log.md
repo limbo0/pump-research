@@ -2,6 +2,16 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 19:57 IST (the owner's local session, not the scheduled agent)
+- **Facts: the launch tool.** The metadata host identifies the tool: `j7m.io` = Axiom. Closed 2–5 SOL, no co-buyers: Axiom round 91.7% (300), other
+  81.6% (103); pump.fun site round 56.0% (25), other 62.4% (178). Buying arrives (+2 pts unlinked in 10 s): Axiom round 97.1%, site round 72%.
+  168 of 188 exactly-3.00-SOL launches were Axiom: the round edge is mostly an Axiom edge. Out of sample "2.5–5 SOL + Axiom" 90.8% (262; new
+  deployers 87.1%). Not the socials (metadata of 1,034 coins); not visible in the create tx (Pump only, ~0.013 SOL more).
+- **Built:** `tool` launch feature (features.ts; in deployers, launch-rules, launch-model, backtest tables); `npm run metadata` (public metadata JSON
+  cache, gateways that answer scripts); launch model per tool (AUC 0.876 out of sample, was 0.855; 3.00 SOL via Axiom 92.6%, site 85.7%).
+- **Owner-needs:** new decision "which tool to launch with" (token-launch's coins would look like the pump.fun-site group); spec now says Axiom.
+- Also today 19:35–19:45: does the buying come (94.8% at 3.00 SOL); crowding no effect; 12–14 IST a lead; robustness without linked buyers 97.3%.
+
 ## 2026-12-02 19:35 IST (the owner's local session, not the scheduled agent)
 - **Facts** (`reports/early-20261202-1934.md`, new section "Selling into buying"): win rate by others' net buying before the real dev's first sell:
   < 0.5 pt 5.8%, 0.5–2 pt 15%, 2–5 pt 76%, 5–10 pt 94%, ≥ 10 pt 99.8% (569). ≥ 2 pts and first sell ≤ 5 s: 97.4% (609); one sell there 97.9% (144).

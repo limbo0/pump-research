@@ -119,6 +119,16 @@ What the deployer chose vs. what happened, from rules in `src/features.ts` (no A
 | not recorded | 162 | 37.0% | 11.1% | 1.9% |
 | has URI | 77 | 54.5% | 9.1% | 2.6% |
 
+| launch tool (metadata host) | coins | others ≥ bag | peak ≥50% | completed |
+|---|---|---|---|---|
+| not recorded | 162 | 37.0% | 11.1% | 1.9% |
+| pump.fun site (ipfs.io) | 48 | 39.6% | 6.3% | 4.2% |
+| Axiom (j7m.io) | 15 | 93.3% | 13.3% | 0.0% |
+| RapidLaunch | 6 | 33.3% | 0.0% | 0.0% |
+| Uxento | 3 | 100.0% | 33.3% | 0.0% |
+| other host | 3 | 66.7% | 0.0% | 0.0% |
+| other IPFS/Arweave host | 2 | 100.0% | 50.0% | 0.0% |
+
 Bag: 34,199,203.154 tokens = 3.42% of supply = 4.31% curve progress.
 Model: our dev replaces each coin's original dev; other traders act exactly as recorded (they do NOT react to our sells — optimistic). Everything is sold before migration.
 

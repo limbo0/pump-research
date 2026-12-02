@@ -80,7 +80,13 @@ export interface Features {
   tickerBefore: string;   // coins with the same ticker in the previous 60 min
   deployerBefore: string; // coins this deployer launched in the previous 60 min
   devBuy: string; hourIst: string; hasUri: string;
+  tool: string;           // launch tool, from the metadata URI's host (2026-12-02): j7m.io = Axiom (images on Axiom's CDN), ipfs.io = pump.fun's own upload
 }
+
+// Metadata hosts → the tool that launched the coin. Known at launch (it is the dev's choice of tool). Hosts not listed here are "other host".
+const TOOLS: Record<string, string> = { "j7m.io": "Axiom (j7m.io)", "ipfs.io": "pump.fun site (ipfs.io)", "meta.uxento.io": "Uxento", "m.rapidlaunch.io": "RapidLaunch" };
+export const toolOf = (uri?: string) => { if (uri === undefined) return "not recorded"; if (!uri) return "no URI";
+  try { const h = new URL(uri).host; return TOOLS[h] ?? (/pinata|filebase|ipfs|turbo-gateway|arweave|irys/.test(h) ? "other IPFS/Arweave host" : "other host"); } catch { return "other host"; } };
 
 /** Features for every coin; tickerReuse and deployer counts look at all coins passed in (all types, all runs). */
 export function computeFeatures(coins: CoinRecord[]): Map<string, Features> {
@@ -112,7 +118,7 @@ export function computeFeatures(coins: CoinRecord[]): Map<string, Features> {
       deployerBefore: !covered(c.t0) ? "history unknown" : ((n) => n === 0 ? "none before" : n <= 3 ? "1–3 before" : "4+ before")(before(dep, c)),
       devBuy: devBuyBucket(c),
       hourIst: `${String(Math.floor(h / 4) * 4).padStart(2, "0")}–${String(Math.floor(h / 4) * 4 + 4).padStart(2, "0")} IST`,
-      hasUri: c.uri === undefined ? "not recorded" : c.uri ? "has URI" : "no URI",
+      hasUri: c.uri === undefined ? "not recorded" : c.uri ? "has URI" : "no URI", tool: toolOf(c.uri),
     });
   }
   return out;

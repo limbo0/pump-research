@@ -82,7 +82,7 @@ const dims: [string, (f: Features) => string][] = [["dev buy", (f) => f.devBuy],
   ["ticker in the previous 60 min (known at launch)", (f) => f.tickerBefore], ["deployer's coins in the previous 60 min (known at launch)", (f) => f.deployerBefore],
   ["ticker reuse ±60 min (*hindsight*)", (f) => f.tickerReuse], ["trend role (*hindsight*)", (f) => f.trendRole],
   ["ticker from the name", (f) => (f.tickerMatch ? "yes" : "no")], ["spam/test name", (f) => (f.spam ? "yes" : "no")], ["deployer's coins in the data (*hindsight*)", (f) => f.deployerCoins],
-  ["hour (IST)", (f) => f.hourIst], ["theme", (f) => f.theme]];
+  ["hour (IST)", (f) => f.hourIst], ["theme", (f) => f.theme], ["launch tool (metadata host)", (f) => f.tool]];
 log(); log("| feature | value | closed | wins | win rate | median result (SOL) |"); log("|---|---|---|---|---|---|");
 for (const [dim, fn] of dims) {
   const groups = new Map<string, typeof C>();
