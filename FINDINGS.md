@@ -403,6 +403,11 @@ buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
 | **≥ 10 pt** | 569 | **99.8%** | 100% (117) | 99.8% (452) | +0.423 |
 
 - **≥ 2 pts and the first sell within 5 s: 97.4% (609); selling everything in one sell there: 97.9% (144).** The simulation's rule holds in facts.
+- **Does the buying come?** (`reports/early-20261202-1937.md`, unlinked wallets only: a launch without a bundle has no linked buyers) net buying reaching +2 pts
+  within 10 s: **exactly 3.00 SOL 94.8%** (172), 4.00 94.7% (38), 5.00 90.8% (119), round 2–5 SOL 93.4% (332), 2.90–2.99 SOL 74.4% (86), other
+  2–5 SOL amounts 61.4% (788: their early buying is mostly the operators' own wallets), 0.5–2 SOL 68.2%.
+- **Estimate for the plan "3.00 SOL, sell all at +2 pts"** (combining two facts, not a fact itself): 0.948 × 97.4% ≈ 92% wins, plus a few of the
+  5% where buying never comes; those losses are small when the dev sells at once (fees and costs, ~−3%).
 - Why "one sell at 0–2 s" looked bad in the ledger (58%, 96 launches at 2–5 SOL): most of those devs dumped before anyone bought (0% wins below
   0.5 pt). Selling all at once is fine; selling before the buying is not.
 - In the 2–5 pt band the trade itself made money in every case looked at, but costs outside the trade (create rent, fees, tips) ate thin margins.

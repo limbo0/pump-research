@@ -147,6 +147,21 @@ for (const [lab, g] of [["round (x.00)", free.filter((r) => in25(r) && round(r.c
     const fast = sold.filter((x) => x.net >= 0.02 && x.t <= 5);
     log(); log(`≥ 2 pts and the first sell within 5 s: ${wr(fast)}; of them sold everything in one sell: ${wr(fast.filter((x) => x.one))}.`);
   }
+  // Does the buying come? Unlinked wallets' net buying (linked buyers and the dev wallets left out: a launch without a bundle has none) reaching
+  // +2 / +3 pts within 10 s, by dev buy: the plan's trigger fires only then; otherwise the dev sells into nothing (the loss case).
+  const cov = rows.filter((r) => r.c.coveredSec >= 10);
+  if (cov.length) {
+    const reach = (r: Row, pts: number) => { const skip = new Set([...r.c.wallets, ...[...r.labels].filter(([, l]) => LINKED.has(l)).map(([w]) => w)]); let net = 0;
+      for (const t of r.c.trades) { if (t.t > 10) break; if (skip.has(t.user)) continue; net += t.buy ? t.tok : -t.tok; if (net / r.c.r0 >= pts) return true; } return false; };
+    log(); log("### Does the buying come? Unlinked wallets' net buying reaching the trigger within 10 s (coins covered ≥ 10 s)"); log();
+    log("| dev buy | coins | reaches +2 pts (90% CI) | reaches +3 pts |"); log("|---|---|---|---|");
+    const rr = (lab: string, g: Row[]) => { if (!g.length) return; const k2 = g.filter((r) => reach(r, 0.02)).length, k3 = g.filter((r) => reach(r, 0.03)).length;
+      log(`| ${lab} | ${g.length} | ${pc(k2 / g.length)} (${wilson(k2, g.length)}) | ${pc(k3 / g.length)} |`); };
+    rr("0.5–2 SOL", cov.filter((r) => r.c.devSol0 > 0.5 && r.c.devSol0 <= 2)); rr("2–5 SOL round (x.00)", cov.filter((r) => in25(r) && round(r.c.devSol0)));
+    rr("2–5 SOL other amounts", cov.filter((r) => in25(r) && !round(r.c.devSol0)));
+    for (const v of [3, 4, 5]) rr(`exactly ${v}.00 SOL`, cov.filter((r) => Math.abs(r.c.devSol0 - v) < 0.005));
+    rr("2.90–2.99 SOL", cov.filter((r) => r.c.devSol0 >= 2.9 && r.c.devSol0 < 2.995));
+  }
 }
 
 // ---------- operators' series ----------

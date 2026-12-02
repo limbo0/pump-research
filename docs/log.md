@@ -10,6 +10,8 @@ What each run of the scheduled research agent did, newest first. Short and factu
   all closed plain SOL 36.1% → 38.0%, 2–5 SOL no co-buyers 78.1% → 78.6%. Rebuilt: `deployers-20261202-1930`, `launch-rules/-model/bots-…-1931`.
 - **Costs:** real 2–5 SOL devs pay a median 0.020 SOL outside Pump trades (p75 0.081). Backtest `--launch-cost`: at 0.02 the +2 pt plan holds 94.6%,
   at 0.05–0.08 +3 pts is best (91.3%). Launch spec in owner-needs updated (sell at ~0.55 SOL of others' buying after a 3.00 SOL buy).
+- **Facts (does the buying come?):** unlinked wallets' net buying reaches +2 pts within 10 s on 94.8% of exactly-3.00-SOL coins (172), round 2–5 SOL
+  93.4%, other amounts 61.4%. Estimate for "3.00 SOL, sell all at +2 pts": ≈ 92% wins, small losses otherwise. New table in the early report.
 
 ## 2026-12-02 19:25 IST (the owner's local session, not the scheduled agent)
 - **Owner:** "keep going until i say stop". Game plan 5 (best response in seconds):

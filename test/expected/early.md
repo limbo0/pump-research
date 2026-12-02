@@ -68,6 +68,15 @@ The simulation's best plan (`mkt-all-at +2pt`) sells at +2 pts; this is the same
 
 ≥ 2 pts and the first sell within 5 s: 100.0% (2); of them sold everything in one sell: –.
 
+### Does the buying come? Unlinked wallets' net buying reaching the trigger within 10 s (coins covered ≥ 10 s)
+
+| dev buy | coins | reaches +2 pts (90% CI) | reaches +3 pts |
+|---|---|---|---|
+| 2–5 SOL round (x.00) | 2 | 50.0% (12%–88%) | 50.0% |
+| 2–5 SOL other amounts | 3 | 66.7% (25%–92%) | 66.7% |
+| exactly 3.00 SOL | 1 | 100.0% (27%–100%) | 100.0% |
+| exactly 4.00 SOL | 1 | 0.0% (0%–73%) | 0.0% |
+
 ## Bundles: the dev wallets' result vs the whole bundle's
 
 A bundle's linked wallets are the deployer's money too. Their result here is their Pump-logged net for this coin (tx fees, tips and rent not

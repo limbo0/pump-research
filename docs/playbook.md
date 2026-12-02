@@ -25,6 +25,8 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    **Confirmed in facts (19:35 IST):** real devs whose first sell came after others had net-bought ≥ 2 pts (≈ 0.54 SOL after a 3 SOL buy) within 5 s won
    **97.4%** (609), selling all at once 97.9% (144); ≥ 10 pts 99.8% (569); below 2 pts 6–15%. *(facts)* Keep the launch's extra costs (rent, fees, tips)
    near 0.02 SOL: at 0.05–0.08 SOL the +2 pt plan falls to 87–89% and +3 pts (≈ 0.82 SOL) is the better trigger (91%). *(simulation)*
+   **Does the buying come?** Independent buying of ≥ 2 pts arrived within 10 s on **94.8%** of exactly-3.00-SOL launches (172), 61% for other 2–5 SOL
+   amounts. *(facts)* Together: "3.00 SOL, sell all at +2 pts" ≈ **92%** wins, small (~−3%) losses otherwise. *(estimate from two facts)*
 3. **The fast buyers are mostly not the deployer's** (1,183 coins, 2026-12-02): 6% of others' early SOL is tied to the deployer per coin, 18% to serial
    operators (the same wallets in every launch of one operator's exact dev buys: 3.46 and 3.49 SOL), ~54% has no link. With all linked buyers left out,
    2–5 SOL devs won **75.7%**, round amounts **85.6%** vs 67.2%; with ≥ 10 pts of unlinked buying in 15 s, 93–98%. *(facts)* The bots that buy early
