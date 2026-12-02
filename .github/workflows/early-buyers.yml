@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: "Arguments for npm run early-buyers (e.g. --min-dev-sol 2 --max-dev-sol 5, or --min-dev-sol 0.5 --max-dev-sol 2 --sample 300)"
+        description: "Arguments for npm run early-buyers (add --estimate first to see the cost; e.g. --min-dev-sol 2 --max-dev-sol 5, or --min-dev-sol 0.5 --max-dev-sol 2 --sample 300)"
         default: "--min-dev-sol 2 --max-dev-sol 5"
 
 permissions:
