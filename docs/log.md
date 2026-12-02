@@ -2,6 +2,15 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 08:25 UTC (the owner's local session, not the scheduled agent)
+- **Workflow finished:** early-buyers 2–5 SOL, run 46808057895: 1,183 coins saved and pushed (`early/*.json.gz`), 361,004 requests (305/coin; Chainstack
+  served getTransaction but refused getSignaturesForAddress). Report `reports/early-20261202-0816.md`.
+- **Built:** label "operator pattern (one exact dev buy)" (`operatorWallets` in early-core.ts): wallets in ≥ 5 coins, ≥ 80% at one exact non-round dev buy,
+  in ≥ 30% of all coins at it. Counted as linked in early-report and excluded from bots. Found 11 wallets on the 3.46 SOL series (94 deployers), 22 on 3.49.
+- **Facts:** early SOL: 6.1% linked per coin, 11.2% operator pattern, 59.6% no link, 21.2% not checked. No linked buyer at 2–5 SOL: 75.9% wins; round 85.6%
+  vs other 67.9%; unlinked buying < 10 pts 59.1%, ≥ 30 pts 98.5%. In FINDINGS, playbook.
+- **Next:** 0.5–2 SOL control sample with the bots step (registry) once the Helius comparison run has started.
+
 ## 2026-12-02 07:15 UTC (the owner's local session, not the scheduled agent)
 - **Built:** `npm run launch-rules` (`src/launch-rules.ts`; shared loader `src/launches.ts`, deployers.ts uses it; check step 6b; runs in `refresh`).
 - **Facts** (`reports/launch-rules-20261202-0708.md`, 6 ledgers, 4,896 closed plain SOL launches without co-buyers): rules chosen on the earlier half lose

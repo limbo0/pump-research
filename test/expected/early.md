@@ -2,6 +2,8 @@
 **5 coins** from 1 file(s), window: the first 15 s after the create tx. Every Pump trade of each coin in that window comes from
 the bonding curve's own transactions; for the largest other buyers, who last sent them SOL before their buy (one hop, the newest few transactions).
 Labels (early-core.ts): **linked** = bought in the create tx, or a dev wallet signed/paid their tx, or a dev wallet funded them, or the deployer's own funder did.
+**Operator pattern** (also linked): a wallet that bought early in ≥ 5 coins, ≥ 80% of them with one exact non-round dev buy, and in ≥ 30% of all coins with it
+(one operator's series of launches from fresh deployer wallets, funded further back than one hop). A cross-coin pattern, not a per-coin fact.
 *Shares a funder with another early buyer* is not counted as linked (an exchange funds many wallets). **No link found is not proof of independence**:
 a bundle funded through a second hop, or longer before the buy, looks the same.
 
@@ -14,12 +16,12 @@ Ledger outcome known for 5 coins (5 closed: win or loss).
 
 ## Who bought in the window (other wallets' SOL into buys)
 
-| real dev buy | coins | others' SOL | in the create tx | signed or paid by a dev wallet | funded by a dev wallet | same funder as the deployer | shares a funder with another early buyer | no link found | not checked |
-|---|---|---|---|---|---|---|---|---|---|
-| 2–3 SOL | 2 | 46.1 | 0.0% | 0.0% | 9.1% | 0.0% | 0.0% | 47.1% | 43.8% |
-| 3–4 SOL | 2 | 19.7 | 15.7% | 0.0% | 77.5% | 0.0% | 0.0% | 2.6% | 4.2% |
-| 4–5 SOL | 1 | 10.5 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 99.9% | 0.1% |
-| all | 5 | 76.3 | 4.1% | 0.0% | 25.6% | 0.0% | 0.0% | 42.9% | 27.5% |
+| real dev buy | coins | others' SOL | in the create tx | signed or paid by a dev wallet | funded by a dev wallet | same funder as the deployer | operator pattern (one exact dev buy) | shares a funder with another early buyer | no link found | not checked |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2–3 SOL | 2 | 46.1 | 0.0% | 0.0% | 9.1% | 0.0% | 0.0% | 0.0% | 47.1% | 43.8% |
+| 3–4 SOL | 2 | 19.7 | 15.7% | 0.0% | 77.5% | 0.0% | 0.0% | 0.0% | 2.6% | 4.2% |
+| 4–5 SOL | 1 | 10.5 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 99.9% | 0.1% |
+| all | 5 | 76.3 | 4.1% | 0.0% | 25.6% | 0.0% | 0.0% | 0.0% | 42.9% | 27.5% |
 
 By slot after the create (all coins): the create's own slot can only be reached by a bundle or by a bot that saw the create first.
 

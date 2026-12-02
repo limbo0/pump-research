@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { type EarlyCoin, type EarlyFile, LABELS, LINKED, type Label, labelBuyers, othersBuying } from "./early-core";
+import { type EarlyCoin, type EarlyFile, LABELS, LINKED, type Label, labelBuyers, othersBuying, operatorWallets } from "./early-core";
 import { type Launch, type LedgerFile, summarize } from "./ledger-core";
 import { readJson } from "./runs";
 
@@ -41,8 +41,9 @@ interface Row { c: EarlyCoin; labels: Map<string, Label>; buy: Map<string, { sol
   bundled: boolean; unlinkedPts: number; linkedSol: number }
 const all = [...coins.values()].sort((x, y) => (x.mint < y.mint ? -1 : 1));
 const ok = all.filter((c) => !c.skip);
+const operators = operatorWallets(ok);
 const rows: Row[] = ok.map((c) => {
-  const labels = labelBuyers(c), buy = othersBuying(c);
+  const labels = labelBuyers(c, operators), buy = othersBuying(c);
   let unlinkedTok = 0, linkedSol = 0;
   for (const [w, v] of buy) { const l = labels.get(w); if (l && LINKED.has(l)) linkedSol += v.sol; else unlinkedTok += v.tok; }
   const lc = ledger.get(c.mint);
@@ -55,6 +56,8 @@ log();
 log(`**${all.length} coins** from ${files.length} file(s), window: the first ${windowSec} s after the create tx. Every Pump trade of each coin in that window comes from`);
 log("the bonding curve's own transactions; for the largest other buyers, who last sent them SOL before their buy (one hop, the newest few transactions).");
 log("Labels (early-core.ts): **linked** = bought in the create tx, or a dev wallet signed/paid their tx, or a dev wallet funded them, or the deployer's own funder did.");
+log("**Operator pattern** (also linked): a wallet that bought early in ≥ 5 coins, ≥ 80% of them with one exact non-round dev buy, and in ≥ 30% of all coins with it");
+log("(one operator's series of launches from fresh deployer wallets, funded further back than one hop). A cross-coin pattern, not a per-coin fact.");
 log("*Shares a funder with another early buyer* is not counted as linked (an exchange funds many wallets). **No link found is not proof of independence**:");
 log("a bundle funded through a second hop, or longer before the buy, looks the same.");
 
@@ -117,6 +120,20 @@ for (const [lab, lo, hi] of bands.slice(0, 4)) { const g = free.filter((r) => r.
 const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005, in25 = (r: Row) => r.c.devSol0 > 2 && r.c.devSol0 <= 5;
 for (const [lab, g] of [["round (x.00)", free.filter((r) => in25(r) && round(r.c.devSol0))], ["other amounts", free.filter((r) => in25(r) && !round(r.c.devSol0))]] as [string, Row[]][])
   if (g.some(closed)) { grp(`no linked early buyer found, 2–5 SOL ${lab}`, g); grp(`… ${lab}, unlinked buying ≥ 10 pts (${pc(g.filter((r) => r.unlinkedPts >= 0.1).length / g.length, 0)} of them)`, g.filter((r) => r.unlinkedPts >= 0.1)); }
+
+// ---------- operators' series ----------
+{
+  const series = new Map<string, Set<string>>(); for (const k of operators) { const [w, amt] = k.split(" "); series.set(amt, (series.get(amt) ?? new Set()).add(w)); }
+  if (series.size) {
+    log(); log("## Operator series (one exact dev buy, the same early wallets)"); log();
+    log("| dev buy (SOL) | coins at that amount | operator wallets | coins they bought in | deployers | real dev win rate, those coins (closed) |"); log("|---|---|---|---|---|---|");
+    for (const [amt, ws] of [...series].sort((x, y) => y[1].size - x[1].size || (x[0] < y[0] ? -1 : 1))) {
+      const at = rows.filter((r) => r.c.devSol0.toFixed(2) === amt), hit = at.filter((r) => [...ws].some((w) => r.buy.has(w)));
+      const c = hit.filter(closed), w = c.filter((r) => r.launch!.status === "win").length;
+      log(`| ${amt} | ${at.length} | ${ws.size} | ${hit.length} | ${new Set(hit.map((r) => r.c.deployer)).size} | ${c.length ? `${pc(w / c.length)} (${c.length})` : "–"} |`);
+    }
+  }
+}
 
 // ---------- bundles' true result ----------
 log(); log("## Bundles: the dev wallets' result vs the whole bundle's"); log();

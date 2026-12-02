@@ -113,13 +113,38 @@ export function outcomeOf(txs: any[], wallet: string, account: string, mint: str
 }
 
 export const LABELS = ["in the create tx", "signed or paid by a dev wallet", "funded by a dev wallet", "same funder as the deployer",
-  "shares a funder with another early buyer", "no link found", "not checked"] as const;
+  "operator pattern (one exact dev buy)", "shares a funder with another early buyer", "no link found", "not checked"] as const;
 export type Label = (typeof LABELS)[number];
-/** The first four labels: a fact ties the buyer to the deployer. */
-export const LINKED = new Set<Label>(LABELS.slice(0, 4));
+/** The first five labels: facts tie the buyer to the deployer (or, for the operator pattern, to one operator's series of launches). */
+export const LINKED = new Set<Label>(LABELS.slice(0, 5));
 
-/** Label every other wallet that bought in the window (dev wallets excluded). */
-export function labelBuyers(c: EarlyCoin): Map<string, Label> {
+/** Exact dev buy of a coin as a key (0.01 SOL). */
+export const amountKey = (devSol0: number) => devSol0.toFixed(2);
+const isRound = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
+/**
+ * Wallets that buy early in one operator's series of launches (found 2026-12-02: 6–8 wallets each bought in the create's slot of all 59 coins with a
+ * dev buy of exactly 3.46 SOL, from 59 different deployer wallets; funding more than one hop back, so no per-coin link). Rule, over all coins given:
+ * a wallet bought (not a dev wallet) in ≥ `minCoins` coins, ≥ 80% of them share one exact, non-round dev buy (0.01 SOL), and it bought in ≥ 30% of all
+ * coins with that amount. Round amounts (3.00, 5.00…) are left out: many unrelated deployers choose them, so a wallet that follows one is a bot's filter,
+ * not an operator. Returns "<wallet> <amount key>": the label applies only to its coins at that amount. A pattern, not a per-coin fact: shown apart.
+ */
+export function operatorWallets(coins: EarlyCoin[], minCoins = 5): Set<string> {
+  const byAmt = new Map<string, number>(), per = new Map<string, Map<string, number>>();
+  for (const c of coins) {
+    const k = amountKey(c.devSol0); byAmt.set(k, (byAmt.get(k) ?? 0) + 1);
+    for (const [w, v] of othersBuying(c)) if (v.sol > 0) { const m = per.get(w) ?? new Map<string, number>(); m.set(k, (m.get(k) ?? 0) + 1); per.set(w, m); }
+  }
+  const out = new Set<string>();
+  for (const [w, m] of per) {
+    const total = [...m.values()].reduce((s, x) => s + x, 0); if (total < minCoins) continue;
+    const [k, n] = [...m].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0];
+    if (!isRound(Number(k)) && n >= minCoins && n / total >= 0.8 && n / byAmt.get(k)! >= 0.3) out.add(`${w} ${k}`);
+  }
+  return out;
+}
+
+/** Label every other wallet that bought in the window (dev wallets excluded). `operators`: from operatorWallets() over all coins (optional). */
+export function labelBuyers(c: EarlyCoin, operators?: Set<string>): Map<string, Label> {
   const W = new Set(c.wallets), checked = new Map(c.buyers.map((b) => [b.wallet, b]));
   const funders = new Map<string, number>();
   for (const b of c.buyers) if (b.funding?.funder) funders.set(b.funding.funder, (funders.get(b.funding.funder) ?? 0) + 1);
@@ -132,6 +157,7 @@ export function labelBuyers(c: EarlyCoin): Map<string, Label> {
       : mine.some((x) => W.has(x.payer) || x.signers.some((s) => W.has(s))) ? "signed or paid by a dev wallet"
       : f && W.has(f) ? "funded by a dev wallet"
       : f && f === c.deployerFunding?.funder ? "same funder as the deployer"
+      : operators?.has(`${t.user} ${amountKey(c.devSol0)}`) ? "operator pattern (one exact dev buy)"
       : f && (funders.get(f) ?? 0) > 1 ? "shares a funder with another early buyer"
       : b ? "no link found" : "not checked");
   }

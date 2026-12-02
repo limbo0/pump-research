@@ -4,7 +4,7 @@ The current answer in one place, rewritten as the data grows (by `/new-run`). Th
 Every number says whether it is an **on-chain fact** (what real deployers actually got, from the ledger) or a **simulation** (our dev replayed into
 recorded coins, `npm run backtest`). Facts outrank simulations; neither is a promise for the next launch. A **win** = more SOL back than the dev buy cost.
 
-**Last updated:** 2026-12-02 07:10 UTC (launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
+**Last updated:** 2026-12-02 08:25 UTC (early buyers: `reports/early-20261202-0816.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
 reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
 
 ## The answer so far
@@ -17,7 +17,11 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    wins are thin (12% make < 5%) and it depends on selling at the price just seen: filled ~15 s later it drops to **72%**. With every sell one poll late, plain
    "sell everything at the first poll (~9 s)" wins **84%** (out of sample 84%), at ~24 s 72%: the edge is being out within ~10 s. So it says "sell into
    the first buyers, as fast as you can", not "87% is reachable".
-3. **Don't count on the bundle.** Bundling (other wallets buying inside the create tx) is rare among profitable deployers (1–3% of their launches). Where it is
+3. **The fast buyers are mostly not the deployer's** (1,183 coins, 2026-12-02): 6% of others' early SOL is tied to the deployer per coin, 11% to serial
+   operators (the same wallets in every launch of one exact dev buy: 3.46 SOL, 3.49 SOL), ~60% has no link. With all linked buyers left out, 2–5 SOL devs
+   won **75.9%**, round amounts **85.6%** vs 67.9%; with ≥ 10 pts of unlinked buying in 15 s, 93–99%. *(facts)* Don't copy the 3.46/3.49 SOL series:
+   their 97–100% is an operator's own wallets.
+3b. **Don't count on the bundle.** Bundling (other wallets buying inside the create tx) is rare among profitable deployers (1–3% of their launches). Where it is
    used (most launches at exactly 3–3.5 SOL), the dev wallet's "win" can hide the bundle wallets' losses: in the test coins, 2 dev-wallet wins became
    1 win and 1 loss once the bundle's own wallets were counted. *(facts; the full early-buyers run is under way)*
 4. **The outcome is decided in the first ~11 seconds.** For 2–5 SOL launches without a bundle in the create tx: when other wallets bought < 10% of the curve
@@ -73,8 +77,10 @@ PumpSwap AMM at once, then sold there in dozens of pieces: +615, +1,380 and +1,4
 Sell timing alone can't reach the goal (≤ 46% even with hindsight); the launch side (buy size, timing, the fast buyers) decides it. Full catalogue: `docs/strategies.md`.
 
 ## Not yet known (and how we'll find out)
-- **Who the fast buyers are**: the `early-buyers` run (all 2–5 SOL coins, started 2026-12-02) labels each early buyer linked to the deployer or not. If most
-  fast buying is unlinked bots, the ~78% is achievable for us and the "≥ 10 points by 11 s" group shows what to aim for; if it is bundles, it isn't.
+- **Answered 2026-12-02 (early-buyers, 1,183 coins):** most fast buying is **not** the deployer's: 6% of early SOL is linked per coin, 11% is one
+  operator's serial wallets (exact 3.46/3.49 SOL series), ~60% has no link. Without any linked buyer, 2–5 SOL devs won 75.9%; round amounts 85.6%.
+- **Why round amounts draw more fast buying** (a bot filter? the Pump UI's presets?): the bot registry (`npm run bots`) will show which bots enter
+  round launches and what they buy.
 - **The bots themselves**: `npm run bots` keeps a registry of wallets that buy early across unrelated deployers: what triggers them (dev-buy size),
   how fast they enter, how they exit and what they make (`reports/bots-<latest>.md`). A launch rule that reliably attracts profitable-for-us bots is the
   most promising path above ~80%.

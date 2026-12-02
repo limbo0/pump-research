@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { type BotFile, type BotPair, type EarlyCoin, type EarlyFile, LINKED, labelBuyers, mergeBots, othersBuying, outcomeOf } from "./early-core";
+import { type BotFile, type BotPair, type EarlyCoin, type EarlyFile, LINKED, labelBuyers, mergeBots, othersBuying, outcomeOf, operatorWallets } from "./early-core";
 import { type LedgerFile, summarize } from "./ledger-core";
 import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
 import { applyBudgets } from "./rpc-usage";
@@ -38,8 +38,10 @@ for (const f of (positionals.length ? positionals : ["data/early"]).flatMap(walk
 if (!coins.size) { console.error("no early-buyer data (run `npm run early-buyers`, or `npm run fetch-data`)"); process.exit(1); }
 interface Entry { mint: string; deployer: string; devSol0: number; slots: number; t: number; sol: number; account?: string; funder?: string }
 const entries = new Map<string, Entry[]>(), linkedSomewhere = new Set<string>();
+// One operator's wallets that follow its own series of launches (same exact dev buy) are not bots: linked, left out (early-core.ts operatorWallets).
+const operators = operatorWallets([...coins.values()]);
 for (const c of [...coins.values()].sort((x, y) => (x.mint < y.mint ? -1 : 1))) {
-  const labels = labelBuyers(c);
+  const labels = labelBuyers(c, operators);
   for (const [w, v] of othersBuying(c)) {
     if (v.sol <= 0) continue;
     if (LINKED.has(labels.get(w)!)) { linkedSomewhere.add(w); continue; }
@@ -122,7 +124,7 @@ function report() {
     const cs = [...coins.values()].filter((c) => inBand(c.devSol0)); if (!cs.length) continue;
     let botSol = 0, allSol = 0; const withBot: string[] = [], without: string[] = [];
     for (const c of cs) {
-      const labels = labelBuyers(c); let has = false;
+      const labels = labelBuyers(c, operators); let has = false;
       for (const [w, v] of othersBuying(c)) { if (v.sol <= 0 || LINKED.has(labels.get(w)!)) continue; allSol += v.sol; if (bots.has(w)) { botSol += v.sol; has = true; } }
       (has ? withBot : without).push(c.mint);
     }
