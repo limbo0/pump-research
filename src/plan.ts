@@ -40,7 +40,7 @@ const pc = (k: number, n: number) => (n ? `${((100 * k) / n).toFixed(1)}% (${k} 
 const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
 
 const ops = operatorWallets([...early.values()]);
-interface Row { t0: number; reach: boolean; noLinked: boolean; followed: boolean; win: boolean; result: number }
+interface Row { t0: number; dev: number; reach: boolean; noLinked: boolean; followed: boolean; win: boolean; result: number }
 const rows: Row[] = [];
 for (const c of early.values()) {
   if (!(c.devSol0 > 2 && c.devSol0 <= 5 && round(c.devSol0)) || toolOf(uri.get(c.mint)) !== TOOL || c.coveredSec < SEC) continue;
@@ -52,7 +52,7 @@ for (const c of early.values()) {
   const k = c.trades.findIndex((t) => W.has(t.user) && !t.buy);
   const atSell = k < 0 ? 0 : c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / c.r0;
   const eligible = !!l && closed(l) && l.createTxOtherBuyers === 0 && l.buys === 1 && linked.size === 0;
-  rows.push({ t0: c.t0, reach, noLinked: linked.size === 0, followed: eligible && k >= 0 && c.trades[k].t <= SEC && atSell >= PTS,
+  rows.push({ t0: c.t0, dev: c.devSol0, reach, noLinked: linked.size === 0, followed: eligible && k >= 0 && c.trades[k].t <= SEC && atSell >= PTS,
     win: l?.status === "win", result: l && l.devBuySol ? l.result / l.devBuySol : 0 });
 }
 
@@ -71,6 +71,7 @@ line("all", rows);
 const sorted = [...rows].sort((x, y) => x.t0 - y.t0), mid = sorted.length ? sorted[Math.floor(sorted.length / 2)].t0 : 0;
 line("earlier half (by create time)", rows.filter((x) => x.t0 < mid)); line("later half", rows.filter((x) => x.t0 >= mid));
 for (const d of [...new Set(rows.map((x) => istDay(x.t0)))].sort()) line(`${d} (IST)`, rows.filter((x) => istDay(x.t0) === d));
+for (const v of [...new Set(rows.map((x) => Math.round(x.dev)))].sort()) line(`dev buy ${v}.00 SOL`, rows.filter((x) => Math.round(x.dev) === v));
 log(); log("Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),");
 log("and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.");
 
