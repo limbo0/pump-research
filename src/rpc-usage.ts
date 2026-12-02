@@ -20,7 +20,7 @@ export interface Usage { host: string; provider: string; unit: string; used: num
 /** Cost of one successful request in the provider's unit (Helius credits; Alchemy CU from its price table, 2026-12). */
 export function costOf(provider: string, method: string): number {
   if (provider === "alchemy") return ({ getTransaction: 40, getSignaturesForAddress: 40, getMultipleAccounts: 20, getSlot: 20, getAccountInfo: 10 } as Record<string, number>)[method] ?? 40;
-  if (provider === "helius") return method === "getTransactionsForAddress" ? 10 : 1; // gTFA: 10 per 100 full txs (counted per call: lower bound)
+  if (provider === "helius") return method === "getTransactionsForAddress" ? 10 : 1; // gTFA: 10 per 100 full txs (rpc() multiplies by the hundreds returned)
   return 1;
 }
 export const providerOf = (url: string) => /helius/i.test(hostOf(url)) ? "helius" : /alchemy/i.test(hostOf(url)) ? "alchemy" : "other";

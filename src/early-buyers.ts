@@ -1,7 +1,8 @@
 // `npm run early-buyers`: who bought each coin in its first seconds, and are they linked to the deployer? (read-only RPC, facts only)
 //   npm run early-buyers -- [run files…] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12]
 //                           [--min-buy-sol 0.05] [--funding-txs 3] [--max-pages 20] [--no-outcomes] [--concurrency N (default 8 per endpoint)] [--limit N]
-//                           [--max-minutes M] [--out-dir data/early] [--refetch] [--mint <address>]… (only these coins, any dev buy) [--estimate]
+//                           [--max-minutes M] [--out-dir data/early] [--refetch] [--mint <address>]… (only these coins, any dev buy) [--estimate] [--no-gtfa]
+// --no-gtfa: don't use Helius getTransactionsForAddress (the two-step fetch everywhere; to compare the two).
 // --estimate: only list each coin's curve signatures (1–2 requests per coin) and print what the full fetch would cost; writes nothing.
 //   env: SOLANA_RPC_URL (needs transaction history: Helius works; the public RPC works too, slowly)
 // Default input: the full runs in ./data (as `npm run refresh`). Coins: plain SOL, the real dev bought > --min-dev-sol and ≤ --max-dev-sol SOL.
@@ -10,6 +11,9 @@
 //
 // Per coin (method and labels: early-core.ts):
 // 1. getSignaturesForAddress(bonding curve), newest first, back to the create tx (at most --max-pages pages of 1,000, else skipped).
+// 1+2 on Helius (2026-12-02): one `getTransactionsForAddress` (full transactions of the curve in the window, oldest first; 10 credits per 100 txs)
+//    replaces the signature pages and the per-tx getTransaction calls; other endpoints don't serve it, so the pool sends it to Helius only, and
+//    without Helius (or if it fails) the two-step fetch below runs. Same for 4 (the linked buyers' token-account histories).
 // 2. getTransaction for the successful ones within --window-sec of the create (at most the first --max-txs: many are bots' txs that succeed without
 //    trading, so a busy coin may be covered for fewer seconds: `coveredSec`): every Pump trade of this mint.
 // 3. For the --max-buyers largest other buyers that bought ≥ --min-buy-sol (and the deployer), the newest --funding-txs transactions before
@@ -22,7 +26,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type EarlyBuyer, type EarlyCoin, type EarlyFile, type EarlyTrade, type Funding, LINKED, fundingIn, labelBuyers, mergeEarly,
   othersBuying, outcomeOf, parseEarlyTx } from "./early-core";
-import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts, rpcUrls } from "./rpc";
+import { providerOf } from "./rpc-usage";
 import { applyBudgets } from "./rpc-usage";
 
 /** Requests issued for one coin (exact, also with several coins fetched at once; retries inside rpc() not counted). */
@@ -37,6 +42,7 @@ const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: t
   "funding-txs": { type: "string", default: "3" }, "max-pages": { type: "string", default: "20" }, "no-outcomes": { type: "boolean", default: false },
   concurrency: { type: "string" }, limit: { type: "string" }, "max-minutes": { type: "string" },
   "out-dir": { type: "string", default: "data/early" }, refetch: { type: "boolean", default: false }, mint: { type: "string", multiple: true }, "no-budget": { type: "boolean", default: false },
+  "no-gtfa": { type: "boolean", default: false },
 } });
 const N = (k: keyof typeof a) => Number(a[k]);
 const MIN = N("min-dev-sol"), MAX = N("max-dev-sol"), WINDOW = N("window-sec"), MAX_TXS = N("max-txs"), MAX_BUYERS = N("max-buyers");
@@ -46,6 +52,26 @@ const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So1111111111111
 const now = () => Math.floor(Date.now() / 1000);
 const DEADLINE = a["max-minutes"] ? Date.now() + Number(a["max-minutes"]) * 60_000 : Infinity;
 const getTx = (req: Req, sig: string) => req<any>("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
+
+// Helius getTransactionsForAddress: full successful transactions of an address, oldest first. null = not available (no Helius endpoint, or it
+// failed once: then this job uses the two-step fetch for the rest, so one bad answer can't stall it).
+let gtfa: boolean | null = null; // null: not tried yet
+let gtfaCoins = 0;
+async function historyFull(req: Req, address: string, filters: object, limit: number): Promise<{ txs: any[]; more: boolean } | null> {
+  if (gtfa === null) gtfa = !a["no-gtfa"] && rpcUrls().some((u) => providerOf(u) === "helius");
+  if (!gtfa) return null;
+  try {
+    const r = await req<any>("getTransactionsForAddress", [address, { transactionDetails: "full", sortOrder: "asc", limit, encoding: "json",
+      maxSupportedTransactionVersion: 1, commitment: "finalized", filters: { status: "succeeded", ...filters } }]);
+    if (!r || !Array.isArray(r.data)) throw new Error("no data array in the answer");
+    return { txs: r.data, more: r.data.length >= limit && !!r.paginationToken };
+  } catch (e) {
+    gtfa = false;
+    console.log(`  getTransactionsForAddress unavailable (${String((e as Error)?.message ?? e).replace(/https?:\/\/\S+/g, "<url>").slice(0, 120)}): two-step fetch from now on`);
+    return null;
+  }
+}
+const sigOf = (tx: any): string => tx.transaction?.signatures?.[0];
 
 const files = () => existsSync(OUT_DIR) ? readdirSync(OUT_DIR).filter((f) => /\.json(\.gz)?$/.test(f)) : [];
 function load(id: string): Map<string, EarlyCoin> {
@@ -91,25 +117,40 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
   const deployer = c.deployer ?? c.creator, wallets = [...new Set([c.devWallet ?? c.creator, deployer, c.creator])];
   const base: EarlyCoin = { mint: c.mint, t0: c.t0, createSig: c.sig, createSlot: 0, createTime: c.t0, deployer, wallets, devSol0: c.devSol0, r0,
     checkedAt: now(), calls: 0, curveSigs: 0, windowSigs: 0, fetchedTxs: 0, coveredSec: 0, trades: [], buyers: [] };
-  // 1. The curve's signatures back to the create tx.
-  const cs = await curveSignatures(req, c);
-  if (!cs) return { ...base, calls: n(), skip: `more than ${MAX_PAGES * 1000} curve transactions` };
-  const { sigs, create } = cs;
-  if (!create) return { ...base, curveSigs: sigs.length, calls: n(), skip: "create tx not among the curve's signatures" };
-  const createTime = create.blockTime ?? c.t0;
-  // 2. The trades in the window.
-  const win = windowOf(sigs, create, createTime);
-  const trades: EarlyTrade[] = [], fetch = win.slice(0, MAX_TXS);
-  let missing = 0;
-  // Covered in full: the whole window, or (capped) the seconds before the last fetched tx's second (that second may be cut off).
-  const coveredSec = fetch.length === win.length ? WINDOW : Math.max(0, (fetch.at(-1).blockTime ?? createTime) - createTime - 1);
-  for (const s of fetch) {
-    const tx = await getTx(req, s.signature);
-    if (tx) trades.push(...parseEarlyTx(tx, s.signature, c.mint, createTime)); else missing++;
+  let coin: EarlyCoin | undefined;
+  // 1+2 on Helius: the curve's full transactions from just before the create to just after the window, oldest first (the create is among them).
+  const h = await historyFull(req, c.curve, { blockTime: { gte: c.t0 - 30, lte: c.t0 + WINDOW + 30 } }, Math.min(MAX_TXS, 1000));
+  const hc = h?.txs.find((t) => sigOf(t) === c.sig);
+  if (h && hc) {
+    const createTime = hc.blockTime ?? c.t0;
+    const win = h.txs.filter((t) => t.slot >= hc.slot && (t.blockTime ?? Infinity) <= createTime + WINDOW); // chain order (slot, index)
+    const last = h.txs.at(-1), capped = h.more && (last.blockTime ?? Infinity) <= createTime + WINDOW;
+    const trades = win.flatMap((t) => parseEarlyTx(t, sigOf(t), c.mint, createTime)).sort((x, y) => x.slot - y.slot || (x.idx ?? 0) - (y.idx ?? 0));
+    coin = { ...base, createSlot: hc.slot, createTime, curveSigs: 0, windowSigs: win.length, fetchedTxs: win.length,
+      coveredSec: capped ? Math.max(0, (last.blockTime ?? createTime) - createTime - 1) : WINDOW, via: "getTransactionsForAddress", trades };
+    gtfaCoins++;
+  } else {
+    // 1. The curve's signatures back to the create tx.
+    const cs = await curveSignatures(req, c);
+    if (!cs) return { ...base, calls: n(), skip: `more than ${MAX_PAGES * 1000} curve transactions` };
+    const { sigs, create } = cs;
+    if (!create) return { ...base, curveSigs: sigs.length, calls: n(), skip: "create tx not among the curve's signatures" };
+    const createTime = create.blockTime ?? c.t0;
+    // 2. The trades in the window.
+    const win = windowOf(sigs, create, createTime);
+    const trades: EarlyTrade[] = [], fetch = win.slice(0, MAX_TXS);
+    let missing = 0;
+    // Covered in full: the whole window, or (capped) the seconds before the last fetched tx's second (that second may be cut off).
+    const coveredSec = fetch.length === win.length ? WINDOW : Math.max(0, (fetch.at(-1).blockTime ?? createTime) - createTime - 1);
+    for (const s of fetch) {
+      const tx = await getTx(req, s.signature);
+      if (tx) trades.push(...parseEarlyTx(tx, s.signature, c.mint, createTime)); else missing++;
+    }
+    trades.sort((x, y) => x.slot - y.slot || (x.idx ?? 0) - (y.idx ?? 0));
+    coin = { ...base, createSlot: create.slot, createTime, curveSigs: sigs.length, windowSigs: win.length, fetchedTxs: fetch.length,
+      coveredSec, ...(missing ? { missingTxs: missing } : {}), trades };
   }
-  trades.sort((x, y) => x.slot - y.slot || (x.idx ?? 0) - (y.idx ?? 0));
-  const coin: EarlyCoin = { ...base, createSlot: create.slot, createTime, curveSigs: sigs.length, windowSigs: win.length, fetchedTxs: fetch.length,
-    coveredSec, ...(missing ? { missingTxs: missing } : {}), trades };
+  const createTime = coin.createTime;
   // 3. Funding of the biggest other buyers (not those already linked by their own tx) and of the deployer.
   const pre = labelBuyers(coin);
   const big = [...othersBuying(coin)].filter(([, v]) => v.sol >= MIN_BUY).sort((x, y) => y[1].sol - x[1].sol || (x[0] < y[0] ? -1 : 1)).slice(0, MAX_BUYERS);
@@ -126,6 +167,8 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
     for (const b of buyers) {
       const acct = coin.trades.find((t) => t.user === b.wallet && t.account)?.account;
       if (!acct || !LINKED.has(labels.get(b.wallet)!)) continue;
+      const ho = await historyFull(req, acct, {}, OUTCOME_MAX_TXS);
+      if (ho) { b.outcome = outcomeOf(ho.txs, b.wallet, acct, c.mint, !ho.more); continue; }
       const list: any[] = []; let bef: string | undefined;
       for (let p = 0; p < 5; p++) {
         const page = await req<any[]>("getSignaturesForAddress", [acct, { limit: 1000, commitment: "finalized", ...(bef ? { before: bef } : {}) }]);
@@ -178,6 +221,7 @@ async function main() {
   }));
   for (const [id, m] of byRun) if (m.size) save(id, m);
   console.log(`saved ${n - failed} coins to ${OUT_DIR}${failed ? `; ${failed} failed (re-run to retry)` : ""}${outOfTime ? `; stopped at ${poolExhausted() ? "this job's RPC budget" : "--max-minutes"} with ${queue.length} left (re-run continues)` : ""}`);
+  if (gtfaCoins) console.log(`${gtfaCoins} coins' windows fetched with Helius getTransactionsForAddress (one request each)`);
   console.log(`rpc: ${poolSummary()}`);
   console.log(`${rpcCalls} RPC requests (${picked.length ? (rpcCalls / Math.max(1, n)).toFixed(0) : 0} per coin)`);
 }

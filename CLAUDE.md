@@ -68,7 +68,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run ledger -- [run files] [--since-days 2] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
 | `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--no-report]` | Launch choices (dev buy, round amount, …) scored on real devs' closed outcomes: chosen on the earlier half, scored on the later (facts, offline) → `reports/launch-rules-<ts>.md` |
-| `npm run early-buyers -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12] [--min-buy-sol 0.05] [--mint X]… [--max-minutes M] [--estimate]` | Every trade in each coin's first seconds + the big buyers' funding (RPC with history, heavy) → `data/early/<run id>.json` |
+| `npm run early-buyers -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12] [--min-buy-sol 0.05] [--mint X]… [--max-minutes M] [--estimate] [--no-gtfa]` | Every trade in each coin's first seconds + the big buyers' funding (RPC with history, heavy) → `data/early/<run id>.json` |
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
 | `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots-<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
@@ -147,7 +147,9 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   signers); for the 12 largest other buyers and the deployer, who last sent them SOL (one hop: the newest 3 txs before the buy, sender must sign and pay);
   for linked buyers, all their trades of the coin. **Busy coins carry hundreds of bot txs in their first seconds** (one bot program lists ~10 coins' curves,
   mints and curve token accounts per tx and succeeds without trading): no per-coin account separates them from trades, so every window tx is fetched
-  (`--max-txs 600`; `coveredSec` records what a capped coin covers). Labels are derived in the report, never stored (`labelBuyers`): linked = in the create
+  (`--max-txs 600`; `coveredSec` records what a capped coin covers). On Helius (2026-12-02) steps 1–2 are one `getTransactionsForAddress` call per coin (full txs of the
+  curve around the window, oldest first; 10 credits per 100 txs, ~10× cheaper and one request instead of hundreds), also the linked buyers' outcomes; other
+  endpoints answer "unsupported method" and are dropped for it at once; without Helius or after one failure the two-step fetch runs (`--no-gtfa` forces it). Labels are derived in the report, never stored (`labelBuyers`): linked = in the create
   tx / dev wallet signed or paid / funded by a dev wallet / same funder as the deployer; "shares a funder with another early buyer" is shown apart (exchanges);
   "no link found" is not proof of independence. Files: `early/<run id>.json.gz` on `data` (merged per coin like ledgers; manual workflow `early-buyers.yml`).
 - **Bots (facts only)** (`src/bots.ts`, 2026-12-02): a bot = a wallet that bought in the early window of ≥ 3 coins of ≥ 3 deployers and was never linked to

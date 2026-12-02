@@ -95,11 +95,14 @@ export function poolExhausted(method = "getTransaction"): boolean { return endpo
 // A "not on your plan" answer (HTTP 403, method not found, archive/history not available) is a refusal, not a failure: the request goes to
 // another endpoint at once (no retry spent, no cooldown). Once an endpoint refuses a method more often than it serves it (≥ 50 refusals),
 // that method isn't sent there any more; the endpoint keeps serving the others (e.g. a plan without archive still serves recent data).
-const isRefusal = (status: number, text: string, code?: number) => status === 403 || code === -32601 || /not available on your|archive|upgrade your plan/i.test(text);
+// "Method not found / unsupported method" (as code -32601 or only in the text, e.g. HTTP 400) means the endpoint doesn't have the method at all:
+// it is dropped for that method at once (e.g. Helius-only getTransactionsForAddress on the other providers).
+const NO_METHOD = /method not found|unsupported method|method (is )?not supported|does not exist\/is not available/i;
+const isRefusal = (status: number, text: string, code?: number) => status === 403 || code === -32601 || NO_METHOD.test(text) || /not available on your|archive|upgrade your plan/i.test(text);
 const stat = (e: Endpoint, method: string) => { let m = e.byMethod.get(method); if (!m) e.byMethod.set(method, (m = { ok: 0, refused: 0 })); return m; };
-function refuse(e: Endpoint, method: string, code?: number) {
+function refuse(e: Endpoint, method: string, code?: number, text = "") {
   const m = stat(e, method); m.refused++; e.refused++;
-  if (code === -32601 || (m.refused >= 50 && m.refused > m.ok)) e.unsupported.add(method);
+  if (code === -32601 || NO_METHOD.test(text) || (m.refused >= 50 && m.refused > m.ok)) e.unsupported.add(method);
 }
 // A failure that arrives while the endpoint is already cooling came from a request sent before: a burst counts as one strike.
 const cool = (e: Endpoint, rateLimited: boolean) => {
@@ -134,19 +137,21 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
       if (r.status === 429 || r.status >= 500) { e.limited++; cool(e, r.status === 429); failures++; last = new Error(`HTTP ${r.status} from ${e.host}`); e.lastError = `HTTP ${r.status}`; continue; }
       if (!r.ok) {
         const text = await r.text();
-        if (!only && isRefusal(r.status, text)) { refuse(e, method); tried.add(e); e.lastError = `HTTP ${r.status} ${clean(text.slice(0, 120))}`; last = new Error(`${e.lastError} from ${e.host}`); continue; }
+        if (!only && isRefusal(r.status, text)) { refuse(e, method, undefined, text); tried.add(e); e.lastError = `HTTP ${r.status} ${clean(text.slice(0, 120))}`; last = new Error(`${e.lastError} from ${e.host}`); continue; }
         e.failed++; cool(e, false); failures++; e.lastError = `HTTP ${r.status} ${clean(text.slice(0, 120))}`; last = new Error(`${e.lastError} from ${e.host}`); continue;
       }
       const j: any = await r.json();
       if (j.error) {
         const err = new RpcError(`${method}: ${j.error.code} ${j.error.message}`, j.error.code);
-        if (!only && isRefusal(200, String(j.error.message ?? ""), j.error.code)) { refuse(e, method, j.error.code); tried.add(e); last = err; continue; }
+        if (!only && isRefusal(200, String(j.error.message ?? ""), j.error.code)) { refuse(e, method, j.error.code, String(j.error.message ?? "")); tried.add(e); last = err; continue; }
         if (PERMANENT.has(j.error.code)) { e.ok++; throw err; }
         const limitedErr = [-32005, -32429, 429].includes(j.error.code);
         if (limitedErr) e.limited++; else { e.failed++; e.lastError = clean(`${method}: ${j.error.code} ${j.error.message}`.slice(0, 160)); }
         cool(e, limitedErr); failures++; last = err; continue; // rate limit, or a server error that may pass
       }
-      e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit); stat(e, method).ok++; e.spent += e.cost ? e.cost(method) : 1;
+      e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit); stat(e, method).ok++;
+      // Helius getTransactionsForAddress is billed per 100 full transactions returned (cost(method) = one unit of 100, minimum one).
+      e.spent += (e.cost ? e.cost(method) : 1) * (method === "getTransactionsForAddress" ? Math.max(1, Math.ceil((j.result?.data?.length ?? 0) / 100)) : 1);
       if (j.result === null && method === "getTransaction" && !only) { tried.add(e); sawNull = true; continue; } // ask the others; null when none has it
       return j.result as T;
     } catch (err) {

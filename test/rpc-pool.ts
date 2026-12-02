@@ -2,11 +2,11 @@
 // A: fast (5 ms); B: slow (60 ms); C: answers 429 to its first 5 requests, then fast. A has no transactions (getTransaction → null).
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { defaultConcurrency, mapLimit, poolExhausted, publicOnly, resetPool, rpc, rpcHosts, rpcUrls, setBudget } from "../src/rpc";
+import { defaultConcurrency, mapLimit, poolExhausted, poolSummary, publicOnly, resetPool, rpc, rpcHosts, rpcUrls, setBudget } from "../src/rpc";
 import { costOf, jobBudget, parseAlchemy, parseHelius } from "../src/rpc-usage";
 
 const counts: Record<string, number> = { A: 0, B: 0, C: 0 };
-function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean; maxAtOnce?: number; noArchive?: boolean } = {}): Promise<Server> {
+function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean; maxAtOnce?: number; noArchive?: boolean; gtfa?: boolean } = {}): Promise<Server> {
   let n = 0, open = 0;
   const srv = createServer((req, res) => {
     let body = "";
@@ -22,6 +22,11 @@ function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?:
         return;
       }
       const reply = (x: object) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: 1, ...x }));
+      if (method === "getTransactionsForAddress") { // Helius-only: the others answer HTTP 400 "Unsupported method" (no -32601 code)
+        if (opts.gtfa) reply({ result: { data: Array.from({ length: 250 }, (_, i) => ({ slot: i })), paginationToken: null } });
+        else res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32600, message: "Unsupported method: getTransactionsForAddress" } }));
+        return;
+      }
       if (method === "getTransaction") reply({ result: opts.noTx || params[0] === "missing" ? null : { slot: 1, from: name } });
       else if (method === "badParams") reply({ error: { code: -32602, message: "invalid params" } });
       else reply({ result: 42 });
@@ -84,6 +89,17 @@ const check = (name: string, ok: boolean, detail = "") => results.push([name, ok
   await mapLimit(Array.from({ length: 40 }, (_, i) => i), 8, () => rpc<number>("getSlot", []));
   check("the refusing endpoint still serves other methods", counts.G > before, `G getSlot ${counts.G - before}`);
   g.close(); h.close();
+
+  // A method only one provider has (Helius getTransactionsForAddress): the other answers "unsupported method" once, is dropped for it at once,
+  // and every request is served by the one that has it; its spend counts per 100 transactions returned (250 → 3 units).
+  const m = await fake("M", 2), hn = await fake("N", 10, { gtfa: true });
+  env["SOLANA_RPC_URL"] = `${url(m)},${url(hn)}`; resetPool(); counts.M = 0; counts.N = 0;
+  setBudget(`127.0.0.1:${(hn.address() as AddressInfo).port}`, 1000, (meth) => costOf("helius", meth));
+  const hs = await mapLimit(Array.from({ length: 20 }, (_, i) => i), 4, () => rpc<any>("getTransactionsForAddress", ["x", {}]));
+  check("a one-provider method goes to that provider only; the other is asked at most once per request in flight",
+    hs.every((r) => r?.data?.length === 250) && counts.N === 20 && counts.M <= 4, JSON.stringify({ M: counts.M, N: counts.N }));
+  check("getTransactionsForAddress spend = 10 credits per 100 txs (250 → 30, × 20 = 600)", /spent 600 of/.test(poolSummary()), poolSummary().replace(/127\.0\.0\.1:\d+/g, "h"));
+  m.close(); hn.close();
 
   // Budgets: an endpoint stops getting requests at its budget; when none is left, rpc() throws and poolExhausted() tells the job to stop.
   const k = await fake("K", 2);

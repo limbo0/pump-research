@@ -131,11 +131,12 @@ Writes `reports/launch-rules-<ts>.md`. Facts only (the real devs' outcomes, with
 SOL before their buy (one hop); for buyers linked to the deployer, what they made or lost on the coin. Writes `data/early/<run id>.json`; coins already
 fetched are skipped (a coin's first seconds never change). Facts only; the labels (linked or not) are derived later by the report.
 **When:** by decision of the owner, after `--estimate` (it is RPC-heavy: roughly 30 requests for a quiet coin and 300–600 for a busy one, whose first seconds carry hundreds
-of bots' transactions that succeed without trading). Then `npm run push-data` to share the file, and `npm run early-report`.
+of bots' transactions that succeed without trading; with a Helius endpoint the window is one `getTransactionsForAddress` request instead, ~10× fewer
+credits). Then `npm run push-data` to share the file, and `npm run early-report`.
 **Options:** `[run files]` (default: the full runs in `./data`), `--min-dev-sol 2 --max-dev-sol 5`, `--sample N` (the same N coins every time),
 `--window-sec 15`, `--max-txs 600` (per coin; a busy coin beyond it is covered for fewer seconds: `coveredSec`), `--max-buyers 12`, `--min-buy-sol 0.05`
 (smaller buyers aren't funding-checked), `--funding-txs 3`,
-`--max-pages 20` (curve signature pages of 1,000), `--no-outcomes`, `--mint <address>` (repeatable: only these coins), `--concurrency N`, `--limit N`,
+`--max-pages 20` (curve signature pages of 1,000), `--no-outcomes`, `--no-gtfa` (don't use Helius `getTransactionsForAddress`), `--mint <address>` (repeatable: only these coins), `--concurrency N`, `--limit N`,
 `--max-minutes M`, `--refetch`, `--out-dir data/early`, **`--estimate`** (run this first: lists only each coin's curve signatures, 1–2 requests
 per coin, and prints what the full fetch would cost; writes nothing).
 
