@@ -56,7 +56,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 
 | Command | Does |
 |---|---|
-| `npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--out data/x.json]` | Record new coins (read-only) |
+| `npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--fast-sec 2] [--fast-min 2] [--out data/x.json]` | Record new coins (read-only) |
 | `npm run local -- [all\|collect\|ledger] [--collect-min 180] [--follow-min 120] [--ledger-args="…"] [--no-push]` | The GitHub jobs on the owner's computer, same order: collect → push → fetch → ledger → push. Preflight: RPC host, GitHub runs in progress (`gh`), push access; collector under `systemd-inhibit`; Ctrl-C once ends collecting and continues |
 | `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, build the real-dev report if ledgers exist, name the reports to compare with (`/new-run` builds on it) |
 | `npm run fetch-data` | Copy all run files and ledgers from the `data` branch into `./data`, `./data/ledgers` (SSH, falls back to public HTTPS) |
@@ -116,6 +116,8 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
 - **The owner's type is "plain SOL"** (SOL-quoted, Mayhem off, no holder reward). `curve.ts`, the engine and every strategy apply to plain SOL coins only,
   so the backtest scores those and shows other types in an "Every coin type" table. Strategies for other types need their own curve math (other quote decimals, Mayhem params).
 - **Polling:** every 15 s, `getMultipleAccounts` on 50 curves + their 50 dev-wallet token accounts (each coin's own token program) per call. Samples stored on change.
+  **Fast lane** (2026-12-02, `--fast-sec 2 --fast-min 2`): coins younger than 2 min are polled every 2 s instead (the 15 s loop takes them over after);
+  the first change is seen at a median ~3 s (was ~13 s); ~0.5 extra requests/s. Run files record `fastSec`/`fastMin`; earlier runs have 15 s samples only.
   Each coin followed `follow-min` after creation. Snapshot saved every 60 s and on SIGINT/SIGTERM.
 - **Curve math** (`src/curve.ts`): bigint, mirrors SDK 4.3.1; parameters come from the snapshot stored in each run file.
   `devSellSol` = sell proceeds + the creator fee on the dev's own sell (it goes to the dev's own creator vault).

@@ -66,6 +66,7 @@ It also stores the coin's own starting reserves, so progress is right for types 
 The "dev" it follows is the wallet that bought in the create transaction. Usually that's the creator, but for holder-reward coins the wallet that signs
 and buys (the `deployer`) is a different wallet from the `creator`, so the collector follows the deployer for those coins.
 Tracking every type means about 3.7× as many coins as before: ~2,000 followed at once, so ~40 RPC calls every 15 s.
+**Fast lane** (from 2026-12-02): a coin's first 2 minutes are polled every 2 s (~34 coins at a time, about one extra call every 2 s), since the first seconds decide most outcomes.
 The counts (`mayhem`, `nonSolQuote`, `holderReward`) say how many of each type appeared. The backtest's strategies use only plain SOL coins (the owner's type).
 
 Websocket safety: if the connection drops it reconnects after 2 s. If no message arrives for 60 s it forces a reconnect.

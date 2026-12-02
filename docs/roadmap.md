@@ -51,9 +51,8 @@ sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5�
    and back). Build it into the backtest as a per-run (leave-one-run-out) table once there are ≥ 5 runs.
 
 ## Data collection
-- **Fast lane** (2026-12-01, after the RPC pool; priority up 2026-12-02: the simulated win rate depends mostly on being out within ~10 s, 84% at ~9 s vs 72% at ~24 s): poll coins younger than 2 min every 2 s (~34 coins → one `getMultipleAccounts` per 2 s, ~0.5 requests/s
-  on top of ~2.7), the rest every 15 s. Cheap on one endpoint; with several, the pool spreads it.
-- **Record the first minutes properly:** the first change is seen at a median of 13 s and many peaks come before that. Real 2–5 SOL devs make their
+- **Record the first minutes properly:** done in part 2026-12-02: the fast lane (2 s polls for the first 2 min) sees the first change at a median ~3 s
+  (was 13 s). Still open: exact trades from the websocket. Before: the first change was seen at a median of 13 s and many peaks came before that. Real 2–5 SOL devs make their
   first sell at a median **3–4 s** (ledger, 2026-12-01), before our first poll: where others bought < 10 points, real devs won 52%, the simulation 35%.
   Either poll coins every 1–2 s for their first 2 min, or decode every `TradeEvent` from the websocket (exact prices, times and traders).
 - **Ledger phase 2, all trades per coin:** after "early buyers" (above, the first 30 s only), every trader's trades: exact creator fees earned per coin,

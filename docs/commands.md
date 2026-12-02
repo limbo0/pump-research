@@ -84,11 +84,11 @@ Uses your SSH remote, falls back to public HTTPS. Never writes to the branch.
 See the section above. The commands below are its building blocks; use them on their own when you need one step.
 
 ### `npm run collect` (RPC): record new coins yourself
-**Does:** watches mainnet for every new Pump coin (websocket), then polls each coin's curve and its dev's balance every 15 s. Writes `data/<start>.json`
+**Does:** watches mainnet for every new Pump coin (websocket), then polls each coin's curve and its dev's balance every 2 s for its first 2 minutes (the fast lane) and every 15 s after that. Writes `data/<start>.json`
 (snapshot every 60 s, and on Ctrl-C).
 **When:** to add data between the scheduled GitHub runs (Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00 UTC; each ~5 h).
 Keep the machine awake for the whole run (`npm run local -- collect` does that for you, and pushes). Ctrl-C saves the run as finished.
-**Options:** `--collect-min 180` (how long to discover new coins), `--follow-min 120` (how long to follow each coin), `--poll-sec 15`, `--out data/x.json`.
+**Options:** `--collect-min 180` (how long to discover new coins), `--follow-min 120` (how long to follow each coin), `--poll-sec 15`, `--fast-sec 2` / `--fast-min 2` (the fast lane; `--fast-sec 0` turns it off), `--out data/x.json`.
 For a quick smoke test: `--collect-min 5 --follow-min 5` (too short to be used by `refresh` or `push-data`).
 
 ### `npm run push-data` (git, needs your SSH key): share your local data

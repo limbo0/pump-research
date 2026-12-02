@@ -2,7 +2,9 @@
 // Discovers every new Pump coin from its CreateEvent (websocket logsSubscribe on the mint_authority PDA), of every type (Mayhem,
 // any quote mint, holder reward, cashback), and polls each coin's bonding curve + the creator's token balance.
 //
-//   npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--out data/run.json]
+//   npm run collect -- --collect-min 180 --follow-min 120 [--poll-sec 15] [--fast-sec 2] [--fast-min 2] [--out data/run.json]
+// Fast lane: coins younger than --fast-min minutes are polled every --fast-sec seconds (the first seconds decide most outcomes); the --poll-sec loop
+// takes them over after that. --fast-sec 0 turns it off. ~17 creates/min → ~34 coins in the lane → one getMultipleAccounts per 2 s.
 //   env: SOLANA_RPC_URL (default public mainnet), SOLANA_WS_URL (default: RPC URL with ws/wss)
 import { BorshEventCoder } from "@coral-xyz/anchor";
 import { PUMP_SDK, pumpIdl } from "@pump-fun/pump-sdk";
@@ -19,9 +21,10 @@ const NATIVE_MINT = "So11111111111111111111111111111111111111112";
 
 const { values: a } = parseArgs({ options: {
   "collect-min": { type: "string", default: "180" }, "follow-min": { type: "string", default: "120" },
-  "poll-sec": { type: "string", default: "15" }, out: { type: "string" },
+  "poll-sec": { type: "string", default: "15" }, "fast-sec": { type: "string", default: "2" }, "fast-min": { type: "string", default: "2" }, out: { type: "string" },
 }, strict: true });
 const COLLECT_S = Number(a["collect-min"]) * 60, FOLLOW_S = Number(a["follow-min"]) * 60, POLL_S = Number(a["poll-sec"]);
+const FAST_S = Number(a["fast-sec"]), FAST_WIN = FAST_S > 0 ? Number(a["fast-min"]) * 60 : 0; // fast lane: poll interval, and for how long after create
 const POLL_CONC = publicOnly() ? 2 : 4 * rpcUrls().length; // getMultipleAccounts requests in flight at once during a poll
 const startedAt = Math.floor(Date.now() / 1000);
 const OUT = a.out ?? `data/${new Date(startedAt * 1000).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.json`;
@@ -33,7 +36,7 @@ async function main() {
 
   const file: RunFile = {
     version: 1,
-    run: { startedAt, endedAt: null, collectMin: COLLECT_S / 60, followMin: FOLLOW_S / 60, pollSec: POLL_S, rpcHost: rpcHosts(),
+    run: { startedAt, endedAt: null, collectMin: COLLECT_S / 60, followMin: FOLLOW_S / 60, pollSec: POLL_S, ...(FAST_WIN ? { fastSec: FAST_S, fastMin: FAST_WIN / 60 } : {}), rpcHost: rpcHosts(),
       wsGaps: [], wsReconnects: 0, counts: { creates: 0, tracked: 0, mayhem: 0, nonSolQuote: 0, holderReward: 0, noDevBuy: 0 } },
     params: {
       initialVirtualSolReserves: g.initialVirtualSolReserves.toString(),
@@ -103,26 +106,23 @@ async function main() {
   let stopping = false;
   for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => { if (stopping) return; stopping = true; save(true); console.log(`${sig}: saved ${OUT}`); process.exit(0); });
 
-  console.log(`collector: rpc ${file.run.rpcHost} (websocket on ${stream.connections}, polls ${POLL_CONC} requests at a time), collect ${COLLECT_S / 60} min, follow ${FOLLOW_S / 60} min, poll ${POLL_S} s → ${OUT}`);
+  console.log(`collector: rpc ${file.run.rpcHost} (websocket on ${stream.connections}, polls ${POLL_CONC} requests at a time), collect ${COLLECT_S / 60} min, follow ${FOLLOW_S / 60} min, poll ${POLL_S} s${FAST_WIN ? ` (${FAST_S} s for coins < ${FAST_WIN / 60} min old)` : ""} → ${OUT}`);
   console.log(`fee tiers: ${file.params.feeTiers.map((t) => `≥${Number(t.thresholdLamports) / 1e9} SOL ${t.protocolBps}+${t.creatorBps}+${t.lpBps}`).join("; ")}`);
   let lastLog = 0;
   const hardStop = startedAt + COLLECT_S + FOLLOW_S + 120;
-  while (true) {
-    const t = now();
-    if (t - startedAt > COLLECT_S) stream.stop();
-    const live = [...coins.values()].filter((x) => !x.done);
-    for (const x of live) if (t - x.t0 > FOLLOW_S) x.done = true;
-    const todo = live.filter((x) => !x.done);
-    // Chunks of 50 coins (curve + dev token account = 100 accounts, the RPC's limit), sent in parallel across the endpoint pool.
+  // One poll of some coins: chunks of 50 (curve + dev token account = 100 accounts, the RPC's limit), sent in parallel across the endpoint pool.
+  // Samples are stored only when progress or the dev's balance changed. Shared by the regular loop and the fast lane.
+  type Tracked = typeof coins extends Map<string, infer V> ? V : never;
+  const pollCoins = (todo: Tracked[]) => {
     const chunks: (typeof todo)[] = [];
     for (let i = 0; i < todo.length; i += 50) chunks.push(todo.slice(i, i + 50));
-    await mapLimit(chunks, POLL_CONC, async (chunk) => {
+    return mapLimit(chunks, POLL_CONC, async (chunk) => {
       try {
         const res: any = await rpc("getMultipleAccounts", [chunk.flatMap((x) => [x.curve, x.devAta]), { encoding: "base64", commitment: "confirmed" }]);
         const ts = now();
         chunk.forEach((x, j) => {
           const ca = res.value[2 * j], da = res.value[2 * j + 1];
-          if (!ca) return;
+          if (!ca || x.done) return;
           const bc = PUMP_SDK.decodeBondingCurveNullable(sdkInfo(ca.data[0]));
           if (!bc) return;
           const r0 = x.r0 ?? R0, prog = bc.complete ? 1 : (r0 - Number(bc.realTokenReserves.toString())) / r0;
@@ -134,15 +134,33 @@ async function main() {
         });
       } catch (e) { console.error(`poll error: ${(e as Error).message}`); }
     });
+  };
+  let finished = false, fastPolls = 0;
+  const fastLane = (async () => {
+    if (!FAST_WIN) return;
+    while (!finished) {
+      const t = now();
+      const young = [...coins.values()].filter((x) => !x.done && t - x.t0 < FAST_WIN);
+      if (young.length) { await pollCoins(young); fastPolls++; }
+      await sleep(Math.max(50, FAST_S * 1000 - (now() - t) * 1000));
+    }
+  })();
+  while (true) {
+    const t = now();
+    if (t - startedAt > COLLECT_S) stream.stop();
+    const live = [...coins.values()].filter((x) => !x.done);
+    for (const x of live) if (t - x.t0 > FOLLOW_S) x.done = true;
+    await pollCoins(live.filter((x) => !x.done && t - x.t0 >= FAST_WIN)); // coins in the fast lane are polled there
     if (t - lastLog >= 60) {
       lastLog = t; save();
       const all = [...coins.values()];
-      console.log(`${new Date().toISOString().slice(11, 19)} creates=${c.creates} tracked=${c.tracked} live=${all.filter((x) => !x.done).length} complete=${all.filter((x) => x.completeAt !== null).length} mayhem=${c.mayhem} wsReconnects=${stream.reconnects} rpcCalls=${rpcCalls}`);
+      console.log(`${new Date().toISOString().slice(11, 19)} creates=${c.creates} tracked=${c.tracked} live=${all.filter((x) => !x.done).length} complete=${all.filter((x) => x.completeAt !== null).length} mayhem=${c.mayhem} wsReconnects=${stream.reconnects} rpcCalls=${rpcCalls}${FAST_WIN ? ` fastPolls=${fastPolls}` : ""}`);
     }
     const collecting = t - startedAt <= COLLECT_S;
     if ((!collecting && [...coins.values()].every((x) => x.done)) || t > hardStop) break;
     await sleep(Math.max(0, POLL_S * 1000 - (now() - t) * 1000));
   }
+  finished = true; await fastLane;
   save(true);
   console.log(`done: ${coins.size} coins → ${OUT}`);
   console.log(`rpc: ${poolSummary()}`);
