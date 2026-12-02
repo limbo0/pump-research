@@ -3,7 +3,7 @@
 //   npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]
 // --within round-2-5: search only among launches with a round dev buy (x.00) of 2–5 SOL (the rule that held), for a second condition.
 // Facts only: outcomes come from the ledger (ledger-core.ts `summarize`). The rule search itself is a selection, so its in-sample (earlier half)
-// rates are optimistic by construction; the later half is the honest number. Writes reports/launch-rules-<UTC ts>.md.
+// rates are optimistic by construction; the later half is the honest number. Writes reports/launch-rules-<IST ts>.md.
 //
 // A rule is one or two conditions on what is known and chosen at launch: dev buy size (contiguous bands), a round amount, other wallets buying
 // inside the create tx (a bundle), the deployer's / ticker's coins in the previous 60 min, hour, name features. Never anything seen after the
@@ -13,6 +13,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { closed, type FullLaunch, loadLaunches, wilson } from "./launches";
+import { istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, "min-n": { type: "string", default: "40" }, top: { type: "string", default: "20" },
@@ -45,7 +46,7 @@ conds.push({ dim: "round", label: "round dev buy (x.00 SOL)", test: round }, { d
 const UNKNOWN = new Set(["history unknown", "not recorded"]);
 const featDims: [string, (l: L) => string][] = [
   ["deployer's coins in the previous 60 min", (l) => l.f!.deployerBefore], ["ticker's coins in the previous 60 min", (l) => l.f!.tickerBefore],
-  ["hour (UTC)", (l) => l.f!.hourUtc], ["theme", (l) => l.f!.theme], ["script", (l) => l.f!.script], ["spam/test name", (l) => (l.f!.spam ? "yes" : "no")],
+  ["hour (IST)", (l) => l.f!.hourIst], ["theme", (l) => l.f!.theme], ["script", (l) => l.f!.script], ["spam/test name", (l) => (l.f!.spam ? "yes" : "no")],
   ["ticker from the name", (l) => (l.f!.tickerMatch ? "yes" : "no")], ["known memecoin ticker", (l) => (l.f!.knownTicker ? "yes" : "no")],
   ["metadata URI", (l) => l.f!.hasUri]];
 for (const [dim, fn] of featDims)
@@ -76,10 +77,10 @@ const out: string[] = [];
 const log = (s = "") => { console.log(s); out.push(s); };
 const pc = (x: number, d = 1) => (Number.isFinite(x) ? `${(x * 100).toFixed(d)}%` : "–");
 const ci = (k: number, n: number) => { if (!n) return "–"; const [lo, hi] = wilson(k, n); return `${pc(lo, 0)}–${pc(hi, 0)}`; };
-const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16) + "Z";
+const iso = (unix: number) => istTime(unix);
 const sx = (x: number) => (Number.isFinite(x) ? (x >= 0 ? "+" : "") + x.toFixed(3) : "–");
 
-log(`# Launch rules scored on real devs (on-chain facts) — ${new Date().toISOString().slice(0, 16)}Z`);
+log(`# Launch rules scored on real devs (on-chain facts) — ${istTime()}`);
 log();
 if (a.within) log(`Search **within round (x.00) dev buys of 2–5 SOL** only.`);
 log(`**${P.length} closed plain SOL launches without co-buyers in the create tx** (win or loss, from ${ledgerFiles.length} ledger file(s)), all wins: ${pc(wins(P) / P.length)}.`);
@@ -133,7 +134,7 @@ log(`${BUNDLES.length} closed plain SOL launches had other wallets buying inside
   + " not in it. The early-buyers report (\"bundles' whole result\") adds them where fetched.");
 
 if (!a["no-report"]) {
-  const ts = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+  const ts = istStamp();
   mkdirSync("reports", { recursive: true });
   writeFileSync(`reports/launch-rules-${ts}.md`, out.join("\n") + "\n");
   console.error(`→ reports/launch-rules-${ts}.md`);

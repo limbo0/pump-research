@@ -14,6 +14,7 @@ import { dirname } from "node:path";
 import { LogsStream, fetchPumpParams, mapLimit, poolSummary, publicOnly, rpc, rpcCalls, rpcHosts, rpcUrls, sdkInfo, sleep, wsUrls } from "./rpc";
 import { ataOf } from "./pda";
 import type { CoinRecord, RunFile } from "./types";
+import { istClock } from "./time";
 
 const MINT_AUTHORITY = "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM"; // Pump mint_authority PDA: every create mentions it
 const DEFAULT_PUBKEY = "11111111111111111111111111111111";
@@ -154,7 +155,7 @@ async function main() {
     if (t - lastLog >= 60) {
       lastLog = t; save();
       const all = [...coins.values()];
-      console.log(`${new Date().toISOString().slice(11, 19)} creates=${c.creates} tracked=${c.tracked} live=${all.filter((x) => !x.done).length} complete=${all.filter((x) => x.completeAt !== null).length} mayhem=${c.mayhem} wsReconnects=${stream.reconnects} rpcCalls=${rpcCalls}${FAST_WIN ? ` fastPolls=${fastPolls}` : ""}`);
+      console.log(`${istClock()} IST creates=${c.creates} tracked=${c.tracked} live=${all.filter((x) => !x.done).length} complete=${all.filter((x) => x.completeAt !== null).length} mayhem=${c.mayhem} wsReconnects=${stream.reconnects} rpcCalls=${rpcCalls}${FAST_WIN ? ` fastPolls=${fastPolls}` : ""}`);
     }
     const collecting = t - startedAt <= COLLECT_S;
     if ((!collecting && [...coins.values()].every((x) => x.done)) || t > hardStop) break;

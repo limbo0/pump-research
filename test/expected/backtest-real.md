@@ -7,9 +7,9 @@ Dev buy **like for like**: our dev buys exactly what each coin's real dev bought
 **140 coins** (skipped: 20 duplicate copies, 0 seen late, 0 not followed long enough, 67 other coin types, 32 below dev-buy filter).
 
 Runs:
-- test/fixtures/runs/all-types-sample.json.gz (2026-11-29T14:35Z, 77 creates, 77 tracked, 0 ws reconnects)
-- test/fixtures/runs/overlap-copy.json.gz (2026-11-29T05:40Z, 3016 creates, 806 tracked, 0 ws reconnects)
-- test/fixtures/runs/plain-sample.json.gz (2026-11-29T05:40Z, 3016 creates, 806 tracked, 0 ws reconnects)
+- test/fixtures/runs/all-types-sample.json.gz (2026-11-29 20:05 IST, 77 creates, 77 tracked, 0 ws reconnects)
+- test/fixtures/runs/overlap-copy.json.gz (2026-11-29 11:10 IST, 3016 creates, 806 tracked, 0 ws reconnects)
+- test/fixtures/runs/plain-sample.json.gz (2026-11-29 11:10 IST, 3016 creates, 806 tracked, 0 ws reconnects)
 
 ## Every coin type
 Peak = highest recorded curve progress (each coin's own starting reserves). Dev = the wallet that bought in the create tx (creator, or the deployer for holder-reward coins). Dev sold = its balance fell within 30 s.
@@ -108,11 +108,11 @@ What the deployer chose vs. what happened, from rules in `src/features.ts` (no A
 | Latin | 238 | 50.8% | 10.5% | 2.1% |
 | Latin + emoji | 1 | 0.0% | 0.0% | 0.0% |
 
-| hour (UTC) | coins | others ≥ bag | peak ≥50% | completed |
+| hour (IST) | coins | others ≥ bag | peak ≥50% | completed |
 |---|---|---|---|---|
-| 04–08 UTC | 130 | 44.6% | 12.3% | 2.3% |
-| 12–16 UTC | 77 | 59.7% | 9.1% | 2.6% |
-| 08–12 UTC | 32 | 53.1% | 6.3% | 0.0% |
+| 12–16 IST | 117 | 41.9% | 9.4% | 2.6% |
+| 20–24 IST | 77 | 59.7% | 9.1% | 2.6% |
+| 08–12 IST | 45 | 57.8% | 15.6% | 0.0% |
 
 | metadata URI | coins | others ≥ bag | peak ≥50% | completed |
 |---|---|---|---|---|

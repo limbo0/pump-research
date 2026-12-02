@@ -23,7 +23,7 @@ backtests them into a new report (simulation), builds the real-dev report from t
 
 ## 2. Compare with the previous report
 Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in this order:
-1. **Data volume:** coins, runs, hours of the day now covered (`hour (UTC)` table). More hours covered matters more than more coins from the same hours.
+1. **Data volume:** coins, runs, hours of the day now covered (`hour (IST)` table; reports before 2026-12-02 17:00 IST used UTC bands, 5:30 apart). More hours covered matters more than more coins from the same hours.
 2. **The goal metrics** (FINDINGS.md "How close we are to the goal"): share of launches where others' buying beat our bag; best strategy's P(profit); the hindsight ceiling
    (recompute only if the owner asks: the report doesn't print it).
 3. **Strategy ranking:** is the top strategy the same? Do the top 10's 90% CIs still overlap (then there is no winner, whatever the order)?

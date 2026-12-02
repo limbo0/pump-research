@@ -5,10 +5,11 @@
 // fitted on the earlier `--train` share of launches (by create time) and scored on the rest: log-loss and Brier against the base rate, AUC, a
 // calibration table, and against the one rule that held (round dev buy > 2 SOL). Then the model's P(win) for candidate launch plans.
 // Facts in, an estimate out: every P(win) here is a model estimate from other people's launches (their own selling), labelled so. Writes
-// reports/launch-model-<UTC ts>.md.
+// reports/launch-model-<IST ts>.md.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { closed, type FullLaunch, loadLaunches } from "./launches";
+import { istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, train: { type: "string", default: "0.7" }, l2: { type: "string", default: "1" },
@@ -30,7 +31,7 @@ const choices = (l: L, dev = devSol(l)): Rec => ({
   // Round only helps above ~2 SOL (1.00 SOL round launches win 18%, 3.00 SOL 88%): one level per side of 2 SOL.
   "dev buy": band(dev), "round amount": !isRound(dev) ? "no" : dev > 2 ? "yes, > 2 SOL" : "yes, ≤ 2 SOL",
   "deployer's coins in the previous 60 min": l.f!.deployerBefore, "ticker's coins in the previous 60 min": l.f!.tickerBefore,
-  "hour (UTC)": l.f!.hourUtc, "ticker from the name": l.f!.tickerMatch ? "yes" : "no", "spam/test name": l.f!.spam ? "yes" : "no",
+  "hour (IST)": l.f!.hourIst, "ticker from the name": l.f!.tickerMatch ? "yes" : "no", "spam/test name": l.f!.spam ? "yes" : "no",
   "metadata URI": l.f!.hasUri,
 });
 const dims = Object.keys(choices(P[0]));
@@ -87,8 +88,8 @@ const ys = te.map(y), pm = te.map((l) => predict(w, choices(l))), pb = te.map(()
 const out: string[] = [];
 const log = (s = "") => { console.log(s); out.push(s); };
 const pc = (x: number, d = 1) => (Number.isFinite(x) ? `${(x * 100).toFixed(d)}%` : "–");
-const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16) + "Z";
-log(`# Launch model: P(win | launch choices) (estimate from on-chain facts) — ${new Date().toISOString().slice(0, 16)}Z`);
+const iso = (unix: number) => istTime(unix);
+log(`# Launch model: P(win | launch choices) (estimate from on-chain facts) — ${istTime()}`);
 log();
 log(`**${P.length} closed plain SOL launches without co-buyers in the create tx** (${ledgerFiles.length} ledger files). Fitted on the earlier ${pc(TRAIN, 0)}`
   + ` (${tr.length}, before ${iso(cut)}), scored on the later ${te.length}. Logistic regression, L2 penalty ${L2}, ${cols.length} one-hot features of choices`);
@@ -123,6 +124,6 @@ for (const x of [1, 2, 2.5, 2.96, 3, 3.2, 4, 4.5, 5]) {
 }
 
 if (!a["no-report"]) {
-  const ts = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+  const ts = istStamp();
   mkdirSync("reports", { recursive: true }); writeFileSync(`reports/launch-model-${ts}.md`, out.join("\n") + "\n"); console.error(`→ reports/launch-model-${ts}.md`);
 }

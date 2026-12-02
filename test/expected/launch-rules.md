@@ -1,6 +1,6 @@
 
 **28 closed plain SOL launches without co-buyers in the create tx** (win or loss, from 2 ledger file(s)), all wins: 50.0%.
-Earlier half (choose): 14 launches created before 2026-11-29T05:59Z, win rate 42.9%. Later half (score): 14, win rate 57.1%.
+Earlier half (choose): 14 launches created before 2026-11-29 11:29 IST, win rate 42.9%. Later half (score): 14, win rate 57.1%.
 
 A rule = one or two choices a launcher makes **before** launching (dev buy size, a round amount, launching again within
 an hour, a ticker other coins used in the last hour, hour, name). Each launch's outcome is what its real dev got, with that dev's own selling: a rule says
@@ -17,13 +17,13 @@ and even it is one draw (a rule that holds on several later batches counts more)
 | # | rule | earlier: n | win rate | later: n | win rate (90% CI) | later, new deployers only: n | win rate | later: result per SOL spent | later: median first sell (s) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | dev buy > 1.5 SOL | 6 | 100.0% | 8 | 75.0% (46%–91%) | 6 | 66.7% | +0.537 | 3 |
-| 2 | dev buy > 1.5 SOL + hour (UTC): 04–08 UTC | 6 | 100.0% | 7 | 85.7% (55%–97%) | 5 | 80.0% | +0.617 | 2 |
+| 2 | dev buy > 1.5 SOL + hour (IST): 08–12 IST | 6 | 100.0% | 7 | 85.7% (55%–97%) | 5 | 80.0% | +0.617 | 2 |
 | 3 | dev buy > 1.5 SOL + ticker from the name: yes | 6 | 100.0% | 6 | 83.3% (50%–96%) | 4 | 75.0% | +0.673 | 3 |
 | 4 | dev buy 1.5–5 SOL | 5 | 100.0% | 7 | 71.4% (41%–90%) | 6 | 66.7% | +0.317 | 3 |
-| 5 | dev buy 1.5–5 SOL + hour (UTC): 04–08 UTC | 5 | 100.0% | 6 | 83.3% (50%–96%) | 5 | 80.0% | +0.381 | 3 |
+| 5 | dev buy 1.5–5 SOL + hour (IST): 08–12 IST | 5 | 100.0% | 6 | 83.3% (50%–96%) | 5 | 80.0% | +0.381 | 3 |
 | 6 | dev buy 1.5–5 SOL + ticker from the name: yes | 5 | 100.0% | 5 | 80.0% (44%–95%) | 4 | 75.0% | +0.420 | 3 |
 | 7 | dev buy > 2 SOL | 5 | 100.0% | 7 | 71.4% (41%–90%) | 5 | 60.0% | +0.544 | 3 |
-| 8 | dev buy > 2 SOL + hour (UTC): 04–08 UTC | 5 | 100.0% | 6 | 83.3% (50%–96%) | 4 | 75.0% | +0.632 | 3 |
+| 8 | dev buy > 2 SOL + hour (IST): 08–12 IST | 5 | 100.0% | 6 | 83.3% (50%–96%) | 4 | 75.0% | +0.632 | 3 |
 | 9 | dev buy > 2 SOL + ticker from the name: yes | 5 | 100.0% | 5 | 80.0% (44%–95%) | 3 | 66.7% | +0.696 | 3 |
 | 10 | dev buy > 2.5 SOL | 5 | 100.0% | 6 | 66.7% (35%–88%) | 4 | 50.0% | +0.588 | 4 |
 
@@ -46,8 +46,8 @@ and even it is one draw (a rule that holds on several later batches counts more)
 | dev buy 4–5 SOL | 4 | 100.0% (60%–100%) | 100.0% (4) | 0.0% (0) | +0.379 |
 | round dev buy (x.00 SOL) | 6 | 83.3% (50%–96%) | 100.0% (2) | 75.0% (4) | +0.748 |
 | dev buy not a round amount | 22 | 40.9% (26%–58%) | 33.3% (12) | 50.0% (10) | +0.338 |
-| hour (UTC): 04–08 UTC | 25 | 52.0% (36%–67%) | 42.9% (14) | 63.6% (11) | +0.568 |
-| hour (UTC): 12–16 UTC | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.011 |
+| hour (IST): 08–12 IST | 25 | 52.0% (36%–67%) | 42.9% (14) | 63.6% (11) | +0.568 |
+| hour (IST): 20–24 IST | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.011 |
 | theme: animal | 4 | 25.0% (6%–64%) | 0.0% (3) | 100.0% (1) | +0.611 |
 | theme: crypto/money | 5 | 100.0% (65%–100%) | 100.0% (3) | 100.0% (2) | +0.819 |
 | theme: no keyword | 17 | 41.2% (24%–61%) | 37.5% (8) | 44.4% (9) | +0.278 |

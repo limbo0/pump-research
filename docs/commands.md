@@ -88,7 +88,7 @@ See the section above. The commands below are its building blocks; use them on t
 ### `npm run collect` (RPC): record new coins yourself
 **Does:** watches mainnet for every new Pump coin (websocket), then polls each coin's curve and its dev's balance every 2 s for its first 2 minutes (the fast lane) and every 15 s after that. Writes `data/<start>.json`
 (snapshot every 60 s, and on Ctrl-C).
-**When:** to add data between the scheduled GitHub runs (Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00 UTC; each ~5 h).
+**When:** to add data between the scheduled GitHub runs (IST: Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30; each ~5 h).
 Keep the machine awake for the whole run (`npm run local -- collect` does that for you, and pushes). Ctrl-C saves the run as finished.
 **Options:** `--collect-min 180` (how long to discover new coins), `--follow-min 120` (how long to follow each coin), `--poll-sec 15`, `--fast-sec 2` / `--fast-min 2` (the fast lane; `--fast-sec 0` turns it off), `--out data/x.json`.
 For a quick smoke test: `--collect-min 5 --follow-min 5` (too short to be used by `refresh` or `push-data`).
@@ -104,7 +104,7 @@ Your checkout and branches are untouched (it uses a temporary worktree).
 **Does:** for each coin of the full runs in `./data`, fetches every transaction of the coin's own dev wallets for that coin (create, buys, sells, transfers)
 and stores them as facts in `data/ledgers/<run id>.json`. Incremental: a re-run asks only for newer transactions. Re-checks coins younger than 2 days,
 and coins whose dev still holds tokens (or moved them) up to 30 days. Prints the RPC call count (~4 per new coin).
-**When:** normally never by hand: the `ledger` GitHub workflow runs it after every collect run and daily at 12:00 UTC. Run it yourself only to get facts
+**When:** normally never by hand: the `ledger` GitHub workflow runs it after every collect run and daily at 17:30 IST. Run it yourself only to get facts
 sooner or to backfill; then `push-data` so the workflow and you share them.
 **Options:** `[run files…]` (default: the full runs in `./data`), `--since-days 2`, `--settle-days 30`, `--concurrency N` (default 8 per endpoint, 1 on the public RPC), `--limit N` (test on a few coins),
 `--max-minutes M` (stop taking new coins after M minutes and save; the next run continues),
@@ -209,8 +209,8 @@ Example: `npm run backtest -- data/20261129-0540.json.gz --dev-buy 2`.
 
 | Workflow | Runs | By hand | Writes |
 |---|---|---|---|
-| `collect` | daily at rotating UTC times (see above), ~5 h | **Run workflow** (choose minutes) | `runs/<id>.json.gz` on `data` |
-| `ledger` | after every `collect` run, daily at 12:00 UTC | **Run workflow**; `args` box for extra options, e.g. `--refetch` or `--limit 100` | `ledgers/<id>.json.gz` on `data` |
+| `collect` | daily at rotating times (see above), ~5 h | **Run workflow** (choose minutes) | `runs/<id>.json.gz` on `data` |
+| `ledger` | after every `collect` run, daily at 17:30 IST | **Run workflow**; `args` box for extra options, e.g. `--refetch` or `--limit 100` | `ledgers/<id>.json.gz` on `data` |
 | `early-buyers` | never on its own (RPC-heavy: the owner decides) | **Run workflow**; `args` box, default `--min-dev-sol 2 --max-dev-sol 5` | `early/<id>.json.gz` on `data` |
 
 All need the `SOLANA_RPC_URL` secret (`SOLANA_RPC_URL_2`, `_3`: optional extra endpoints that share the work). Step-by-step: `docs/github-actions.md`.
@@ -221,4 +221,4 @@ All need the `SOLANA_RPC_URL` secret (`SOLANA_RPC_URL_2`, `_3`: optional extra e
 2. When both are done: `/new-run` (or `npm run refresh`) → read the new `reports/`, `FINDINGS.md` gets updated.
 3. Optional, or when GitHub isn't running: `npm run local` at another time of day, then `/new-run`.
 4. Code changes: `npm run check` before each commit; `-- --update` only for intended result changes.
-5. Daily 12:00 UTC: `ledger` re-checks recent and still-open coins, so outcomes settle over the following days; the next `/new-run` picks them up.
+5. Daily 17:30 IST: `ledger` re-checks recent and still-open coins, so outcomes settle over the following days; the next `/new-run` picks them up.

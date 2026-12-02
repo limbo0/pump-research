@@ -43,7 +43,7 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   (x.00) 86.8% on the later half (205), 83% for new deployers; round 2–5 SOL launches draw fast buying 72% vs 53%. Simulation (`--amount round`, 1 poll late):
   "sell immediately" 87.5% for round 2–5 SOL vs 82.3% other amounts (`reports/20261202-0711-real-*-delay1.md`). Collector fast lane (2 s polls, first 2 min).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
-- Schedule (UTC): Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00; each ~5 h.
+- Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
 ## Stack
 Node 24 + TypeScript via `tsx`. **CommonJS — do NOT add `"type": "module"`** (pump-sdk's ESM build crashes on anchor's BN export).
@@ -135,7 +135,7 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   **known at launch:** ticker used in the previous 60 min (`tickerBefore`), deployer's coins in the previous 60 min (`deployerBefore`; both "history unknown"
   when the data doesn't cover that hour), known-memecoin ticker; **hindsight** (they count later coins, e.g. copycats of a coin that pumped; describe only,
   never use in a launch rule): ticker reuse within ±60 min, trend role (first with the ticker or follower), deployer's coin count and rank. Also:
-  spam/test name, ticker derived from name, keyword theme, script, hour (UTC), metadata URI. The backtest's "By deployment feature" tables compare them on
+  spam/test name, ticker derived from name, keyword theme, script, hour (IST, 4-hour bands; `hourIst`), metadata URI. The backtest's "By deployment feature" tables compare them on
   every coin type, with "others ≥ bag" (others' net buying ever exceeded our bag, so a win was possible at all). Keyword lists are small on purpose: extend them from the data.
 - **Strategies:** catalogue of the 12 families and building blocks, with the best result of each so far: `docs/strategies.md`.
 - **Playbook** (`docs/playbook.md`): the current answer to "how does a deployer become profitable" (best deployers and what they do, best sell plans,
@@ -200,7 +200,7 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 - Run file (`src/types.ts`, `version: 1`): `run` (times, rpc host, ws gaps/reconnects, counts), `params` (Global + fee-tier snapshot),
   `coins[]` (mint, creator, t0, seenAt, dev buy, `samples: [t, progress, devBalance]`, peak, completeAt, plus the type and deployer fields above;
   all optional fields are missing in older files).
-- GitHub Actions (`.github/workflows/collect.yml`) runs daily at rotating UTC times (one cron per weekday), 180 + 120 min,
+- GitHub Actions (`.github/workflows/collect.yml`) runs daily at rotating times (one cron per weekday, written in UTC as GitHub requires; IST in the schedule above), 180 + 120 min,
   and commits `runs/YYYYMMDD-HHMM.json.gz` to the **`data` branch** (+ a 30-day artifact backup). `data/` is gitignored on main.
   Step-by-step walkthrough of a run: `docs/github-actions.md` (keep it in sync when the workflow or collector changes).
 - **Local runs** (owner's own terminal, any time, e.g. when Actions isn't running): `npm run local` (collect → push → ledger → push), or by hand `npm run collect` writes `data/<start>.json`, then `npm run push-data` (needs the owner's SSH key)
@@ -208,7 +208,7 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
   only the minutes it ran, `discoveryMin` in `src/runs.ts`), and refuses a file whose run info holds a URL or key.
   **Overlapping runs record the same coins:** the backtest keeps one copy per mint (full window first, then seen soonest, then most samples) and reports the duplicates it dropped.
 - **Ledgers:** `ledgers/<run id>.json.gz` on the `data` branch (run id = run file name without `local-`), written by `.github/workflows/ledger.yml`
-  (after every collect run, daily at 12:00 UTC for coins < 2 days old or still open < 30 days, and by hand; needs RPCs with history) or by the owner's
+  (after every collect run, daily at 17:30 IST (12:00 UTC) for coins < 2 days old or still open < 30 days, and by hand; needs RPCs with history) or by the owner's
   `npm run ledger` + `npm run push-data`. Incremental: each token account keeps its newest fetched signature. Copies are merged per coin, the most recently checked wins,
   so pushes never replace newer facts. `npm run fetch-data` copies them to `data/ledgers/`. `data/deployers.json` is derived: rebuilt by every `npm run deployers`, never edited.
 - **Early-buyer files:** `early/<run id>.json.gz` on the `data` branch, from `npm run early-buyers` + `npm run push-data` or the manual `early-buyers` workflow;
@@ -236,5 +236,9 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 - **Facts vs simulation (owner, 2026-11-30):** findings about real devs come only from on-chain facts (the ledger). Never present an estimate as a fact:
   unknowns get their own status (open, moved, unresolved), and anything simulated (the backtest) or estimated is labelled as such.
 - Repo is **public**: no secrets, no personal data in commits or reports.
+- **Times are India Standard Time (IST, UTC+05:30; owner, 2026-12-02)** in everything people read: reports (titles, file names, hour and day tables), logs, docs,
+  `docs/log.md` and `docs/owner-needs.md`. Use `src/time.ts` (`istTime`, `istStamp`, `istDay`, `istHour`, `istClock`). Unchanged on purpose: stored data (unix
+  seconds; ISO UTC in machine-read JSON), run ids (`runs/YYYYMMDD-HHMM` = UTC collector start, the key of ledgers and early files on `data`), GitHub cron
+  lines (UTC only). Entries written before 2026-12-02 17:00 IST say UTC and stay as written.
 
 

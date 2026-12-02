@@ -17,6 +17,7 @@ import { type LedgerFile, summarize } from "./ledger-core";
 import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
 import { applyBudgets } from "./rpc-usage";
 import { readJson } from "./runs";
+import { istDay, istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   ledgers: { type: "string", multiple: true, default: ["data/ledgers"] }, "bots-dir": { type: "string", default: "data/bots" },
@@ -103,7 +104,7 @@ function report() {
   const ledger = new Map<string, LedgerFile["coins"][number]>();
   for (const f of a.ledgers!.flatMap(walk).sort()) for (const c of readJson<LedgerFile>(f).coins) { const o = ledger.get(c.mint); if (!o || c.checkedAt > o.checkedAt) ledger.set(c.mint, c); }
 
-  log(`# Early-buying bots (on-chain facts) — ${new Date().toISOString().slice(0, 16)}Z`);
+  log(`# Early-buying bots (on-chain facts) — ${istTime()}`);
   log();
   log(`**${bots.size} bots** in ${coins.size} early-buyer coins. A bot here = a wallet that bought in the first seconds of ≥ ${MIN_COINS} coins of ≥ ${MIN_DEP}`);
   log("different deployers and was never linked to a deployer (bought in a create tx, signed/paid by or funded by dev wallets). That behaviour, buying");
@@ -208,10 +209,10 @@ function report() {
     }
     // Drift: the round effect per day of creation (real devs, closed, no linked buyer, 2–5 SOL).
     log(); log("## The round-amount effect by day (real devs, closed, no linked early buyer, 2–5 SOL)"); log();
-    log("| created (UTC day) | round: launches | win rate | other: launches | win rate |"); log("|---|---|---|---|---|");
-    const days = [...new Set(games.map((g) => new Date(g.c.createTime * 1000).toISOString().slice(0, 10)))].sort();
+    log("| created (IST day) | round: launches | win rate | other: launches | win rate |"); log("|---|---|---|---|---|");
+    const days = [...new Set(games.map((g) => istDay(g.c.createTime)))].sort();
     for (const d of days) {
-      const gs = games.filter((g) => g.c.devSol0 > 2 && g.c.devSol0 <= 5 && new Date(g.c.createTime * 1000).toISOString().slice(0, 10) === d);
+      const gs = games.filter((g) => g.c.devSol0 > 2 && g.c.devSol0 <= 5 && istDay(g.c.createTime) === d);
       const r = gs.filter((g) => isRound(g.c.devSol0)), o = gs.filter((g) => !isRound(g.c.devSol0)), w = (x: G[]) => x.length ? pc(x.filter((g) => g.l.status === "win").length / x.length) : "–";
       if (gs.length) log(`| ${d} | ${r.length} | ${w(r)} | ${o.length} | ${w(o)} |`);
     }
@@ -226,7 +227,7 @@ function report() {
   else { log("| funder | bots | coins entered |"); log("|---|---|---|"); for (const [f, ws] of ops.slice(0, 15)) log(`| ${short(f)} | ${ws.size} | ${[...ws].reduce((s, w) => s + bots.get(w)!.length, 0)} |`); }
 
   if (!a["no-report"]) {
-    const ts = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+    const ts = istStamp();
     mkdirSync("reports", { recursive: true }); writeFileSync(`reports/bots-${ts}.md`, out.join("\n") + "\n"); console.error(`→ reports/bots-${ts}.md`);
   }
 }

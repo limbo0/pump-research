@@ -4,7 +4,7 @@
 // --fill-delay N: every sell is filled at the price of the poll N later (execution time; default 0 = at the poll that decided it).
 // --dev-buy real: "like for like": our dev buys exactly what each coin's real dev bought in the create tx (same tokens, same SOL + fees), so the replaced
 // bag equals the real one and other traders' recorded trading stays consistent with the bag they saw. Results are per 1 SOL spent. Coins without a dev buy are skipped.
-// Default input: ./data (fetch with `npm run fetch-data`). Writes reports/<UTC timestamp>.md.
+// Default input: ./data (fetch with `npm run fetch-data`). Writes reports/<IST timestamp>.md.
 import { parseArgs } from "node:util";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -14,6 +14,7 @@ import { creatorFeeLowerBound, replay } from "./engine";
 import { allStrategies, FAMILIES } from "./strategies";
 import type { CoinRecord, RunFile } from "./types";
 import { type Features, computeFeatures } from "./features";
+import { istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-dev-sol": { type: "string" }, "max-lag": { type: "string", default: "30" },
@@ -51,7 +52,7 @@ for (const f of files) {
   const bag0 = Number(curve.firstBuyTokens(BigInt(Math.round(DEV_BUY * 1e9))));
   bagFrac = bag0 / Number(rf.params.initialRealTokenReserves);
   const end = rf.run.endedAt ?? Math.max(...rf.coins.map((c) => c.t0 + (c.samples.at(-1)?.[0] ?? 0)));
-  runs.push(`${f} (${new Date(rf.run.startedAt * 1000).toISOString().slice(0, 16)}Z, ${rf.run.counts.creates} creates, ${rf.run.counts.tracked} tracked, ${rf.run.wsReconnects} ws reconnects)`);
+  runs.push(`${f} (${istTime(rf.run.startedAt)}, ${rf.run.counts.creates} creates, ${rf.run.counts.tracked} tracked, ${rf.run.wsReconnects} ws reconnects)`);
   for (const coin of rf.coins) {
     coin.r0 ??= Number(rf.params.initialRealTokenReserves); // older files: plain coins at Global reserves
     const fullWindow = coin.completeAt !== null || end - coin.t0 >= rf.run.followMin * 60 * 0.9;
@@ -79,7 +80,7 @@ const pc = (x: number, d = 1) => `${(x * 100).toFixed(d)}%`;
 const f3 = (x: number) => x.toFixed(3);
 const q = (xs: number[], f: number) => { const s = [...xs].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * f))]; };
 
-log(`# Dev sell-strategy backtest — ${new Date().toISOString().slice(0, 16)}Z`);
+log(`# Dev sell-strategy backtest — ${istTime()}`);
 log();
 log("**Simulation, not facts.** Our dev replaces each coin's real dev in the recorded curve history. Assumes: other traders don't react to our sells,");
 log("prices are known only at the ~15 s polls, and the recorded market still includes others' reactions to the real dev's sells. What real devs actually");
@@ -136,7 +137,7 @@ log("Runs:"); for (const r of runs) log(`- ${r}`);
   table("ticker from name", (f) => f.tickerMatch ? "ticker matches name" : "ticker unrelated");
   table("theme (keywords)", (f) => f.theme);
   table("script", (f) => f.script);
-  table("hour (UTC)", (f) => f.hourUtc);
+  table("hour (IST)", (f) => f.hourIst);
   table("metadata URI", (f) => f.hasUri);
 }
 if (!items.length) process.exit(0);
@@ -248,7 +249,7 @@ if (items.length >= 40) {
 if (!a["no-report"]) {
   mkdirSync("reports", { recursive: true });
   // Like-for-like reports get a "-real" suffix; a second report in the same minute gets "-2", "-3", … instead of overwriting the first.
-  const base = `reports/${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}${REAL ? "-real" : ""}`;
+  const base = `reports/${istStamp()}${REAL ? "-real" : ""}`;
   let p = `${base}.md`; for (let k = 2; existsSync(p); k++) p = `${base}-${k}.md`;
   writeFileSync(p, out.join("\n") + "\n");
   console.log(`\nreport → ${p}`);

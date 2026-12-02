@@ -55,7 +55,7 @@ If bots lose more on round-amount coins, a learning bot should stop favouring th
 
 ## The round-amount effect by day (real devs, closed, no linked early buyer, 2–5 SOL)
 
-| created (UTC day) | round: launches | win rate | other: launches | win rate |
+| created (IST day) | round: launches | win rate | other: launches | win rate |
 |---|---|---|---|---|
 | 2026-11-29 | 1 | 0.0% | 2 | 50.0% |
 

@@ -15,10 +15,11 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { copied, copyRuns, fetchDataBranch } from "./fetch-data";
 import { pickFullRuns } from "./runs";
+import { istTime } from "./time";
 
 const { values: a } = parseArgs({ strict: true, options: { "no-fetch": { type: "boolean", default: false }, "min-collect": { type: "string", default: "30" } } });
 const STATE = "data/.refresh-state.json";
-const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).replace("T", " ");
+const iso = (unix: number) => istTime(unix);
 
 // 1. Fetch
 if (!a["no-fetch"]) {
@@ -31,7 +32,7 @@ const { runs, skipped } = pickFullRuns("data", Number(a["min-collect"]));
 
 // 3. Health
 console.log(`\n## Runs (${runs.length} full)\n`);
-console.log("| file | start (UTC) | hours | rpc host | ws gaps / reconnects | creates | tracked | completed | flags |");
+console.log("| file | start (IST) | hours | rpc host | ws gaps / reconnects | creates | tracked | completed | flags |");
 console.log("|---|---|---|---|---|---|---|---|---|");
 let problems = 0;
 for (const { file, rf } of runs) {

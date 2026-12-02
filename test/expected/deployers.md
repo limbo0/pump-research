@@ -1,5 +1,5 @@
 
-**57 launches** from 2 ledger file(s); created 2026-11-29T05:40Z – 2026-11-29T14:36Z; last checked 2026-11-30T05:08Z – 2026-11-30T11:07Z.
+**57 launches** from 2 ledger file(s); created 2026-11-29 11:10 IST – 2026-11-29 20:06 IST; last checked 2026-11-30 10:38 IST – 2026-11-30 16:37 IST.
 
 Facts only: each launch is the dev wallets' (creator, deployer, the wallet that bought) own transactions for that coin, from finalized transactions
 (balances before/after and the Pump program's event logs; signatures in the ledger files). **Result** = the dev wallets' SOL change across them:
@@ -70,8 +70,8 @@ Features marked *hindsight* count coins created after the launch (e.g. copycats 
 | deployer's coins in the data (*hindsight*) | 1 coin | 26 | 12 | 46.2% | -0.000 |
 | deployer's coins in the data (*hindsight*) | 2–4 coins | 14 | 8 | 57.1% | 0.346 |
 | deployer's coins in the data (*hindsight*) | 5+ coins | 9 | 5 | 55.6% | 0.060 |
-| hour (UTC) | 04–08 UTC | 25 | 13 | 52.0% | 0.173 |
-| hour (UTC) | 12–16 UTC | 24 | 12 | 50.0% | 0.004 |
+| hour (IST) | 08–12 IST | 25 | 13 | 52.0% | 0.173 |
+| hour (IST) | 20–24 IST | 24 | 12 | 50.0% | 0.004 |
 | theme | no keyword | 34 | 16 | 47.1% | -0.000 |
 | theme | animal | 7 | 2 | 28.6% | -0.010 |
 | theme | crypto/money | 6 | 6 | 100.0% | 2.444 |

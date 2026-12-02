@@ -17,7 +17,7 @@ flowchart LR
 
 | Trigger | When | Window |
 |---|---|---|
-| **Schedule** (cron) | One run per day at a different UTC time, so a week covers every time of day: Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00 | 180 min discovery + 120 min follow |
+| **Schedule** (cron) | One run per day at a different time, so a week covers every time of day (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (crons in UTC: Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00) | 180 min discovery + 120 min follow |
 | **Manual** (`workflow_dispatch`) | Actions tab → *collect* → *Run workflow*, or `gh workflow run collect.yml -f collect_min=180 -f follow_min=120` | Whatever you enter (defaults 180 / 120) |
 
 - GitHub runs scheduled workflows from the **default branch (`main`) as pushed to GitHub**. Local commits and edits have no effect until they're pushed.
@@ -93,7 +93,7 @@ This way every coin gets the same 2-hour history, including the ones found at th
 
 ## 4. Saving the data (runs even if Collect failed or was cancelled)
 1. If there's no `data/run.json` at all, it logs `no data file` and stops.
-2. Names the file after the collector's **start time** in UTC: `runs/20261129-0540.json.gz`.
+2. Names the file after the collector's **start time** in UTC (run ids stay UTC: they key the ledgers; everything people read is IST): `runs/20261129-0540.json.gz`.
 3. Compresses it (`gzip -9`). A 5-hour run is about 260 KB.
 4. Checks out the `data` branch in a separate folder (the first run ever creates it as an empty branch), adds the file,
    and commits as `github-actions[bot]` with message `data: runs/….json.gz`, then pushes.
@@ -112,7 +112,7 @@ Runs that overlapped in time (a local run during a GitHub run) record the same c
 
 ## 6. The ledger workflow (`.github/workflows/ledger.yml`): what real devs actually did
 A second, separate workflow turns each run into on-chain facts about the real devs (see CLAUDE.md → Real-dev ledger).
-1. **Triggers:** when a `collect` run completes (also a failed one), daily at 12:00 UTC, or by hand (**Actions → ledger → Run workflow**;
+1. **Triggers:** when a `collect` run completes (also a failed one), daily at 17:30 IST (12:00 UTC), or by hand (**Actions → ledger → Run workflow**;
    the optional `args` box passes extra options, e.g. `--refetch` after a parser change, or `--limit 100` for a test).
    `concurrency: ledger` lets one run at a time; it doesn't block `collect`.
 2. **Steps:** checkout, Node 24, `npm ci`, `npm run fetch-data` (all runs and existing ledgers from `data`), then

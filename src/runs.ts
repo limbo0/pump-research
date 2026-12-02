@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { RunFile } from "./types";
+import { istTime } from "./time";
 
 /** Reads a .json or .json.gz file. */
 export function readJson<T = unknown>(file: string): T {
@@ -18,7 +19,7 @@ export const discoveryMin = (r: RunFile["run"]) =>
   r.endedAt === null ? r.collectMin : Math.min(r.collectMin, Math.floor((r.endedAt - r.startedAt) / 60));
 
 export interface PickedRun { file: string; rf: RunFile }
-const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).replace("T", " ");
+const iso = (unix: number) => istTime(unix);
 
 /** Full runs in `dir`: v1, >= minCollect minutes of discovery, finished; one entry per run (a local .json and its pushed local-*.json.gz are the same run). */
 export function pickFullRuns(dir = "data", minCollect = 30): { runs: PickedRun[]; skipped: string[] } {
@@ -30,7 +31,7 @@ export function pickFullRuns(dir = "data", minCollect = 30): { runs: PickedRun[]
     try { rf = readJson<RunFile>(file); } catch { skipped.push(`${file}: unreadable`); continue; }
     if (rf.version !== 1 || !rf.run || !Array.isArray(rf.coins)) { skipped.push(`${file}: not a v1 run file`); continue; }
     if (discoveryMin(rf.run) < minCollect) { skipped.push(`${file}: test run or stopped early (${discoveryMin(rf.run)} min discovery)`); continue; }
-    if (rf.run.endedAt === null) { skipped.push(`${file}: unfinished (still recording, or crashed) — started ${iso(rf.run.startedAt)} UTC, ${rf.coins.length} coins so far`); continue; }
+    if (rf.run.endedAt === null) { skipped.push(`${file}: unfinished (still recording, or crashed) — started ${iso(rf.run.startedAt)}, ${rf.coins.length} coins so far`); continue; }
     const twin = seenStart.get(rf.run.startedAt);
     if (twin) { skipped.push(`${file}: same run as ${twin}`); continue; }
     seenStart.set(rf.run.startedAt, file);

@@ -1,13 +1,14 @@
 // `npm run early-report`: who the early buyers are, and what that means for the real devs' wins (on-chain facts, offline, deterministic).
 //   npm run early-report -- [early files/dirs] [--ledgers data/ledgers]… [--no-report]
 // Default input: data/early (from `npm run early-buyers`, or the data branch via `npm run fetch-data`). Ledgers add each coin's real outcome.
-// Writes reports/early-<UTC ts>.md. Labels come from early-core.ts `labelBuyers`; nothing is estimated or simulated here.
+// Writes reports/early-<IST ts>.md. Labels come from early-core.ts `labelBuyers`; nothing is estimated or simulated here.
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type EarlyCoin, type EarlyFile, LABELS, LINKED, type Label, labelBuyers, othersBuying, operatorWallets } from "./early-core";
 import { type Launch, type LedgerFile, summarize } from "./ledger-core";
 import { readJson } from "./runs";
+import { istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   ledgers: { type: "string", multiple: true, default: ["data/ledgers"] }, "no-report": { type: "boolean", default: false },
@@ -51,7 +52,7 @@ const rows: Row[] = ok.map((c) => {
 });
 const closed = (r: Row) => r.launch && (r.launch.status === "win" || r.launch.status === "loss");
 
-log(`# Early buyers (on-chain facts) — ${new Date().toISOString().slice(0, 16)}Z`);
+log(`# Early buyers (on-chain facts) — ${istTime()}`);
 log();
 log(`**${all.length} coins** from ${files.length} file(s), window: the first ${windowSec} s after the create tx. Every Pump trade of each coin in that window comes from`);
 log("the bonding curve's own transactions; for the largest other buyers, who last sent them SOL before their buy (one hop, the newest few transactions).");
@@ -176,7 +177,7 @@ log(); log(`Checked unlinked buyers: ${checked.length}; **fresh wallets** (< 5 t
   + ` ${pc(fresh.reduce((s, x) => s + x.sol, 0) / Math.max(1, checked.reduce((s, x) => s + x.sol, 0)))} of their SOL. A fresh wallet buying in the first seconds is typical of a bundle wallet.`);
 
 if (!a["no-report"]) {
-  const ts = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+  const ts = istStamp();
   mkdirSync("reports", { recursive: true });
   writeFileSync(`reports/early-${ts}.md`, out.join("\n") + "\n");
   console.error(`→ reports/early-${ts}.md`);

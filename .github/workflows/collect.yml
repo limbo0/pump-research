@@ -11,14 +11,14 @@ on:
         description: "Minutes to follow each coin after its creation"
         default: "120"
   schedule:
-    # One run per weekday at rotating UTC times, so a week covers every time of day.
-    - cron: "30 2 * * 1"   # Mon 02:30 (after Sunday's 21:00 run, which lasts ~5 h)
-    - cron: "30 3 * * 2"   # Tue 03:30
-    - cron: "0 7 * * 3"    # Wed 07:00
-    - cron: "30 10 * * 4"  # Thu 10:30
-    - cron: "0 14 * * 5"   # Fri 14:00
-    - cron: "30 17 * * 6"  # Sat 17:30
-    - cron: "0 21 * * 0"   # Sun 21:00
+    # One run per weekday at rotating times, so a week covers every time of day. Cron is UTC; the project reads IST (UTC+05:30).
+    - cron: "30 2 * * 1"   # Mon 02:30 UTC = 08:00 IST (after Sunday's run, which lasts ~5 h)
+    - cron: "30 3 * * 2"   # Tue 03:30 UTC = 09:00 IST
+    - cron: "0 7 * * 3"    # Wed 07:00 UTC = 12:30 IST
+    - cron: "30 10 * * 4"  # Thu 10:30 UTC = 16:00 IST
+    - cron: "0 14 * * 5"   # Fri 14:00 UTC = 19:30 IST
+    - cron: "30 17 * * 6"  # Sat 17:30 UTC = 23:00 IST
+    - cron: "0 21 * * 0"   # Sun 21:00 UTC = Mon 02:30 IST
 
 permissions:
   contents: write   # push run files to the `data` branch

@@ -7,7 +7,7 @@ on:
     workflows: [collect]      # after every collector run (also a failed one: it may have saved a partial run)
     types: [completed]
   schedule:
-    - cron: "0 12 * * *"      # daily: re-check coins younger than 2 days, and coins still open (dev holding) up to 30 days
+    - cron: "0 12 * * *"      # daily (12:00 UTC = 17:30 IST): re-check coins younger than 2 days, and coins still open (dev holding) up to 30 days
   workflow_dispatch:
     inputs:
       args:

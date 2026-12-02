@@ -1,13 +1,14 @@
 // `npm run deployers`: what real devs won and lost, from the on-chain ledger (offline, deterministic).
 //   npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]
 // Default input: data/ledgers (fetch: `npm run fetch-data`; extend: `npm run ledger`). Run files (--runs, file or dir, repeatable) add
-// each coin's type, name and launch features. Writes reports/deployers-<UTC ts>.md and data/deployers.json, both rebuilt from the facts every time.
+// each coin's type, name and launch features. Writes reports/deployers-<IST ts>.md and data/deployers.json, both rebuilt from the facts every time.
 // Facts only: outcomes come from ledger-core.ts `summarize` (balances and Pump event logs); nothing is estimated or simulated here.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Features } from "./features";
 import { FAILED_FETCH_MAX, type Launch, PUMP_PROGRAM, tradeNet } from "./ledger-core";
 import { closed, loadLaunches, wilson as wilsonCI } from "./launches";
+import { istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, "min-launches": { type: "string", default: "3" },
@@ -27,9 +28,9 @@ const q = (xs: number[], f: number) => { if (!xs.length) return NaN; const s = [
 const med = (xs: number[]) => q(xs, 0.5);
 const short = (addr: string) => `${addr.slice(0, 4)}…${addr.slice(-4)}`;
 const STATUSES = ["win", "loss", "open", "moved", "no trade", "unresolved", "skipped"] as const;
-const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16) + "Z";
+const iso = (unix: number) => istTime(unix);
 
-log(`# Real devs: wins and losses (on-chain facts) — ${new Date().toISOString().slice(0, 16)}Z`);
+log(`# Real devs: wins and losses (on-chain facts) — ${istTime()}`);
 log();
 log(`**${launches.length} launches** from ${ledgerFiles.length} ledger file(s); created ${iso(Math.min(...launches.map((l) => l.t0)))} – ${iso(Math.max(...launches.map((l) => l.t0)))};`
   + ` last checked ${iso(Math.min(...launches.map((l) => l.checkedAt)))} – ${iso(Math.max(...launches.map((l) => l.checkedAt)))}.`);
@@ -81,7 +82,7 @@ const dims: [string, (f: Features) => string][] = [["dev buy", (f) => f.devBuy],
   ["ticker in the previous 60 min (known at launch)", (f) => f.tickerBefore], ["deployer's coins in the previous 60 min (known at launch)", (f) => f.deployerBefore],
   ["ticker reuse ±60 min (*hindsight*)", (f) => f.tickerReuse], ["trend role (*hindsight*)", (f) => f.trendRole],
   ["ticker from the name", (f) => (f.tickerMatch ? "yes" : "no")], ["spam/test name", (f) => (f.spam ? "yes" : "no")], ["deployer's coins in the data (*hindsight*)", (f) => f.deployerCoins],
-  ["hour (UTC)", (f) => f.hourUtc], ["theme", (f) => f.theme]];
+  ["hour (IST)", (f) => f.hourIst], ["theme", (f) => f.theme]];
 log(); log("| feature | value | closed | wins | win rate | median result (SOL) |"); log("|---|---|---|---|---|---|");
 for (const [dim, fn] of dims) {
   const groups = new Map<string, typeof C>();
@@ -215,7 +216,7 @@ log(`Formula check (clean txs with one dev trade, sent straight to Pump: exact w
 for (const l of launches.filter((x) => x.status === "unresolved").slice(0, 10)) log(`- ${short(l.mint)}: ${l.reason}`);
 
 if (!a["no-report"]) {
-  const ts = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+  const ts = istStamp();
   mkdirSync("reports", { recursive: true });
   writeFileSync(`reports/deployers-${ts}.md`, out.join("\n") + "\n");
   mkdirSync("data", { recursive: true });

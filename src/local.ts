@@ -11,6 +11,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { publicOnly, rpcHosts, rpcUrls } from "./rpc";
+import { istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "collect-min": { type: "string", default: "180" }, "follow-min": { type: "string", default: "120" },
@@ -22,7 +23,7 @@ if (!["all", "collect", "ledger"].includes(mode) || positionals.length > 1) {
 }
 const doCollect = mode !== "ledger", doLedger = mode !== "collect", push = !a["no-push"];
 const has = (cmd: string) => spawnSync("sh", ["-c", `command -v ${cmd}`], { stdio: "ignore" }).status === 0;
-const hhmm = (ms: number) => new Date(ms).toISOString().slice(11, 16) + " UTC";
+const hhmm = (ms: number) => istTime(ms / 1000).slice(11);
 
 let interrupts = 0, lastInt = 0;
 process.on("SIGINT", () => { // the child gets the same Ctrl-C: the collector saves and exits, then the next steps run
@@ -34,7 +35,7 @@ process.on("SIGINT", () => { // the child gets the same Ctrl-C: the collector sa
 });
 
 function step(title: string, cmd: string, args: string[]): Promise<boolean> {
-  console.log(`\n=== ${title} (${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC)`);
+  console.log(`\n=== ${title} (${istTime()})`);
   return new Promise((resolve) => {
     const p = spawn(cmd, args, { stdio: "inherit" });
     p.on("error", (e) => { console.error(`local: ${e.message}`); resolve(false); });
@@ -50,7 +51,7 @@ function preflight() {
     const r = spawnSync("gh", ["run", "list", "-L", "20", "--json", "workflowName,status,createdAt,url"], { encoding: "utf8" });
     if (r.status === 0) {
       const busy = (JSON.parse(r.stdout) as any[]).filter((x) => ["collect", "ledger"].includes(x.workflowName) && ["in_progress", "queued"].includes(x.status));
-      for (const x of busy) console.log(`  ! GitHub ${x.workflowName} is ${x.status} (started ${x.createdAt.slice(0, 16).replace("T", " ")} UTC): fine to overlap`
+      for (const x of busy) console.log(`  ! GitHub ${x.workflowName} is ${x.status} (started ${istTime(Date.parse(x.createdAt) / 1000)}): fine to overlap`
         + ` (duplicate coins are dropped, ledgers merge per coin), just double work. ${x.url}`);
       if (!busy.length) console.log("  GitHub: no collect or ledger run in progress");
     } else console.log("  (couldn't ask GitHub for running workflows: `gh auth login` to enable this check)");

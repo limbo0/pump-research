@@ -2,6 +2,7 @@
 // They describe what the deployer chose (name, ticker, buy size, timing, how often they launch) so the backtest can compare
 // how each kind of launch did. Keyword lists are deliberately small and editable; extend them as patterns show up in the data.
 import type { CoinRecord } from "./types";
+import { istHour } from "./time";
 
 /** Tickers of well-known memecoins; a new coin reusing one is a copycat. Uppercase, letters/digits only. */
 export const KNOWN_TICKERS = new Set(["PEPE", "DOGE", "SHIB", "BONK", "WIF", "POPCAT", "MEW", "BOME", "FLOKI", "BRETT", "TRUMP", "MELANIA",
@@ -78,7 +79,7 @@ export interface Features {
   // Known at launch (only coins created in the 60 min BEFORE this one; "history unknown" when the data doesn't cover that hour, e.g. a run's first hour).
   tickerBefore: string;   // coins with the same ticker in the previous 60 min
   deployerBefore: string; // coins this deployer launched in the previous 60 min
-  devBuy: string; hourUtc: string; hasUri: string;
+  devBuy: string; hourIst: string; hasUri: string;
 }
 
 /** Features for every coin; tickerReuse and deployer counts look at all coins passed in (all types, all runs). */
@@ -99,7 +100,7 @@ export function computeFeatures(coins: CoinRecord[]): Map<string, Features> {
     const near = (byTicker.get(t) ?? []).filter((x) => Math.abs(x.t0 - c.t0) <= 3600);
     const others = near.length - 1;
     const dep = byDeployer.get(c.deployer ?? c.creator)!;
-    const h = new Date(c.t0 * 1000).getUTCHours();
+    const h = istHour(c.t0);
     out.set(c.mint, {
       theme: theme(c.name, c.symbol), script: script(c.name), spam: looksSpam(c.name, c.symbol), tickerMatch: tickerMatches(c.name, c.symbol),
       knownTicker: KNOWN_TICKERS.has(t),
@@ -110,7 +111,7 @@ export function computeFeatures(coins: CoinRecord[]): Map<string, Features> {
       tickerBefore: !covered(c.t0) ? "history unknown" : ((n) => n === 0 ? "new ticker" : n <= 4 ? "1–4 before" : "5+ before")(before(byTicker.get(t) ?? [], c)),
       deployerBefore: !covered(c.t0) ? "history unknown" : ((n) => n === 0 ? "none before" : n <= 3 ? "1–3 before" : "4+ before")(before(dep, c)),
       devBuy: devBuyBucket(c),
-      hourUtc: `${String(Math.floor(h / 4) * 4).padStart(2, "0")}–${String(Math.floor(h / 4) * 4 + 4).padStart(2, "0")} UTC`,
+      hourIst: `${String(Math.floor(h / 4) * 4).padStart(2, "0")}–${String(Math.floor(h / 4) * 4 + 4).padStart(2, "0")} IST`,
       hasUri: c.uri === undefined ? "not recorded" : c.uri ? "has URI" : "no URI",
     });
   }
