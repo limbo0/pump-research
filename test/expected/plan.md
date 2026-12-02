@@ -10,8 +10,12 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | later half | – | – | – | – |
 | deployer's first coin in our data (like ours) | – | – | – | – |
 | deployer with earlier coins | – | – | – | – |
+| wallet with one launch of the spec here (one-off) | – | – | – | – |
+| wallet with 2+ launches of the spec | – | – | – | – |
 
 Deployer wallet rows (facts): 0 coins with the deployer wallet's history fetched.
+
+Launches per wallet: 0 launches from 0 deployer wallets (0 with 5 or more; the most 0).
 Up to 3,000 transactions before the create are counted; the age is the oldest counted one's. A wallet with more than that is at least that old: it is in an age row only once its counted transactions already span 30 days.
 
 Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),

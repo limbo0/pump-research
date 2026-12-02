@@ -402,6 +402,25 @@ earlier coins in the local run files, and the owner's local `data/` held extra f
 `plan` now reads only the full runs (`pickFullRuns`, as `refresh`), so every copy gives the same row: **92.1% (42 first coins)** is the number.
 
 
+
+### Who the spec's deployers are: repeat, automated wallets; a one-off launch ≈ 91% (2026-12-03 00:09 IST, `npm run plan`) `early` facts
+The deployer wallet's history before each create (new `deployerHistory`, backfilled for all 1,632 early coins; ~3,100 Helius credits):
+- The 324 Axiom round 2–5 SOL launches came from **117 wallets**; 23 launched the spec 5+ times (the most 23).
+- **294 launches (94 wallets) came from wallets with more than 3,000 earlier transactions**, whose newest 3,000 span a median of only ~114 h (~26 an
+  hour) and are about half failed: automated trading wallets. Not capped: 30 launches (median 619 transactions, 21 days old). Under 20 transactions: 2.
+  A brand-new wallet like ours is almost absent from the data: **no evidence either way** on fresh wallets.
+- **Launches aren't independent.** Each wallet counted once: the buying comes 94.8% (112 wallets), devs who did it won 99.4%, estimate **94.2%**.
+  Resampling wallets, the 96.3% "all" estimate has a 90% interval of **94.0–98.6%**. The misses cluster: one wallet missed on 4 of its 5 launches.
+
+| deployer wallet | the buying comes | devs who did it won | estimate |
+|---|---|---|---|
+| one launch of the spec in our data (one-off, like ours) | 91.2% (57) | 100% (38) | **91.2%** |
+| 2+ launches of the spec | 98.0% (250) | 99.5% (193) | 97.5% |
+
+**For our launch:** ≈ 91% from the one-off row, less ~1.5 pts for a 1–2 s reaction (Reaction time, below) ≈ **89–90%** (estimate). Whether a wallet's
+trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
+wallet costs little and matches the winners, but is not a tested rule.
+
 ### Reaction time: the sell must land within ~1 s of the trigger (2026-12-02 23:44 IST, `npm run plan` → "Reaction time") `early` facts
 Axiom round 2–5 SOL coins where unlinked net buying reached +3 pts within 5 s (297): the others' net buying 0–10 s after the trigger, i.e. what a sell
 landing that late would sell into. The buying overshoots (median **+15.6 pts** at the trigger's second), but a few coins collapse within seconds.

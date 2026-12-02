@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 00:09 IST (local session)
+- **Deployer-history backfill done** (early-buyers run 46935727252: 1,632 coins, ~3,100 Helius credits; the bots step after it used ~4,900).
+  Facts: the spec's 324 launches come from 117 wallets, 94 of them automated (3,000+ transactions in ~5 days, half failed); fresh wallets: 2 launches.
+  One-off launchers 91.2% (57) vs repeat wallets 97.5%; each wallet once 94.2%; wallet-clustered 90% CI of the 96.3%: 94.0–98.6%.
+  **Our realistic estimate: ≈ 89–90%** (one-off, 1–2 s reaction). Plan report: one-off/repeat rows, per-wallet line, clustered interval.
+
 ## 2026-12-02 23:47 IST (local session)
 - **Trigger with a buyer-count condition (facts, rule picked on the earlier half):** collapses after the trigger are concentrated in 1–2-wallet buying
   (13% vs 2.7%), but waiting for ≥ 3 buyers loses more than it saves (later half 90.1% vs 92.9%). The spec stays. End to end ≈ 93.6% with a 1 s

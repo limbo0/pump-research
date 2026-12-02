@@ -44,7 +44,7 @@ const pc = (k: number, n: number) => (n ? `${((100 * k) / n).toFixed(1)}% (${k} 
 const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
 
 const ops = operatorWallets([...early.values()]);
-interface Row { t0: number; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; sellT: number; atSell: number;
+interface Row { t0: number; deployer: string; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; sellT: number; atSell: number;
   win: boolean; closed: boolean; result: number; reach: boolean; followed: boolean }
 // unlinked net buying (curve points) after each trade, the dev's first sell: enough to score any trigger (pts, sec) on the same coins
 const reachBy = (x: Row, pts: number, sec: number) => x.path.some(([t, n]) => t <= sec && n >= pts);
@@ -61,7 +61,7 @@ for (const c of early.values()) {
   const k = c.trades.findIndex((t) => W.has(t.user) && !t.buy);
   const atSell = k < 0 ? 0 : c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / c.r0;
   const eligible = !!l && closed(l) && l.createTxOtherBuyers === 0 && l.buys === 1 && linked.size === 0;
-  const x: Row = { t0: c.t0, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size,
+  const x: Row = { t0: c.t0, deployer: c.deployer, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size,
     ...(c.deployerHistory ? { wTxs: c.deployerHistory.txs, wMore: c.deployerHistory.more,
       wAgeDays: c.deployerHistory.oldest ? (c.createTime - c.deployerHistory.oldest) / 86400 : 0 } : {}), cov: c.coveredSec, noLinked: linked.size === 0,
     eligible, path, sellT: k < 0 ? Infinity : c.trades[k].t, atSell, win: l?.status === "win", closed: !!l && closed(l), result: l && l.devBuySol ? l.result / l.devBuySol : 0, reach: false, followed: false };
@@ -97,8 +97,25 @@ if (hist.length) {
   line("deployer wallet 1–30 days old", hist.filter((x) => !x.wMore && x.wAgeDays! >= 1 && x.wAgeDays! < 30));
   line("deployer wallet 30 days or older", hist.filter((x) => x.wAgeDays! >= 30));
 }
+// One-off launchers (a single launch of the spec by this wallet in our data) vs wallets that repeat it: ours would be a one-off.
+const nPer = new Map<string, number>(); for (const x of rows) nPer.set(x.deployer, (nPer.get(x.deployer) ?? 0) + 1);
+line("wallet with one launch of the spec here (one-off)", rows.filter((x) => nPer.get(x.deployer) === 1)); line("wallet with 2+ launches of the spec", rows.filter((x) => nPer.get(x.deployer)! > 1));
 const noHist = rows.length - hist.length;
 log(); log(`Deployer wallet rows (facts): ${hist.length} coins with the deployer wallet's history fetched${noHist ? `, ${noHist} without (\`npm run early-buyers -- --deployer-history\`)` : ""}.`);
+// Launches aren't independent: one wallet can launch the spec 20+ times. Each wallet counted once, and a 90% interval that resamples wallets.
+{ const dep = new Map<string, Row[]>(); for (const x of rows) dep.set(x.deployer, [...(dep.get(x.deployer) ?? []), x]);
+  const groups = [...dep.values()], mean = (v: number[]) => v.reduce((s, y) => s + y, 0) / v.length;
+  const R = groups.filter((g) => g.some((x) => x.noLinked)).map((g) => mean(g.filter((x) => x.noLinked).map((x) => +x.reach)));
+  const F = groups.filter((g) => g.some((x) => x.followed)).map((g) => mean(g.filter((x) => x.followed).map((x) => +x.win)));
+  let seed = 1; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648; const ests: number[] = [];
+  for (let b = 0; b < 2000 && groups.length; b++) { let rr = 0, rn = 0, ww = 0, wn = 0;
+    for (let i = 0; i < groups.length; i++) for (const x of groups[Math.floor(rnd() * groups.length)]) { if (x.noLinked) { rr += +x.reach; rn++; } if (x.followed) { ww += +x.win; wn++; } }
+    if (rn && wn) ests.push((rr / rn) * (ww / wn)); }
+  ests.sort((u, v) => u - v);
+  const top = [...dep.values()].map((g) => g.length).sort((u, v) => v - u);
+  log(); log(`Launches per wallet: ${rows.length} launches from ${dep.size} deployer wallets (${top.filter((n) => n >= 5).length} with 5 or more; the most ${top[0] ?? 0}).`);
+  if (R.length && F.length && ests.length) log(`Each wallet counted once: the buying comes ${(100 * mean(R)).toFixed(1)}% (${R.length} wallets), devs who did it won ${(100 * mean(F)).toFixed(1)}% (${F.length}), estimate ${(100 * mean(R) * mean(F)).toFixed(1)}%. `
+    + `The "all" estimate with wallets resampled (90%): ${(100 * ests[Math.floor(0.05 * (ests.length - 1))]).toFixed(1)}–${(100 * ests[Math.floor(0.95 * (ests.length - 1))]).toFixed(1)}%.`); }
 log("Up to 3,000 transactions before the create are counted; the age is the oldest counted one's. A wallet with more than that is at least that old: it is in an age row only once its counted transactions already span 30 days.");
 log(); log("Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),");
 log("and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.");
