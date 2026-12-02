@@ -15,6 +15,7 @@
     "deployers": "tsx src/deployers.ts",
     "early-buyers": "tsx src/early-buyers.ts",
     "early-report": "tsx src/early-report.ts",
+    "bots": "tsx src/bots.ts",
     "refresh": "tsx src/refresh.ts",
     "local": "tsx src/local.ts",
     "typecheck": "tsc",

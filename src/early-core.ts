@@ -31,6 +31,8 @@ export interface Outcome {                // a linked buyer's own trades of this
   holds: number;                          // tokens in that account after its newest transaction
   moved: boolean;                         // its token balance changed without a Pump trade (a transfer)
   complete: boolean;                      // false: more transactions than the fetcher follows
+  solIn?: number; solOut?: number;        // Pump-logged SOL into its buys / out of its sells (fees included), lamports (fetched from 2026-12-02)
+  firstBuyAt?: number; firstSellAt?: number; lastSellAt?: number; // block times (unix s) of its first buy, first and last sell of this mint
 }
 export interface EarlyBuyer { wallet: string; funding?: Funding; outcome?: Outcome }
 export interface EarlyCoin {
@@ -85,7 +87,8 @@ export function fundingIn(tx: any, wallet: string): { funder: string; sol: numbe
 
 /** A linked buyer's trades of `mint`, from all transactions of its token account (sorted oldest first). */
 export function outcomeOf(txs: any[], wallet: string, account: string, mint: string, complete: boolean): Outcome {
-  let net = 0, buys = 0, sells = 0, holds = 0, moved = false;
+  let net = 0, buys = 0, sells = 0, holds = 0, moved = false, solIn = 0, solOut = 0;
+  let firstBuyAt: number | undefined, firstSellAt: number | undefined, lastSellAt: number | undefined;
   for (const tx of txs) {
     if (tx.meta.err !== null && tx.meta.err !== undefined) continue;
     const keys = keysOf(tx), ai = keys.indexOf(account);
@@ -96,12 +99,16 @@ export function outcomeOf(txs: any[], wallet: string, account: string, mint: str
     for (const { name, data: d } of evs.length ? evs : pumpEvents(tx.meta.logMessages ?? [])) {
       if (name !== "TradeEvent" || str(d.mint) !== mint || str(d.user) !== wallet) continue;
       const e = { buy: !!d.is_buy, sol: num(d.sol_amount), tok: num(d.token_amount), fee: num(d.fee), cfee: num(d.creator_fee) };
-      net += tradeNet({ e: "trade", user: wallet, ix: "", ...e }); if (e.buy) { buys++; traded += e.tok; } else { sells++; traded -= e.tok; }
+      const n = tradeNet({ e: "trade", user: wallet, ix: "", ...e }), at = tx.blockTime ?? undefined;
+      net += n;
+      if (e.buy) { buys++; traded += e.tok; solIn -= n; firstBuyAt ??= at; }
+      else { sells++; traded -= e.tok; solOut += n; firstSellAt ??= at; lastSellAt = at ?? lastSellAt; }
     }
     if (ai >= 0 && post - pre !== traded) moved = true;
     if (ai >= 0) holds = post;
   }
-  return { net, buys, sells, txs: txs.length, holds, moved, complete };
+  return { net, buys, sells, txs: txs.length, holds, moved, complete, solIn, solOut,
+    ...(firstBuyAt !== undefined ? { firstBuyAt } : {}), ...(firstSellAt !== undefined ? { firstSellAt } : {}), ...(lastSellAt !== undefined ? { lastSellAt } : {}) };
 }
 
 export const LABELS = ["in the create tx", "signed or paid by a dev wallet", "funded by a dev wallet", "same funder as the deployer",
@@ -148,4 +155,16 @@ export function mergeEarly(run: string, windowSec: number, ...files: (EarlyFile 
   for (const f of files) for (const c of f?.coins ?? []) { const o = m.get(c.mint); if (!o || c.checkedAt >= o.checkedAt) m.set(c.mint, c); }
   return { version: 1, run, updatedAt: Math.max(0, ...files.map((f) => f?.updatedAt ?? 0)), windowSec,
     coins: [...m.values()].sort((x, y) => (x.mint < y.mint ? -1 : 1)) };
+}
+
+// ---------- bots (npm run bots) ----------
+/** One bot's trades of one coin: all transactions of its token account for that mint (facts). */
+export interface BotPair { wallet: string; mint: string; account: string; checkedAt: number; outcome?: Outcome; skip?: string }
+export interface BotFile { version: 1; updatedAt: number; pairs: BotPair[] }
+/** Merges copies of the bot file: per (wallet, coin), the most recently checked copy wins. Sorted, so output is stable. */
+export function mergeBots(...files: (BotFile | null | undefined)[]): BotFile {
+  const m = new Map<string, BotPair>();
+  for (const f of files) for (const p of f?.pairs ?? []) { const k = `${p.wallet} ${p.mint}`, o = m.get(k); if (!o || p.checkedAt >= o.checkedAt) m.set(k, p); }
+  return { version: 1, updatedAt: Math.max(0, ...files.map((f) => f?.updatedAt ?? 0)),
+    pairs: [...m.values()].sort((x, y) => (x.wallet < y.wallet ? -1 : x.wallet > y.wallet ? 1 : x.mint < y.mint ? -1 : 1)) };
 }

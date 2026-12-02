@@ -7,7 +7,8 @@
 //   5. ledger parser: real raw transactions (test/fixtures/txs.json.gz) must parse to test/expected/ledger-txs.json
 //   6. deployers regression: the real-dev report on test/fixtures/ledgers must reproduce test/expected/deployers.md exactly
 //   7. early-buyers regression: the early-buyer report on test/fixtures/early (8 real coins) must reproduce test/expected/early.md exactly
-//   8. RPC endpoint pool (test/rpc-pool.ts): load sharing, failover, cooldown, missing-tx retry, against local fake servers (no network)
+//   8. bots regression: the bot report on the same fixture (+ test/fixtures/early/bots) must reproduce test/expected/bots.md exactly
+//   9. RPC endpoint pool (test/rpc-pool.ts): load sharing, failover, cooldown, missing-tx retry, against local fake servers (no network)
 //
 //   npm run check                 # run all; exit 1 if anything fails
 //   npm run check -- --update     # after an INTENDED change to results: rewrite the test/expected/ files (review the diff first!)
@@ -89,7 +90,13 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   if (r.status !== 0) results.push(["early-buyers regression", false, `early-report crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("early-buyers regression", dropTitle(r.stdout, "# Early buyers"), "test/expected/early.md");
 }
-// 8. RPC endpoint pool against three local fake RPC servers (no network)
+// 8. Bot report regression (offline: --report-only on the fixture's early coins and fetched bot pairs)
+{
+  const r = run("node_modules/.bin/tsx", ["src/bots.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--bots-dir", "test/fixtures/early/bots", "--report-only", "--no-report"]);
+  if (r.status !== 0) results.push(["bots regression", false, `bots crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
+  else regress("bots regression", dropTitle(r.stdout, "# Early-buying bots"), "test/expected/bots.md");
+}
+// 9. RPC endpoint pool against three local fake RPC servers (no network)
 {
   const r = run("node_modules/.bin/tsx", ["test/rpc-pool.ts"]);
   results.push(["RPC endpoint pool", r.status === 0, r.status === 0 ? "load shared, failover and retries work (test/rpc-pool.ts)" : (r.stdout + r.stderr).trim().split("\n").filter((l) => !l.startsWith("ok")).join("\n")]);

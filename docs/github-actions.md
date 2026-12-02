@@ -125,8 +125,9 @@ A second, separate workflow turns each run into on-chain facts about the real de
 ## 7. The early-buyers workflow (`.github/workflows/early-buyers.yml`): who bought in the first seconds
 Manual only (**Actions → early-buyers → Run workflow**), because it is RPC-heavy: roughly 30 requests for a quiet coin and 300–600 for a busy one.
 The `args` box holds the coins wanted (default `--min-dev-sol 2 --max-dev-sol 5`; a control sample: `--min-dev-sol 0.5 --max-dev-sol 2 --sample 300`).
-Steps: checkout, Node 24, `npm ci`, `npm run fetch-data`, `npm run early-buyers -- --max-minutes 270 <args>` with the `SOLANA_RPC_URL…` secrets, then
-`npm run push-data` → `early/<run id>.json.gz` on `data`. Re-running continues: coins already fetched are skipped. Report: `npm run early-report` (or `refresh`).
+Steps: checkout, Node 24, `npm ci`, `npm run fetch-data`, `npm run early-buyers -- --max-minutes 260 <args>` with the `SOLANA_RPC_URL…` secrets, then
+`npm run bots -- --max-minutes 25` (the trades of wallets that buy early across unrelated deployers; skipped with `--estimate`), then
+`npm run push-data` → `early/<run id>.json.gz` and `bots/bots.json.gz` on `data`. Re-running continues: coins already fetched are skipped. Report: `npm run early-report` (or `refresh`).
 
 ## Example: the first full run (2026-11-29)
 Started 05:40 UTC, ended 10:40 UTC (5.0 h), Helius RPC, 0 websocket gaps. 3,016 coins created: 1,560 Mayhem, 332 other quote, 318 holder-reward,

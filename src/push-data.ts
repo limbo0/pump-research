@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { type EarlyFile, mergeEarly } from "./early-core";
+import { type BotFile, type EarlyFile, mergeBots, mergeEarly } from "./early-core";
 import { type LedgerFile, mergeLedgers } from "./ledger-core";
 import { discoveryMin, runId } from "./runs";
 import type { RunFile } from "./types";
@@ -62,7 +62,14 @@ for (const f of existsSync("data/early") ? readdirSync("data/early").filter((x) 
   if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error(`REFUSING ${src}: it contains a URL or "api-key"`); process.exit(1); }
   early.push({ src, dest: `early/${runId(f)}.json.gz`, ef });
 }
-if (!picked.length && !ledgers.length && !early.length) { console.log("nothing to push"); process.exit(0); }
+// The bot file written by `npm run bots` → bots/bots.json.gz, merged per (bot, coin).
+let botFile: BotFile | null = null;
+if (existsSync("data/bots/bots.json")) {
+  const text = readFileSync("data/bots/bots.json", "utf8");
+  if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error("REFUSING data/bots/bots.json: it contains a URL or \"api-key\""); process.exit(1); }
+  try { botFile = JSON.parse(text); } catch { console.log("skip data/bots/bots.json: not valid JSON (still being written?)"); }
+}
+if (!picked.length && !ledgers.length && !early.length && !botFile) { console.log("nothing to push"); process.exit(0); }
 
 // 2. Check out the data branch in a temporary worktree.
 const repo = git(".", "rev-parse", "--show-toplevel");
@@ -104,6 +111,14 @@ function pushRuns() { // returns instead of exiting, so the worktree above is al
     if (same) continue;
     changed.push(e.dest);
     if (!a["dry-run"]) { mkdirSync(join(wt, "early"), { recursive: true }); writeFileSync(dest, gzipSync(text, { level: 9 })); }
+  }
+  if (botFile) {
+    const dest = join(wt, "bots/bots.json.gz");
+    const onBranch: BotFile | null = existsSync(dest) ? JSON.parse(gunzipSync(readFileSync(dest)).toString("utf8")) : null;
+    const merged = mergeBots(onBranch, botFile), text = JSON.stringify(merged);
+    const same = onBranch !== null && JSON.stringify(mergeBots(onBranch)) === text;
+    console.log(`${(same ? "unchanged" : onBranch ? "update" : "new").padEnd(9)} data/bots/bots.json → bots/bots.json.gz (${merged.pairs.length} pairs)`);
+    if (!same) { changed.push("bots/bots.json.gz"); if (!a["dry-run"]) { mkdirSync(join(wt, "bots"), { recursive: true }); writeFileSync(dest, gzipSync(text, { level: 9 })); } }
   }
   if (!changed.length || a["dry-run"]) { console.log(a["dry-run"] ? `dry run: ${changed.length} file(s) would be pushed` : "nothing new to push"); return; }
 

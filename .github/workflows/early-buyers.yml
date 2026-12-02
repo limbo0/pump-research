@@ -42,8 +42,17 @@ jobs:
           SOLANA_RPC_URL_2: ${{ secrets.SOLANA_RPC_URL_2 }}
           SOLANA_RPC_URL_3: ${{ secrets.SOLANA_RPC_URL_3 }}
           ARGS: ${{ inputs.args }}
-        # Stops taking new coins after 270 min (job timeout 300) and saves; the next run continues.
-        run: npm run early-buyers -- --max-minutes 270 $ARGS
+        # Stops taking new coins after 260 min (job timeout 300; the bots step follows) and saves; the next run continues.
+        run: npm run early-buyers -- --max-minutes 260 $ARGS
+
+      - name: Bots (the trades of wallets that buy early across unrelated deployers)
+        if: ${{ !contains(inputs.args, '--estimate') }}
+        env:
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          SOLANA_RPC_URL_2: ${{ secrets.SOLANA_RPC_URL_2 }}
+          SOLANA_RPC_URL_3: ${{ secrets.SOLANA_RPC_URL_3 }}
+        # ~2–5 requests per (bot, coin); bounded so the job ends within its timeout. The next run continues with what's left.
+        run: npm run bots -- --max-minutes 25
 
       - name: Save early-buyer files to the data branch
         if: always()

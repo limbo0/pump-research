@@ -33,6 +33,7 @@ export function copyRuns(): string[] {
   if (early.length) mkdirSync("data/early", { recursive: true });
   for (const f of early) writeFileSync(join("data/early", basename(f)), git("show", `FETCH_HEAD:${f}`));
   copied.early = early.length;
+  if (all.includes("bots/bots.json.gz")) { mkdirSync("data/bots", { recursive: true }); writeFileSync("data/bots/bots.json.gz", git("show", "FETCH_HEAD:bots/bots.json.gz")); }
   return files.map((f) => basename(f));
 }
 export const copied = { ledgers: 0, early: 0 };

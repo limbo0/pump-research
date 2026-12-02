@@ -74,6 +74,9 @@ if (hasEarly) {
   const er = spawnSync("node_modules/.bin/tsx", ["src/early-report.ts", "data/early", "--ledgers", "data/ledgers"], { encoding: "utf8", maxBuffer: 1 << 26 });
   if (er.status !== 0) console.log(`\nearly-report failed:\n${er.stderr}`);
   else earlyReport = readdirSync("reports").filter((f) => isEarly(f) && !before.has(f)).sort().at(-1);
+  // Bots (facts): registry, entries, exits and P&L of wallets that buy early across unrelated deployers (offline; fetched pairs from data/bots).
+  const bt2 = spawnSync("node_modules/.bin/tsx", ["src/bots.ts", "data/early", "--ledgers", "data/ledgers", "--report-only"], { encoding: "utf8", maxBuffer: 1 << 26 });
+  if (bt2.status !== 0) console.log(`\nbots report failed:\n${bt2.stderr}`);
 }
 const coinsLine = bt.stdout.split("\n").find((l) => l.startsWith("**")) ?? "";
 
@@ -87,5 +90,5 @@ console.log(`previous: ${previous ? `reports/${previous}` : "(none)"}`);
 console.log(`\n## Real devs (on-chain facts)`);
 if (!hasLedgers) console.log("no ledgers yet (the ledger workflow writes them to the data branch; locally: npm run ledger)");
 else { console.log(`report:   ${depReport ? `reports/${depReport}` : "(failed)"}`); console.log(`previous: ${depPrevious ? `reports/${depPrevious}` : "(none)"}`); }
-if (hasEarly) console.log(`\n## Early buyers (on-chain facts)\nreport:   ${earlyReport ? `reports/${earlyReport}` : "(failed)"}`);
+if (hasEarly) console.log(`\n## Early buyers and bots (on-chain facts)\nreport:   ${earlyReport ? `reports/${earlyReport}` : "(failed)"}\nbots:     ${readdirSync("reports").filter((f) => /^bots-/.test(f) && !before.has(f)).sort().at(-1) ?? "(none)"}`);
 console.log(`new runs since the last refresh: ${fresh.length ? fresh.join(", ") : "none"}`);

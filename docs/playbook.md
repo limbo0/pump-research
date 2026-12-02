@@ -64,6 +64,9 @@ Sell timing alone can't reach the goal (≤ 46% even with hindsight); the launch
 ## Not yet known (and how we'll find out)
 - **Who the fast buyers are**: the `early-buyers` run (all 2–5 SOL coins, started 2026-12-02) labels each early buyer linked to the deployer or not. If most
   fast buying is unlinked bots, the ~78% is achievable for us and the "≥ 10 points by 11 s" group shows what to aim for; if it is bundles, it isn't.
+- **The bots themselves**: `npm run bots` keeps a registry of wallets that buy early across unrelated deployers: what triggers them (dev-buy size),
+  how fast they enter, how they exit and what they make (`reports/bots-<latest>.md`). A launch rule that reliably attracts profitable-for-us bots is the
+  most promising path above ~80%.
 - **Selling as fast as real devs**: our 15 s samples can't simulate a 3 s sell; the fast lane (poll new coins every 2 s) is next on the roadmap.
 - **Levels relative to the bag**: today's ladder uses absolute curve levels, so it fails above 5 SOL (real devs win 77% there, the ladder simulates far less).
 - Plans and order: `docs/roadmap.md`.

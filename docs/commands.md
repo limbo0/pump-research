@@ -29,6 +29,7 @@ npm run backtest     ./data runs ──► reports/<ts>.md            (SIMULATIO
 npm run deployers    ./data/ledgers + runs ──► reports/deployers-<ts>.md, data/deployers.json   (ON-CHAIN FACTS about real devs)
 npm run early-buyers runs ──► data/early/<id>.json ──► push-data ──► early/<id>.json.gz   (by hand or the manual workflow: RPC-heavy)
 npm run early-report ./data/early + ledgers ──► reports/early-<ts>.md   (ON-CHAIN FACTS: who bought in the first seconds)
+npm run bots         ./data/early ──► data/bots/bots.json ──► reports/bots-<ts>.md   (ON-CHAIN FACTS: bots' entries, exits, P&L)
 npm run refresh      fetch-data + health check + backtest + deployers (+ early-report if early data exists), in one go
 ```
 
@@ -136,6 +137,16 @@ win rate for bundled launches vs launches with no linked early buyer (and by how
 wallets' alone; repeat early buyers across unrelated deployers (likely bots that would buy ours too); fresh wallets. Writes `reports/early-<ts>.md`.
 "No link found" is not proof of independence (one hop, the newest few transactions).
 **Options:** `[early files/dirs]` (default `data/early`), `--ledgers data/ledgers` (repeatable), `--no-report`.
+
+### `npm run bots` (RPC with history; `--report-only` offline): the early-buying bots
+**Does:** finds the wallets that bought in the first seconds of ≥ 3 coins of ≥ 3 different deployers and were never linked to a deployer (bots that would
+likely buy our coin too), fetches each one's trades of each coin (~2–5 requests per bot and coin; saved to `data/bots/bots.json`, pushed by `push-data`),
+and writes `reports/bots-<ts>.md`: bots' share of early buying by dev-buy size (their trigger) and the real devs' win rate with and without a bot entry,
+the registry (each bot's coins, entry timing and size, win rate, net SOL, return, hold time, selling in parts or at once), how bots trade by entry speed,
+and operators (bots sharing a funder). Facts only.
+**When:** after `early-buyers` (the workflow runs it right after); `refresh` builds the report offline.
+**Options:** `[early files/dirs]` (default `data/early`), `--ledgers data/ledgers`, `--bots-dir data/bots`, `--min-coins 3`, `--min-deployers 3`, `--max-pairs N`,
+`--concurrency N`, `--max-minutes M`, `--refetch`, `--report-only`, `--no-report`.
 
 ### `npm run backtest` (offline): simulate our own sell strategies
 **Does:** replays the recorded coins with our dev in place of the real one, for all 281 strategies: mean, median, P(profit), bootstrap CI, out-of-sample rank,

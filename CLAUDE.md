@@ -62,6 +62,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run early-buyers -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12] [--min-buy-sol 0.05] [--mint X]… [--max-minutes M] [--estimate]` | Every trade in each coin's first seconds + the big buyers' funding (RPC with history, heavy) → `data/early/<run id>.json` |
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
+| `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots-<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run rpc-check` | Test every configured RPC endpoint (HTTP, transaction history, websocket) and the pool's load sharing; prints hosts only |
 | `npm run typecheck` | `tsc` (`noEmit`; scripts always run through `tsx`, nothing is built) |
@@ -73,7 +74,7 @@ accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest 
 (and with `--dev-buy real`, `test/expected/backtest-real.md`),
 (5) `parseTx` on 5 real raw transactions (`test/fixtures/txs.json.gz`) against `test/expected/ledger-txs.json`, (6) `npm run deployers` on the real ledgers
 of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md`, (7) `npm run early-report` on 5 real coins' first 15 s (`test/fixtures/early/`: a bundle, a quiet coin, busy ones; fetched 2026-12-01) against
-`test/expected/early.md`, and (8) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
+`test/expected/early.md`, (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
 A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
 commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
 The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.
@@ -92,7 +93,7 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   without archive keeps polling and websockets, not ledger history). The collector
   polls its chunks in parallel (4 per endpoint, 2 on the public RPC) and subscribes on **every** endpoint's websocket at once, deduplicated by signature
   (a gap only when all are down). Bulk jobs default to 8 workers per keyed endpoint (`defaultConcurrency()`). Run files store `rpcHost` as the hosts,
-  comma-separated. Jobs end with `poolSummary()` (requests per host). Tested offline by `test/rpc-pool.ts` (check step 8).
+  comma-separated. Jobs end with `poolSummary()` (requests per host). Tested offline by `test/rpc-pool.ts` (check step 9).
 - **Discovery** (`src/collect.ts`): websocket `logsSubscribe {mentions: [TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM]}` (Pump's mint_authority;
   every create mentions it). Decodes `CreateEvent` + the dev's buy (`TradeEvent`) from `Program data:` logs with `BorshEventCoder(pumpIdl)`.
   No `getTransaction` (the public RPC can't keep up with ~26 creates/min that way — attempt 1 lost most coins).
@@ -134,6 +135,10 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   (`--max-txs 600`; `coveredSec` records what a capped coin covers). Labels are derived in the report, never stored (`labelBuyers`): linked = in the create
   tx / dev wallet signed or paid / funded by a dev wallet / same funder as the deployer; "shares a funder with another early buyer" is shown apart (exchanges);
   "no link found" is not proof of independence. Files: `early/<run id>.json.gz` on `data` (merged per coin like ledgers; manual workflow `early-buyers.yml`).
+- **Bots (facts only)** (`src/bots.ts`, 2026-12-02): a bot = a wallet that bought in the early window of ≥ 3 coins of ≥ 3 deployers and was never linked to
+  a deployer. For each (bot, coin): all transactions of its token account for the mint → `outcomeOf` (SOL in/out, sells, first buy / first and last sell
+  times, holds). Stored in `bots/bots.json.gz` on `data` (merged per pair). Report: bots' share of early buying and the real devs' win rate with/without a
+  bot entry by dev-buy size (trigger), the registry, trading by entry speed, operators (shared funder). Runs after `early-buyers` in its workflow.
 - **Real-dev ledger (facts only)** (`src/ledger-core.ts`, `src/ledger.ts`, `src/deployers.ts`): what each coin's own dev wallets (devWallet, deployer, creator)
   actually did, from finalized transactions, with every fetched signature kept. `ledger.ts` calls `getSignaturesForAddress` on each dev wallet's **token account for that mint**
   (only that coin's buys, sells, transfers and closes touch it; cheap even for bots with thousands of txs) plus the create tx, then `getTransaction`
