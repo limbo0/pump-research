@@ -69,7 +69,14 @@ if (existsSync("data/bots/bots.json")) {
   if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error("REFUSING data/bots/bots.json: it contains a URL or \"api-key\""); process.exit(1); }
   try { botFile = JSON.parse(text); } catch { console.log("skip data/bots/bots.json: not valid JSON (still being written?)"); }
 }
-if (!picked.length && !ledgers.length && !early.length && !botFile) { console.log("nothing to push"); process.exit(0); }
+// RPC usage snapshots (npm run rpc-usage / the jobs' budgets) → usage/history.json, merged by time: hosts and numbers only.
+let usageHist: { at: string }[] | null = null;
+if (existsSync("data/usage/history.json")) {
+  const text = readFileSync("data/usage/history.json", "utf8");
+  if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error("REFUSING data/usage/history.json: it contains a URL or \"api-key\""); process.exit(1); }
+  try { usageHist = JSON.parse(text); } catch { console.log("skip data/usage/history.json: not valid JSON"); }
+}
+if (!picked.length && !ledgers.length && !early.length && !botFile && !usageHist) { console.log("nothing to push"); process.exit(0); }
 
 // 2. Check out the data branch in a temporary worktree.
 const repo = git(".", "rev-parse", "--show-toplevel");
@@ -119,6 +126,16 @@ function pushRuns() { // returns instead of exiting, so the worktree above is al
     const same = onBranch !== null && JSON.stringify(mergeBots(onBranch)) === text;
     console.log(`${(same ? "unchanged" : onBranch ? "update" : "new").padEnd(9)} data/bots/bots.json → bots/bots.json.gz (${merged.pairs.length} pairs)`);
     if (!same) { changed.push("bots/bots.json.gz"); if (!a["dry-run"]) { mkdirSync(join(wt, "bots"), { recursive: true }); writeFileSync(dest, gzipSync(text, { level: 9 })); } }
+  }
+  if (usageHist) {
+    const dest = join(wt, "usage/history.json");
+    const onBranch: { at: string }[] = existsSync(dest) ? JSON.parse(readFileSync(dest, "utf8")) : [];
+    const merged = [...new Map([...onBranch, ...usageHist].map((x) => [x.at, x])).values()].sort((x, y) => (x.at < y.at ? -1 : 1)).slice(-2000);
+    if (merged.length !== onBranch.length) {
+      console.log(`update    data/usage/history.json → usage/history.json (${merged.length} snapshots)`);
+      changed.push("usage/history.json");
+      if (!a["dry-run"]) { mkdirSync(join(wt, "usage"), { recursive: true }); writeFileSync(dest, JSON.stringify(merged, null, 1)); }
+    }
   }
   if (!changed.length || a["dry-run"]) { console.log(a["dry-run"] ? `dry run: ${changed.length} file(s) would be pushed` : "nothing new to push"); return; }
 

@@ -40,6 +40,9 @@ The job runs on a fresh `ubuntu-latest` machine, and GitHub kills it after **330
 | Save to `data` branch | gzip, then commit `runs/YYYYMMDD-HHMM.json.gz` | seconds |
 | Upload artifact | Same file as a 30-day backup | seconds |
 
+Usage budgets for the `ledger` and `early-buyers` jobs (optional): secrets `HELIUS_PROJECT_ID` (Helius dashboard → your project's id) and `ALCHEMY_ADMIN_KEY`
+(Alchemy dashboard → Security → Access Keys, with usage read), and the repository variable `ALCHEMY_MONTHLY_CU` (your plan's monthly compute units);
+without them the jobs run unbudgeted, as before (see `npm run rpc-usage` in docs/commands.md).
 Secrets: `SOLANA_RPC_URL`, `SOLANA_RPC_URL_2`, `SOLANA_RPC_URL_3` and `SOLANA_WS_URL` (all optional) are passed in as environment variables. If they're all empty,
 the collector uses the free public mainnet RPC. With several endpoints, polling is shared across them and the collector subscribes on each one's websocket
 (duplicates dropped), so a websocket drop on one endpoint loses no coins. To add one: repo Settings → Secrets and variables → Actions → New secret `SOLANA_RPC_URL_2`.

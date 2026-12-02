@@ -20,6 +20,12 @@ Cost: planned 50–80 calls per coin; **measured on the public RPC (8 fixture co
 sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5–2 SOL ≈ 20k. Run by the owner (`npm run local`-style, needs the Helius key) or as a workflow input.
 
 ## Open decisions (owner)
+- **Usage budgets** (2026-12-02, built): add the secrets `HELIUS_PROJECT_ID` and `ALCHEMY_ADMIN_KEY` and the variable `ALCHEMY_MONTHLY_CU` (GitHub → Settings →
+  Secrets and variables → Actions), and the same in your shell for local runs. Until then the jobs run unbudgeted. Check: `npm run rpc-usage`.
+- **Helius `getTransactionsForAddress`** (2026-12-02): Helius-only JSON-RPC method returning up to 1,000 *full* transactions of an address, oldest first,
+  filtered by block time and status, for **10 credits per 100 transactions** (vs 1 credit per `getTransaction` + signature pages today). For early-buyers
+  (up to 600 window txs per busy coin) and the ledger that is roughly a 10× saving on Helius. The pool already routes a method only to endpoints that serve
+  it (others answer "method not found" and are dropped for it). Next: use it where available, fall back to the current two-step fetch elsewhere.
 - **Extra RPC endpoints** (2026-12-01): the pool is built (`SOLANA_RPC_URL_2`, `_3`, …; CLAUDE.md → RPC endpoints). Add the second endpoint as a shell variable
   and as the Actions secret `SOLANA_RPC_URL_2`: polling, ledger and early-buyers then share the load, and the collector's websocket runs on both.
 - **Follow window 240/60 instead of 180/120** (2026-11-29). Nothing happens after 30–60 min (all completions within 30 min; cutting coins to 60 min leaves

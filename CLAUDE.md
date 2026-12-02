@@ -68,6 +68,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
 | `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots-<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
+| `npm run rpc-usage` | Helius/Alchemy plan usage (used, left, cycle end) per endpoint → `data/usage/history.json`; bulk jobs read it and keep a budget (`--no-budget` to skip) |
 | `npm run rpc-check` | Test every configured RPC endpoint (HTTP, transaction history, websocket) and the pool's load sharing; prints hosts only |
 | `npm run typecheck` | `tsc` (`noEmit`; scripts always run through `tsx`, nothing is built) |
 | `npm run check [-- --update]` | Verify everything offline (~1 min): typecheck, guard tests, curve vs SDK, backtest regressions, ledger parser, deployers and early-buyers regressions, RPC pool |
@@ -97,7 +98,11 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   without archive keeps polling and websockets, not ledger history). The collector
   polls its chunks in parallel (4 per endpoint, 2 on the public RPC) and subscribes on **every** endpoint's websocket at once, deduplicated by signature
   (a gap only when all are down). Bulk jobs default to 8 workers per keyed endpoint (`defaultConcurrency()`). Run files store `rpcHost` as the hosts,
-  comma-separated. Jobs end with `poolSummary()` (requests per host). Tested offline by `test/rpc-pool.ts` (check step 9).
+  comma-separated. Jobs end with `poolSummary()` (requests per host). **Budgets** (`src/rpc-usage.ts`, 2026-12-02): `ledger`, `early-buyers` and `bots`
+  start with `applyBudgets()`: Helius Admin API usage (`HELIUS_PROJECT_ID` + the key in the Helius URL; credits, 1 per standard call) and Alchemy Usage API
+  (`ALCHEMY_ADMIN_KEY`; CU: getTransaction/getSignaturesForAddress 40, getMultipleAccounts/getSlot 20; allowance from its cap or `ALCHEMY_MONTHLY_CU`)
+  → each endpoint's budget for the job = min(left − 20% of the plan, 2 days at the even pace to the cycle end); the pool stops at it and the job
+  saves and stops (`poolExhausted()`). Unknown usage = no budget. Snapshots go to `usage/history.json` on `data`. Tested offline by `test/rpc-pool.ts` (check step 9).
 - **Discovery** (`src/collect.ts`): websocket `logsSubscribe {mentions: [TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM]}` (Pump's mint_authority;
   every create mentions it). Decodes `CreateEvent` + the dev's buy (`TradeEvent`) from `Program data:` logs with `BorshEventCoder(pumpIdl)`.
   No `getTransaction` (the public RPC can't keep up with ~26 creates/min that way — attempt 1 lost most coins).
@@ -205,7 +210,7 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
 
 ## Rules
 - Never sign or send transactions; never add keypairs.
-- `SOLANA_RPC_URL`, `SOLANA_RPC_URL_2`, … / `SOLANA_WS_URL` may embed API keys: they are Actions secrets / local env only. Print `hostOf(url)` / `rpcHosts()` only, never a URL.
+- `SOLANA_RPC_URL`, `SOLANA_RPC_URL_2`, … / `SOLANA_WS_URL` / `HELIUS_PROJECT_ID` / `ALCHEMY_ADMIN_KEY` may embed or be API keys: they are Actions secrets / local env only. Print `hostOf(url)` / `rpcHosts()` only, never a URL.
 - Keep `FINDINGS.md`, `docs/roadmap.md` and this file updated as learnings come in (owner's standing request), not only at the end.
 - **Facts vs simulation (owner, 2026-11-30):** findings about real devs come only from on-chain facts (the ledger). Never present an estimate as a fact:
   unknowns get their own status (open, moved, unresolved), and anything simulated (the backtest) or estimated is labelled as such.

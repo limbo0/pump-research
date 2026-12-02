@@ -1,5 +1,5 @@
 // `npm run ledger`: fetch the on-chain facts of what each recorded coin's own dev wallets did (read-only RPC).
-//   npm run ledger -- [run files…] [--since-days 7] [--settle-days 30] [--concurrency N (default 8 per endpoint, 1 on the public RPC)] [--limit N] [--max-minutes M] [--out-dir data/ledgers] [--refetch]
+//   npm run ledger -- [run files…] [--since-days 7] [--settle-days 30] [--concurrency N (default 8 per endpoint, 1 on the public RPC)] [--limit N] [--max-minutes M] [--out-dir data/ledgers] [--refetch] [--no-budget]
 // --max-minutes: stop taking new coins after M minutes and save (the next run continues: it's incremental). The workflow sets it below its job timeout.
 //   env: SOLANA_RPC_URL (needs transaction history: Helius works; the public RPC works too, slowly)
 // Default input: the full runs in ./data (same choice as `npm run refresh`). Writes data/ledgers/<run id>.json, one per run.
@@ -14,14 +14,15 @@ import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "n
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { ataOf } from "./pda";
-import { defaultConcurrency, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+import { applyBudgets } from "./rpc-usage";
 import { pickFullRuns, readJson, runId } from "./runs";
 import { FAILED_FETCH_MAX, type LedgerCoin, type LedgerFile, mergeLedgers, parseTx, summarize } from "./ledger-core";
 import type { CoinRecord, RunFile } from "./types";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "since-days": { type: "string", default: "7" }, "settle-days": { type: "string", default: "30" }, concurrency: { type: "string" },
-  limit: { type: "string" }, "max-minutes": { type: "string" }, "out-dir": { type: "string", default: "data/ledgers" }, refetch: { type: "boolean", default: false },
+  limit: { type: "string" }, "max-minutes": { type: "string" }, "out-dir": { type: "string", default: "data/ledgers" }, refetch: { type: "boolean", default: false }, "no-budget": { type: "boolean", default: false },
 } });
 const SINCE_S = Number(a["since-days"]) * 86400, SETTLE_S = Number(a["settle-days"]) * 86400, CONC = a.concurrency ? Number(a.concurrency) : defaultConcurrency(), LIMIT = a.limit ? Number(a.limit) : Infinity, OUT_DIR = a["out-dir"]!;
 const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So11111111111111111111111111111111111111112"]);
@@ -98,6 +99,7 @@ async function follow(c: CoinRecord, prev: LedgerCoin | undefined): Promise<Ledg
 }
 
 async function main() {
+  if (!a["no-budget"]) await applyBudgets("ledger"); // per-endpoint budget from the providers' usage (rpc-usage.ts); the job stops when it's used up
   const files = positionals.length ? positionals : pickFullRuns("data").runs.map((r) => r.file);
   if (!files.length) { console.error("no run files (run `npm run fetch-data`, or pass files)"); process.exit(1); }
   console.log(`ledger: rpc ${rpcHosts()} (${CONC} workers), ${files.length} run file(s), re-check coins younger than ${SINCE_S / 86400} days, or unsettled and younger than ${SETTLE_S / 86400} days`);
@@ -120,7 +122,7 @@ async function main() {
     const queue = [...todo];
     await Promise.all(Array.from({ length: CONC }, async () => {
       for (let c = queue.shift(); c; c = queue.shift()) {
-        if (Date.now() > DEADLINE) { outOfTime = true; queue.unshift(c); break; }
+        if (Date.now() > DEADLINE || poolExhausted()) { outOfTime = true; queue.unshift(c); break; }
         try { coins.set(c.mint, await follow(c, coins.get(c.mint))); }
         catch (e) { failed++; console.error(`  ${c.mint}: ${(e as Error).message}`); }
         if (++done % 50 === 0 || Date.now() - lastSave > 60_000) { save(id, coins); lastSave = Date.now(); console.log(`  ${done}/${todo.length} coins, ${rpcCalls} RPC calls`); }
@@ -130,7 +132,7 @@ async function main() {
     const st = new Map<string, number>();
     for (const c of coins.values()) { const s = summarize(c).status; st.set(s, (st.get(s) ?? 0) + 1); }
     console.log(`  saved ${coins.size} coins (${[...st].sort().map(([k, v]) => `${k} ${v}`).join(", ")})${failed ? `; ${failed} failed (re-run to retry)` : ""}`);
-    if (outOfTime) { console.log(`  stopped at --max-minutes: ${queue.length} coins left in this run file, and any later run files (the next run continues)`); break; }
+    if (outOfTime) { console.log(`  stopped at ${poolExhausted() ? "this job's RPC budget" : "--max-minutes"}: ${queue.length} coins left in this run file, and any later run files (the next run continues)`); break; }
     if (budget <= 0) break;
   }
   console.log(`${rpcCalls} RPC calls`);

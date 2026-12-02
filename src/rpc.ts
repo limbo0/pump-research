@@ -63,9 +63,9 @@ const clean = (t: string) => t.replace(/(https?|wss?):\/\/\S+/g, "<url>").replac
 // (0.5 s, doubling up to 30 s while it keeps failing; a burst of failures from requests already in flight counts once) and the retry goes
 // to another one. A getTransaction that one endpoint can't find (null: not indexed there, or not yet) is asked of the others before it counts
 // as missing. Permanent errors (invalid request, unsupported tx version) are thrown at once.
-interface Endpoint { url: string; host: string; lastError?: string; refused: number; byMethod: Map<string, { ok: number; refused: number }>; unsupported: Set<string>; inFlight: number; limit: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
+interface Endpoint { url: string; host: string; lastError?: string; budget?: number; spent: number; cost?: (method: string) => number; refused: number; byMethod: Map<string, { ok: number; refused: number }>; unsupported: Set<string>; inFlight: number; limit: number; ewma: number; requests: number; ok: number; limited: number; failed: number; strikes: number; coolUntil: number }
 const START_LIMIT = 16, MAX_LIMIT = 64;
-const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), refused: 0, byMethod: new Map(), unsupported: new Set(), inFlight: 0, limit: START_LIMIT, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
+const endpoint = (url: string): Endpoint => ({ url, host: hostOf(url), spent: 0, refused: 0, byMethod: new Map(), unsupported: new Set(), inFlight: 0, limit: START_LIMIT, ewma: 200, requests: 0, ok: 0, limited: 0, failed: 0, strikes: 0, coolUntil: 0 });
 let pool: Endpoint[] | null = null;
 const endpoints = () => (pool ??= rpcUrls().map(endpoint));
 /** For tests: forget the endpoints, so the next request reads the environment again. */
@@ -73,7 +73,7 @@ export function resetPool() { pool = null; rpcCalls = 0; }
 
 const score = (e: Endpoint) => (e.inFlight + 1) * e.ewma;
 function pick(skip: Set<Endpoint>, method: string): Endpoint | { waitMs: number } | { none: true } {
-  const t = Date.now(), eps = endpoints().filter((e) => !skip.has(e) && !e.unsupported.has(method));
+  const t = Date.now(), eps = endpoints().filter((e) => !skip.has(e) && !e.unsupported.has(method) && !overBudget(e));
   if (!eps.length) return { none: true };
   const ready = eps.filter((e) => e.coolUntil <= t && e.inFlight < Math.max(1, Math.floor(e.limit)));
   if (!ready.length) { // all cooling, or all at their limit: wait for the first to cool down, or for a request to finish
@@ -82,6 +82,16 @@ function pick(skip: Set<Endpoint>, method: string): Endpoint | { waitMs: number 
   }
   return ready.reduce((b, e) => (score(e) < score(b) || (score(e) === score(b) && e.requests < b.requests) ? e : b));
 }
+// Budgets (set by rpc-usage.ts `applyBudgets` for bulk jobs): an endpoint whose spend for this job (successful requests × the provider's cost per
+// method: Helius credits, Alchemy compute units) reaches its budget gets no more requests; when no endpoint is left for a method, rpc() throws
+// and `poolExhausted()` tells the job to save and stop. The collector sets none.
+const overBudget = (e: Endpoint) => e.budget !== undefined && e.spent >= e.budget;
+/** Gives the endpoint(s) with this host a budget for the rest of this process, in the unit of `cost` (per successful request of a method). */
+export function setBudget(host: string, units: number, cost: (method: string) => number) {
+  for (const e of endpoints()) if (e.host === host) { e.budget = units; e.cost = cost; }
+}
+/** True when no endpoint can take `method` any more (all over budget or not serving it): the job should save and stop. */
+export function poolExhausted(method = "getTransaction"): boolean { return endpoints().every((e) => overBudget(e) || e.unsupported.has(method)); }
 // A "not on your plan" answer (HTTP 403, method not found, archive/history not available) is a refusal, not a failure: the request goes to
 // another endpoint at once (no retry spent, no cooldown). Once an endpoint refuses a method more often than it serves it (≥ 50 refusals),
 // that method isn't sent there any more; the endpoint keeps serving the others (e.g. a plan without archive still serves recent data).
@@ -112,7 +122,7 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
   const only = url ? endpoint(url) : undefined;
   while (failures < ATTEMPTS + (only ? 0 : endpoints().length)) {
     const p = only ?? pick(tried, method);
-    if ("none" in p) { if (sawNull) return null as T; throw new RpcError(`${method}: no configured endpoint serves it (${(last as Error)?.message ?? "refused"})`, -32601); }
+    if ("none" in p) { if (sawNull) return null as T; throw new RpcError(`${method}: no configured endpoint serves it${endpoints().some(overBudget) ? " within this job's budget" : ""} (${(last as Error)?.message ?? "refused"})`, -32601); }
     if ("waitMs" in p) { await sleep(p.waitMs); continue; } // every endpoint is cooling down or busy
     const e = p, t0 = Date.now();
     e.inFlight++; e.requests++; rpcCalls++;
@@ -136,7 +146,7 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
         if (limitedErr) e.limited++; else { e.failed++; e.lastError = clean(`${method}: ${j.error.code} ${j.error.message}`.slice(0, 160)); }
         cool(e, limitedErr); failures++; last = err; continue; // rate limit, or a server error that may pass
       }
-      e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit); stat(e, method).ok++;
+      e.ok++; e.strikes = 0; e.limit = Math.min(MAX_LIMIT, e.limit + 1 / e.limit); stat(e, method).ok++; e.spent += e.cost ? e.cost(method) : 1;
       if (j.result === null && method === "getTransaction" && !only) { tried.add(e); sawNull = true; continue; } // ask the others; null when none has it
       return j.result as T;
     } catch (err) {
@@ -153,6 +163,7 @@ export async function rpc<T = any>(method: string, params: unknown[], url?: stri
 /** Per-endpoint request counts (hosts only; the last error with any URL removed), for the end of a job. */
 export function poolSummary(): string {
   return endpoints().map((e) => `${e.host}: ${e.requests} requests (${e.ok} ok, ${e.limited} rate-limited, ${e.failed} failed, ~${Math.round(e.ewma)} ms, takes ~${Math.floor(e.limit)} at once`
+    + `${e.budget !== undefined ? `, spent ${Math.round(e.spent).toLocaleString("en-US")} of a ${e.budget.toLocaleString("en-US")} budget` : ""}`
     + `${e.refused ? `, ${e.refused} refused by its plan` : ""}${e.unsupported.size ? ` (not sent any more: ${[...e.unsupported].join(", ")})` : ""}`
     + `${(e.failed || e.refused) && e.lastError ? `; last error: ${e.lastError}` : ""})`).join("; ");
 }

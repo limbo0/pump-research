@@ -2,7 +2,8 @@
 // A: fast (5 ms); B: slow (60 ms); C: answers 429 to its first 5 requests, then fast. A has no transactions (getTransaction → null).
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { defaultConcurrency, mapLimit, publicOnly, resetPool, rpc, rpcHosts, rpcUrls } from "../src/rpc";
+import { defaultConcurrency, mapLimit, poolExhausted, publicOnly, resetPool, rpc, rpcHosts, rpcUrls, setBudget } from "../src/rpc";
+import { costOf, jobBudget, parseAlchemy, parseHelius } from "../src/rpc-usage";
 
 const counts: Record<string, number> = { A: 0, B: 0, C: 0 };
 function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean; maxAtOnce?: number; noArchive?: boolean } = {}): Promise<Server> {
@@ -83,6 +84,29 @@ const check = (name: string, ok: boolean, detail = "") => results.push([name, ok
   await mapLimit(Array.from({ length: 40 }, (_, i) => i), 8, () => rpc<number>("getSlot", []));
   check("the refusing endpoint still serves other methods", counts.G > before, `G getSlot ${counts.G - before}`);
   g.close(); h.close();
+
+  // Budgets: an endpoint stops getting requests at its budget; when none is left, rpc() throws and poolExhausted() tells the job to stop.
+  const k = await fake("K", 2);
+  env["SOLANA_RPC_URL"] = url(k); resetPool(); counts.K = 0;
+  setBudget(`127.0.0.1:${(k.address() as AddressInfo).port}`, 30, (m) => (m === "getSlot" ? 3 : 1)); // 10 getSlot calls
+  let served = 0, refusedBudget = 0;
+  for (let i = 0; i < 15; i++) { try { await rpc("getSlot", []); served++; } catch (e) { if (/budget/.test((e as Error).message)) refusedBudget++; } }
+  check("a budget stops an endpoint (10 × 3 units of 30) and the job sees it", served === 10 && refusedBudget === 5 && counts.K === 10 && poolExhausted("getSlot"),
+    `served ${served}, refused ${refusedBudget}, server saw ${counts.K}`);
+  k.close();
+
+  // Providers' usage answers (shapes from their docs, 2026-12) and the budget arithmetic.
+  const hu = parseHelius("h", { creditsRemaining: 486100, creditsUsed: 13900, creditCycle: { start: "2026-04-01", end: "2026-05-01" },
+    subscriptionDetails: { billingCycle: null, creditsLimit: 500000, plan: "business" } });
+  check("Helius usage parsed", hu.used === 13900 && hu.remaining === 486100 && hu.limit === 500000 && hu.plan === "business" && hu.cycleEnd === "2026-05-01", JSON.stringify(hu));
+  const al = parseAlchemy("a", { data: { billingPeriod: { endTime: "2026-05-01T00:00:00Z" }, totals: { monthToDate: { amount: "1200000", unit: "ALCHEMY_COMPUTE_UNIT" } } } }, 30_000_000);
+  const capped = parseAlchemy("a", { data: { totals: { monthToDate: { amount: "5" } }, usageLimit: { unit: "CU", limit: "100", used: "5", remaining: "95" } } }, 30_000_000);
+  check("Alchemy usage parsed (allowance from config, or the account's cap)", al.used === 1_200_000 && al.limit === 30_000_000 && al.remaining === 28_800_000 && capped.limit === 100 && capped.remaining === 95,
+    JSON.stringify([al, capped]));
+  // 10 days left, 486,100 left of 500,000: reserve 20% → spare 386,100; pace 2 days of 48,610/day = 97,220 → the job may use 97,220.
+  check("job budget = min(remaining − reserve, 2 days at the even pace)", jobBudget(hu, new Date("2026-04-21T00:00:00Z")) === 97220 && jobBudget({ ...hu, remaining: null }, new Date()) === null,
+    String(jobBudget(hu, new Date("2026-04-21T00:00:00Z"))));
+  check("cost per request: Alchemy CU by method, Helius 1 credit", costOf("alchemy", "getTransaction") === 40 && costOf("alchemy", "getMultipleAccounts") === 20 && costOf("helius", "getTransaction") === 1);
 
   env["SOLANA_RPC_URL"] = "0123456789abcdef"; resetPool();
   let bad = ""; try { rpcUrls(); } catch (e) { bad = (e as Error).message; }

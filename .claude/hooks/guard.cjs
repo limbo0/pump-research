@@ -7,7 +7,7 @@ const path = require("node:path");
 const { SIGNING, FORBIDDEN_FILE, findSecret } = require("./patterns.cjs");
 
 // Every RPC endpoint variable (SOLANA_RPC_URL, SOLANA_RPC_URL_2, …), the websocket one, and API keys.
-const SECRET_VARS = "SOLANA_RPC_URL\\w*|SOLANA_WS_URL\\w*|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|HELIUS_[A-Z_]*";
+const SECRET_VARS = "SOLANA_RPC_URL\\w*|SOLANA_WS_URL\\w*|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|HELIUS_[A-Z_]*|ALCHEMY_[A-Z_]*";
 const BASH_RULES = [
   // $VAR, ${VAR}, ${VAR:-x} print the value; ${VAR:+yes} only says whether it is set, so it is allowed.
   // (?![\w]…): the whole name must be taken, so ${SOLANA_RPC_URL_2:+set} isn't read as ${SOLANA_RPC_URL followed by "_2".

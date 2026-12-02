@@ -22,7 +22,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type EarlyBuyer, type EarlyCoin, type EarlyFile, type EarlyTrade, type Funding, LINKED, fundingIn, labelBuyers, mergeEarly,
   othersBuying, outcomeOf, parseEarlyTx } from "./early-core";
-import { defaultConcurrency, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+import { applyBudgets } from "./rpc-usage";
 
 /** Requests issued for one coin (exact, also with several coins fetched at once; retries inside rpc() not counted). */
 type Req = <T = any>(method: string, params: unknown[]) => Promise<T>;
@@ -35,7 +36,7 @@ const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: t
   "window-sec": { type: "string", default: "15" }, "max-txs": { type: "string", default: "600" }, "max-buyers": { type: "string", default: "12" }, "min-buy-sol": { type: "string", default: "0.05" }, estimate: { type: "boolean", default: false },
   "funding-txs": { type: "string", default: "3" }, "max-pages": { type: "string", default: "20" }, "no-outcomes": { type: "boolean", default: false },
   concurrency: { type: "string" }, limit: { type: "string" }, "max-minutes": { type: "string" },
-  "out-dir": { type: "string", default: "data/early" }, refetch: { type: "boolean", default: false }, mint: { type: "string", multiple: true },
+  "out-dir": { type: "string", default: "data/early" }, refetch: { type: "boolean", default: false }, mint: { type: "string", multiple: true }, "no-budget": { type: "boolean", default: false },
 } });
 const N = (k: keyof typeof a) => Number(a[k]);
 const MIN = N("min-dev-sol"), MAX = N("max-dev-sol"), WINDOW = N("window-sec"), MAX_TXS = N("max-txs"), MAX_BUYERS = N("max-buyers");
@@ -139,6 +140,7 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
 }
 
 async function main() {
+  if (!a["no-budget"]) await applyBudgets("early-buyers"); // per-endpoint budget from the providers' usage; the job stops when it's used up
   const runFiles = positionals.length ? positionals : pickFullRuns("data").runs.map((r) => r.file);
   if (!runFiles.length) { console.error("no run files (run `npm run fetch-data`, or pass files)"); process.exit(1); }
   // Candidates across all run files, one per mint (the first run file that has it), minus coins already fetched.
@@ -165,7 +167,7 @@ async function main() {
   const queue = [...picked];
   await Promise.all(Array.from({ length: CONC }, async () => {
     for (let x = queue.shift(); x; x = queue.shift()) {
-      if (Date.now() > DEADLINE) { outOfTime = true; queue.unshift(x); break; }
+      if (Date.now() > DEADLINE || poolExhausted()) { outOfTime = true; queue.unshift(x); break; }
       try {
         const ec = await fetchCoin(x.c, x.r0); store(x.id).set(ec.mint, ec);
         const L = labelBuyers(ec), linked = [...L.values()].filter((l) => LINKED.has(l)).length;
@@ -175,7 +177,7 @@ async function main() {
     }
   }));
   for (const [id, m] of byRun) if (m.size) save(id, m);
-  console.log(`saved ${n - failed} coins to ${OUT_DIR}${failed ? `; ${failed} failed (re-run to retry)` : ""}${outOfTime ? `; stopped at --max-minutes with ${queue.length} left (re-run continues)` : ""}`);
+  console.log(`saved ${n - failed} coins to ${OUT_DIR}${failed ? `; ${failed} failed (re-run to retry)` : ""}${outOfTime ? `; stopped at ${poolExhausted() ? "this job's RPC budget" : "--max-minutes"} with ${queue.length} left (re-run continues)` : ""}`);
   console.log(`rpc: ${poolSummary()}`);
   console.log(`${rpcCalls} RPC requests (${picked.length ? (rpcCalls / Math.max(1, n)).toFixed(0) : 0} per coin)`);
 }

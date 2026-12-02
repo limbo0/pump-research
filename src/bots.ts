@@ -14,14 +14,15 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type BotFile, type BotPair, type EarlyCoin, type EarlyFile, LINKED, labelBuyers, mergeBots, othersBuying, outcomeOf } from "./early-core";
 import { type LedgerFile, summarize } from "./ledger-core";
-import { defaultConcurrency, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
+import { applyBudgets } from "./rpc-usage";
 import { readJson } from "./runs";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   ledgers: { type: "string", multiple: true, default: ["data/ledgers"] }, "bots-dir": { type: "string", default: "data/bots" },
   "min-coins": { type: "string", default: "3" }, "min-deployers": { type: "string", default: "3" }, "max-pairs": { type: "string" },
   concurrency: { type: "string" }, "max-minutes": { type: "string" }, refetch: { type: "boolean", default: false },
-  "report-only": { type: "boolean", default: false }, "no-report": { type: "boolean", default: false },
+  "report-only": { type: "boolean", default: false }, "no-report": { type: "boolean", default: false }, "no-budget": { type: "boolean", default: false },
 } });
 const MIN_COINS = Number(a["min-coins"]), MIN_DEP = Number(a["min-deployers"]), DIR = a["bots-dir"]!, FILE = join(DIR, "bots.json");
 const DEADLINE = a["max-minutes"] ? Date.now() + Number(a["max-minutes"]) * 60_000 : Infinity;
@@ -75,13 +76,13 @@ async function fetchAll() {
   const fresh: BotPair[] = [], queue = [...todo];
   await Promise.all(Array.from({ length: conc }, async () => {
     for (let x = queue.shift(); x; x = queue.shift()) {
-      if (Date.now() > DEADLINE) { queue.unshift(x); break; }
+      if (Date.now() > DEADLINE || poolExhausted()) { queue.unshift(x); break; }
       try { fresh.push(await fetchPair(x.w, x.e)); } catch (err) { failed++; console.error(`  ${x.w.slice(0, 4)}… ${x.e.mint.slice(0, 4)}…: ${(err as Error).message}`); }
       if (++n % 100 === 0 || Date.now() - last > 60_000) { store = mergeBots(store, { version: 1, updatedAt: 0, pairs: fresh.splice(0) }); save(); last = Date.now(); console.log(`  ${n}/${todo.length} pairs, ${rpcCalls} requests`); }
     }
   }));
   store = mergeBots(store, { version: 1, updatedAt: 0, pairs: fresh }); save();
-  console.log(`saved ${store.pairs.length} pairs to ${FILE}${failed ? `; ${failed} failed (re-run to retry)` : ""}${queue.length ? `; stopped at --max-minutes, ${queue.length} left` : ""}`);
+  console.log(`saved ${store.pairs.length} pairs to ${FILE}${failed ? `; ${failed} failed (re-run to retry)` : ""}${queue.length ? `; stopped at ${poolExhausted() ? "this job's RPC budget" : "--max-minutes"}, ${queue.length} left` : ""}`);
   console.log(`rpc: ${poolSummary()}`);
 }
 
@@ -173,6 +174,6 @@ function report() {
 }
 
 (async () => {
-  if (!a["report-only"]) await fetchAll();
+  if (!a["report-only"]) { if (!a["no-budget"]) await applyBudgets("bots"); await fetchAll(); }
   report();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -138,6 +138,14 @@ wallets' alone; repeat early buyers across unrelated deployers (likely bots that
 "No link found" is not proof of independence (one hop, the newest few transactions).
 **Options:** `[early files/dirs]` (default `data/early`), `--ledgers data/ledgers` (repeatable), `--no-report`.
 
+### `npm run rpc-usage` (RPC providers' admin APIs): how much of each plan is used and left
+**Does:** asks Helius (credits used / left / cycle end; needs `HELIUS_PROJECT_ID`, the key comes from your Helius URL) and Alchemy (compute units this
+month, and the cap if one is set; needs `ALCHEMY_ADMIN_KEY`, an Access Key with usage read, and optionally `ALCHEMY_MONTHLY_CU` = your plan's allowance)
+and prints each endpoint's usage and what a bulk job may use now. Other providers: "unknown". Saves a snapshot to `data/usage/history.json` (`push-data`
+shares it as `usage/history.json`). **The bulk jobs (`ledger`, `early-buyers`, `bots`) do the same check at start** and stop (saving) when this job's
+budget is used: they keep 20% of the plan for the collector and pace the rest over the days left in the cycle (at most 2 days' share at once).
+`--no-budget` on those jobs turns it off.
+
 ### `npm run bots` (RPC with history; `--report-only` offline): the early-buying bots
 **Does:** finds the wallets that bought in the first seconds of ≥ 3 coins of ≥ 3 different deployers and were never linked to a deployer (bots that would
 likely buy our coin too), fetches each one's trades of each coin (~2–5 requests per bot and coin; saved to `data/bots/bots.json`, pushed by `push-data`),
