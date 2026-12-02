@@ -2,6 +2,15 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 07:15 UTC (the owner's local session, not the scheduled agent)
+- **Built:** `npm run launch-rules` (`src/launch-rules.ts`; shared loader `src/launches.ts`, deployers.ts uses it; check step 6b; runs in `refresh`).
+- **Facts** (`reports/launch-rules-20261202-0708.md`, 6 ledgers, 4,896 closed plain SOL launches without co-buyers): rules chosen on the earlier half lose
+  ~11 points on the later half (top 10: 91.0% → 80.3%). Held: **dev buy > 2 SOL in a round amount (x.00)**: 87.8% → 86.8% (205), 83.3% for new deployers;
+  round 2–5 SOL 86.5% vs 72.8% other amounts; round launches drew fast buying 72% vs 53%. In FINDINGS, playbook.
+- **Running:** early-buyers 2–5 SOL (GitHub run 46808057895, ends ~08:35 UTC; started before the Bots step existed, so no bot registry from it).
+  Then: the 0.5–2 SOL control sample (its Bots step builds the registry from all early data). Collector 07:00 UTC run uses the fast lane.
+- **Next:** test whether bots trigger on round dev buys (early-buyers data); score "round 3–5 SOL launch + sell plan" in the like-for-like backtest.
+
 ## 2026-12-02 05:45 UTC (the owner's local session, not the scheduled agent)
 - **Built:** RPC usage and budgets (`411783d`): `npm run rpc-usage`; `ledger`, `early-buyers` and `bots` read each plan's usage at start and keep within a
   budget (20% reserve for the collector, at most 2 days' even share). Usage snapshots: `usage/history.json` on `data`.

@@ -179,6 +179,26 @@ Data quality: formula check 0 above 0 where closes are recorded (8,260 txs); 53 
 | successful deployers (≥ 3 closed) | 272 of 719 | 340 of 911 (37.3%) |
 | top 10% by net SOL: win rate, first sell, one-sell exits | 82.4%, 3 s, 31% | 80.5%, 3 s, 33% |
 
+### Launch rules scored out of sample (2026-12-02 07:08 UTC, `reports/launch-rules-20261202-0708.md`, 6 ledgers) `ledger`
+`npm run launch-rules`: rules of one or two choices made **before** launching (dev buy size bands, a round amount, launching again within an hour, a ticker
+used in the last hour, hour, name features), chosen on the earlier half of closed plain SOL launches without co-buyers in the create tx (2,448, up to
+2026-11-30 12:52 UTC) and scored on the later half (2,448). Outcomes are the real devs' own (their selling, not ours). 1,905 distinct rules tried.
+
+| | earlier half (chosen on it) | later half (honest) | later, deployers not seen in the earlier half |
+|---|---|---|---|
+| top 10 rules, mean win rate | 91.0% | **80.3%** | – |
+| dev buy > 2 SOL + round amount (x.00) | 87.8% (147) | **86.8% (82–90%)** (205) | 83.3% (108) |
+| dev buy 4–5 SOL | 88.2% (102) | 78.4% (125) | 70.1% (77) |
+| dev buy 2.5–5 SOL + theme "animal" (#1 on the earlier half) | 96.3% (54) | 83.6% (55) | 87.5% (24) |
+
+- **Selection bias is ~11 points:** the best rules of the earlier half lose 11 points on the later half on average. Any in-sample "90%+" launch rule is noise until it holds out of sample.
+- **The round amount held:** 2–5 SOL dev buys of exactly 3.00/4.00/5.00 SOL won **86.5%** (289 launches, 122 deployers, top deployer 14 launches) vs
+  72.8% for other amounts (507); on each deployer's first such launch 79.5% vs 66.9%. 3.00 SOL alone: 135 of 154. *(facts; correlation)*
+- **Why, as far as the facts go:** round 2–5 SOL launches drew others' fast buying (≥ 10 pts by ~11 s) **72%** of the time vs 53% for other amounts, and with
+  it won 98.1% vs 91.8%; without it both ~52–56%. So the round amount mostly raises the chance of the fast buyers coming. A guess, not a fact yet: snipers
+  filter on round dev buys, or round amounts mark UI launches that bots follow. The early-buyers data (bots registry) can test it.
+- Bundled launches (172) are left out: their co-buyers signed the create, so the dev wallet's result leaves out the operator's other wallets.
+
 ### A newcomer's first coin: fast buying follows the dev buy size (2026-12-02, real-dev report "first coin in our data")
 Each deployer's first coin in our data only (plain SOL, no co-buyers in the create tx), so no repeat operator or its copy-traders weighs in. Facts; small groups.
 

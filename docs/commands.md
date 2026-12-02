@@ -27,10 +27,11 @@ your terminal:  npm run collect ──► data/<start>.json ──► npm run pu
 npm run fetch-data   data branch ──► ./data/*.json.gz and ./data/ledgers/*.json.gz
 npm run backtest     ./data runs ──► reports/<ts>.md            (SIMULATION of our strategies)
 npm run deployers    ./data/ledgers + runs ──► reports/deployers-<ts>.md, data/deployers.json   (ON-CHAIN FACTS about real devs)
+npm run launch-rules ./data/ledgers + runs ──► reports/launch-rules-<ts>.md   (ON-CHAIN FACTS: launch choices scored out of sample)
 npm run early-buyers runs ──► data/early/<id>.json ──► push-data ──► early/<id>.json.gz   (by hand or the manual workflow: RPC-heavy)
 npm run early-report ./data/early + ledgers ──► reports/early-<ts>.md   (ON-CHAIN FACTS: who bought in the first seconds)
 npm run bots         ./data/early ──► data/bots/bots.json ──► reports/bots-<ts>.md   (ON-CHAIN FACTS: bots' entries, exits, P&L)
-npm run refresh      fetch-data + health check + backtest + deployers (+ early-report if early data exists), in one go
+npm run refresh      fetch-data + health check + backtest + deployers + launch-rules (+ early-report and bots if early data exists), in one go
 ```
 
 ## Running the GitHub jobs on your computer: `npm run local`
@@ -115,6 +116,14 @@ Facts only: nothing estimated or simulated.
 **When:** after new ledgers arrived (`refresh` runs it for you), or to look at a subset.
 **Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data` (run files for coin type and features; repeatable), `--min-launches 3`
 (closed launches for a deployer to be ranked), `--no-report` (print only).
+
+### `npm run launch-rules` (offline): which launch choices real devs won with, out of sample
+**Does:** tries every rule of one or two choices made before launching (dev buy size bands, a round amount, launching again within an hour, a ticker used in
+the last hour, hour, name features) on the closed plain SOL launches without co-buyers in the create tx. Rules are chosen on the earlier half of launches (by
+create time) and scored on the later half, also on deployers not seen in the earlier half; a table shows how much the pick overstates (selection bias).
+Writes `reports/launch-rules-<ts>.md`. Facts only (the real devs' outcomes, with their own selling); correlations, not causes.
+**When:** after new ledgers (`refresh` runs it for you).
+**Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data`, `--min-n 40` (launches a rule needs on the earlier half), `--top 20`, `--no-report`.
 
 ### `npm run early-buyers` (RPC with transaction history): who bought in the first seconds
 **Does:** for plain SOL coins whose real dev bought `--min-dev-sol`–`--max-dev-sol` SOL (default 2–5), every Pump trade in the first `--window-sec`

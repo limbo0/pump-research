@@ -6,6 +6,7 @@
 //      and its like-for-like mode (--dev-buy real) test/expected/backtest-real.md
 //   5. ledger parser: real raw transactions (test/fixtures/txs.json.gz) must parse to test/expected/ledger-txs.json
 //   6. deployers regression: the real-dev report on test/fixtures/ledgers must reproduce test/expected/deployers.md exactly
+//   6b. launch-rules regression: the rule search on the same fixture (--min-n 3) must reproduce test/expected/launch-rules.md exactly
 //   7. early-buyers regression: the early-buyer report on test/fixtures/early (8 real coins) must reproduce test/expected/early.md exactly
 //   8. bots regression: the bot report on the same fixture (+ test/fixtures/early/bots) must reproduce test/expected/bots.md exactly
 //   9. RPC endpoint pool (test/rpc-pool.ts): load sharing, failover, cooldown, missing-tx retry, against local fake servers (no network)
@@ -82,6 +83,13 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   const r = run("node_modules/.bin/tsx", ["src/deployers.ts", "test/fixtures/ledgers", "--runs", "test/fixtures/runs", "--no-report"]);
   if (r.status !== 0) results.push(["deployers regression", false, `deployers crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("deployers regression", dropTitle(r.stdout, "# Real devs: wins and losses"), "test/expected/deployers.md");
+}
+
+// 6b. Launch-rule search regression on the same fixture (small groups allowed so the tables fill)
+{
+  const r = run("node_modules/.bin/tsx", ["src/launch-rules.ts", "test/fixtures/ledgers", "--runs", "test/fixtures/runs", "--min-n", "3", "--top", "10", "--no-report"]);
+  if (r.status !== 0) results.push(["launch-rules regression", false, `launch-rules crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
+  else regress("launch-rules regression", dropTitle(r.stdout, "# Launch rules"), "test/expected/launch-rules.md");
 }
 
 // 7. Early-buyer report regression on the fixture coins (pure: no RPC, no clock except the title line)

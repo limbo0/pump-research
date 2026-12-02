@@ -66,6 +66,9 @@ sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5�
   (sell timing alone tops out at a 46% win rate even with hindsight). Use only features **known at launch** (`tickerBefore`, `deployerBefore`, our own dev buy,
   name/ticker, hour), never the hindsight ones. First candidate (revised 2026-12-01): dev buy 2.5–3 or 4–5 SOL with no bundle, sell fast (real devs: 79% / 85% closed wins without co-buyers);
   3–3.5 SOL dropped (its 90% is bundles). Pending "early buyers".
+  **Built 2026-12-02:** `npm run launch-rules` (one- and two-choice rules, chosen on the earlier half, scored on the later half). Held: dev buy > 2 SOL in a
+  round amount, 86.8% out of sample. Next: add a sell rule to it (score "launch round 3–5 SOL + sell plan Y" in the like-for-like backtest), and the early
+  buyers' identity as a feature (do bots trigger on round amounts?).
 - **Early rules:** decide at the first poll (e.g. sell unless market ≥ x by 15 s), momentum (Δ market per poll) and stall (no new buying for n polls).
 - **Other coin types:** strategies for Mayhem / other-quote / holder-reward coins need their own curve math first.
 

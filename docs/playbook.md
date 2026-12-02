@@ -4,7 +4,7 @@ The current answer in one place, rewritten as the data grows (by `/new-run`). Th
 Every number says whether it is an **on-chain fact** (what real deployers actually got, from the ledger) or a **simulation** (our dev replayed into
 recorded coins, `npm run backtest`). Facts outrank simulations; neither is a promise for the next launch. A **win** = more SOL back than the dev buy cost.
 
-**Last updated:** 2026-12-02 05:10 UTC · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
+**Last updated:** 2026-12-02 07:10 UTC (launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
 reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
 
 ## The answer so far
@@ -25,13 +25,16 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    *who* those fast buyers are: bots that buy after any big dev buy (they would buy ours too) or the deployer's own wallets (we wouldn't have them).
 5. **Fast buying responds to the dev buy size, from about 2.5–3 SOL.** On each deployer's *first* coin in our data (no repeat operator, no followers of
    one): other wallets bought ≥ 10% of the curve by ~11 s in 33% of first coins at 2–2.5 SOL, 58% at 2.5–3, 77% at 3–3.5, 75% at 4–4.5. First coins with
-   that fast buying won **90%**, without it 46% (6 ledgers). Round amounts (exactly 3.00, 4.00, 5.00 SOL) did better than odd ones (77% vs 68%). *(facts; small groups,
-   correlation)* This looks like a trigger: something buys fast after a big enough dev buy, whoever the deployer is. Whether it is bots that would buy ours
+   that fast buying won **90%**, without it 46% (6 ledgers). *(facts; small groups, correlation)*
+   **Buy a round amount (3.00, 4.00, 5.00 SOL).** The only launch rule that held out of sample so far (`npm run launch-rules`, 1,905 rules chosen on the
+   earlier half of launches, scored on the later half): dev buy > 2 SOL in a round amount won **86.8%** of later launches (205; 83% for deployers not seen
+   before), vs 72.8% for other 2–5 SOL amounts. Round 2–5 SOL launches drew fast buying 72% of the time vs 53%. *(facts; correlation, 122 deployers)*
+   The other "best" rules lost ~11 points out of sample: in-sample 90%+ rules are noise. This looks like a trigger: something buys fast after a big enough dev buy, whoever the deployer is. Whether it is bots that would buy ours
    too is the early-buyers question.
 6. **Launch when you haven't just launched.** Deployers with no coin in the previous 60 min won 70.4% at 2–5 SOL (no bundle), those with 1+ won 79.4%:
    repeat launchers do *better*, likely because they have a following or tooling we don't. *(facts; correlation, not cause)*
 
-**Expected win rate for a deployer like us** (one launch, 2.5–5 SOL, no bundle, fast laddered sell): about **70–80%** by the facts above (first coins of
+**Expected win rate for a deployer like us** (one launch, 2.5–5 SOL in a round amount, no bundle, fast laddered sell): about **70–80%** by the facts above (first coins of
   new deployers at 2–5 SOL: 70% overall; the established-deployer numbers are higher). Real, but not the
 ~100% goal. The rest of the gap is the fast-buyer question (item 4).
 

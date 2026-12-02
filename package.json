@@ -14,6 +14,7 @@
     "push-data": "tsx src/push-data.ts",
     "ledger": "tsx src/ledger.ts",
     "deployers": "tsx src/deployers.ts",
+    "launch-rules": "tsx src/launch-rules.ts",
     "early-buyers": "tsx src/early-buyers.ts",
     "early-report": "tsx src/early-report.ts",
     "bots": "tsx src/bots.ts",

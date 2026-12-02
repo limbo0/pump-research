@@ -41,6 +41,8 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
    the rent of a few closed accounts), and unresolved launches should be few (33 of 13,018 on 2026-12-01). Open launches are not losses.
    Then the **Plain SOL: dev buy size and bundles** table: the real win rate by buy size with and without co-buyers in the create tx (a bundle).
    Compare it with the like-for-like simulation (step 4b): where they disagree, the facts win; quote the no-co-buyers rate as the achievable-side number.
+   Then **launch rules** (`reports/launch-rules-<new>.md`, facts): which rules held on the later half (and for deployers not seen in the earlier half).
+   Only out-of-sample rates count; a rule that holds across several reports counts more than one that tops one report.
 7. **Early buyers** (`reports/early-<new>.md`, on-chain facts; only if `data/early` exists: `npm run early-buyers` is run by the owner's decision, never by you
    on full runs): check Coverage first (coins covered for fewer seconds than the window, share of early SOL whose buyers were checked). Then: the share of
    early buying that is linked, the real devs' win rate for launches with **no linked early buyer** (the number closest to what we could achieve) and by

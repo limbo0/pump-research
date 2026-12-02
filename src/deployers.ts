@@ -3,47 +3,19 @@
 // Default input: data/ledgers (fetch: `npm run fetch-data`; extend: `npm run ledger`). Run files (--runs, file or dir, repeatable) add
 // each coin's type, name and launch features. Writes reports/deployers-<UTC ts>.md and data/deployers.json, both rebuilt from the facts every time.
 // Facts only: outcomes come from ledger-core.ts `summarize` (balances and Pump event logs); nothing is estimated or simulated here.
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { type Features, computeFeatures } from "./features";
-import { FAILED_FETCH_MAX, type Launch, type LedgerFile, PUMP_PROGRAM, summarize, tradeNet } from "./ledger-core";
-import { readJson } from "./runs";
-import type { CoinRecord, RunFile } from "./types";
+import type { Features } from "./features";
+import { FAILED_FETCH_MAX, type Launch, PUMP_PROGRAM, tradeNet } from "./ledger-core";
+import { closed, loadLaunches, wilson as wilsonCI } from "./launches";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, "min-launches": { type: "string", default: "3" },
   "no-report": { type: "boolean", default: false },
 } });
 const MIN_L = Number(a["min-launches"]);
-const walk = (p: string): string[] => !existsSync(p) ? [] : statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.json(\.gz)?$/.test(p) ? [p] : [];
-
-// Ledgers: one entry per mint (overlapping runs, or a local and a fetched copy): the most recently checked one.
-const ledgerFiles = (positionals.length ? positionals : ["data/ledgers"]).flatMap(walk).sort();
-const coins = new Map<string, LedgerFile["coins"][number]>();
-for (const f of ledgerFiles) {
-  const lf = readJson<LedgerFile>(f);
-  if (lf.version !== 1 || !Array.isArray(lf.coins)) continue;
-  for (const c of lf.coins) { const o = coins.get(c.mint); if (!o || c.checkedAt > o.checkedAt) coins.set(c.mint, c); }
-}
+const { ledgerFiles, coins, records, launches } = loadLaunches(positionals.length ? positionals : ["data/ledgers"], a.runs!);
 if (!coins.size) { console.error("no ledger coins (run `npm run ledger`, or `npm run fetch-data` for the shared ledgers)"); process.exit(1); }
-
-// Run records: coin type, name, completion, features (computed over every recorded coin, like the backtest).
-const records = new Map<string, CoinRecord>();
-for (const f of a.runs!.flatMap((p) => statSync(p, { throwIfNoEntry: false })?.isDirectory() ? readdirSync(p).filter((x) => /\.json(\.gz)?$/.test(x)).map((x) => join(p, x)) : [p]).sort()) {
-  let rf: RunFile; try { rf = readJson<RunFile>(f); } catch { continue; }
-  if (rf.version !== 1 || !Array.isArray(rf.coins) || !rf.run) continue;
-  for (const c of rf.coins) if (!records.has(c.mint) || (c.samples.length > records.get(c.mint)!.samples.length))
-    records.set(c.mint, { ...c, r0: c.r0 ?? Number(rf.params.initialRealTokenReserves) });
-}
-const features = computeFeatures([...records.values()]);
-const SOL_QUOTES = new Set(["11111111111111111111111111111111", "So11111111111111111111111111111111111111112"]);
-const coinType = (c?: CoinRecord) => !c ? "unknown" : c.mayhem ? "mayhem" : c.quoteMint && !SOL_QUOTES.has(c.quoteMint) ? "other quote"
-  : c.holderReward ? "holder reward" : "plain SOL";
-
-const launches: (Launch & { type: string; f?: Features; completed: boolean | null })[] = [...coins.values()]
-  .map((c) => { const r = records.get(c.mint); return { ...summarize(c), type: coinType(r), f: features.get(c.mint), completed: r ? r.completeAt !== null : null }; })
-  .sort((x, y) => x.t0 - y.t0 || (x.mint < y.mint ? -1 : 1));
 
 // ---------- report ----------
 const out: string[] = [];
@@ -54,7 +26,6 @@ const n0 = (x: number | null) => (x !== null && Number.isFinite(x) ? String(x) :
 const q = (xs: number[], f: number) => { if (!xs.length) return NaN; const s = [...xs].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * f))]; };
 const med = (xs: number[]) => q(xs, 0.5);
 const short = (addr: string) => `${addr.slice(0, 4)}…${addr.slice(-4)}`;
-const closed = (l: Launch) => l.status === "win" || l.status === "loss";
 const STATUSES = ["win", "loss", "open", "moved", "no trade", "unresolved", "skipped"] as const;
 const iso = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16) + "Z";
 
@@ -126,8 +97,7 @@ for (const [dim, fn] of dims) {
 // them may still be bundled in separate txs (needs the early-buyers data). Others' net buying at the first poll (~11 s) comes from the run
 // samples: seen only after launch, it describes what happened and can't choose launches.
 {
-  const wilson = (k: number, n: number, z = 1.645) => { if (!n) return "–"; const p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d;
-    const h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return `${pc(c - h, 0)}–${pc(c + h, 0)}`; };
+  const wilson = (k: number, n: number) => { if (!n) return "–"; const [lo, hi] = wilsonCI(k, n); return `${pc(lo, 0)}–${pc(hi, 0)}`; };
   const P = C.filter((l) => l.type === "plain SOL" && records.has(l.mint)), solo = (l: Launch) => l.createTxOtherBuyers === 0;
   const devSol = (l: Launch) => records.get(l.mint)!.devSol0;
   const early = (l: Launch) => { const r = records.get(l.mint)!, x = r.samples.find((s) => s[0] > 0); return x ? Math.max(0, x[1] - x[2] / r.r0!) : NaN; };
