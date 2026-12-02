@@ -10,7 +10,7 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
 ## The answer so far
 1. **Buy big at launch: 2.5–5 SOL.** The single strongest lever, in facts and in simulation. Real plain SOL devs who bought 2–5 SOL won **81%** of their
    closed launches (78% without a bundle in the create tx), against 42% at 0.5–2 SOL and 7% under 0.5 SOL. 68% of the top 10% of deployers buy 2–5 SOL. *(facts)*
-2. **Sell within seconds, in parts.** The top 10% of deployers make their first sell a median **3 s** after the create and sell everything in a single sell
+2. **Sell within seconds, in parts.** Round 2–5 SOL devs who made their first sell within 5 s won **88–95%**; after 30 s, 0–33%. *(facts)* The top 10% of deployers make their first sell a median **3 s** after the create and sell everything in a single sell
    only 31% of the time; unsuccessful deployers wait 24 s and dump it all at once 80% of the time. *(facts)* The best simulated plan for a copied 2–5 SOL buy is now
    **bag-relative**: sell everything at the first moment other wallets hold ≥ 2 curve points net (`mkt-all-at +2pt`, ~10 s after create): **87%** win rate,
    88% out of sample, #1 of 324 (the absolute ladder 15%/20%/25%: 78%). It also works above 5 SOL (73%) where absolute ladders fail. *(simulation)* But its

@@ -367,6 +367,10 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   amounts (69 wallets) add ~1 of the ~4 extra SOL per round coin: mostly the same general bots buy more often and bigger after a round dev buy.
   (Our guess at why, not a fact: their filters treat an exact UI-style amount as a human dev; a scripted odd amount as a farm.)
 - Bots overall (5,330 settled pairs): win 36.8% of coins, median return −2.9%, hold a median 11 s (5 s when they enter in the create slot).
+- **How round-amount devs sold** (ledger, 2–5 SOL, no co-buyers in the create tx; 221 of 289 with a Pump sell time): first sell ≤ 2 s **88%** wins (120),
+  3–5 s **95%** (58), 6–10 s 82% (17), 11–30 s 90% (10), 31–120 s 33% (12), > 120 s 0% (4). Other amounts: ≤ 2 s 74%, 3–10 s 91%, > 10 s 40–50%.
+  By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
+  Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
 ## Backtest results (simulation)
 ### Six runs (2026-12-02, `reports/20261202-0413.md`, like for like `reports/20261202-0414-real.md`) `backtest`
