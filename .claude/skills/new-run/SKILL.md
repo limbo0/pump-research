@@ -37,6 +37,9 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
    --min-dev-sol 2 --max-dev-sol 5 --launch-cost 0.02` (0.02 SOL = real devs' median cost outside the trades). Mixing them with 15 s runs makes "one poll
    late" mean 2 s in some coins and 15 s in others: don't compare across the two. Track `mkt-all-at +2pt` / `+3pt` there (FINDINGS → Fast lane) and the
    early report's "Selling into buying" and "Does the buying come?" tables (facts) as the plan's two halves.
+4c. **Launch tool** (2026-12-02): the launch-rules / deployers "launch tool" rows (Axiom = `j7m.io` vs the pump.fun site = `ipfs.io`). Axiom round
+   2–5 SOL launches won 91.7% vs 56% from the site: say whether that gap holds with the new data (FINDINGS → The launch tool). `npm run metadata`
+   (HTTPS only, ~3 min, cached) refreshes the socials if you need them.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
 6. **Real devs' wins and losses** (`reports/deployers-<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
    (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
