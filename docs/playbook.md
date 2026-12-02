@@ -17,8 +17,8 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
 
 **Expected:** ≈ **94%** wins via Axiom (estimate from two facts: the buying arrives on 97.1% of Axiom round launches × selling into it wins 97.4%;
 ~70% from the pump.fun site); the simulation of the
-exact rule gives 91–95% (one fast-lane run, 162 coins). Not yet 100%: the misses are launches the bots ignore (a lead: 12–14 IST was weaker on both days
-covered). Not a promise for your launches: bots could adapt, and only a live test shows your own numbers (`docs/owner-needs.md`).
+exact rule gives 91–95% (one fast-lane run, 162 coins). Not yet 100%: the misses are launches the buyers ignore (the 12–14 IST dip turned out to be fewer Axiom launches
+at that hour, not the hour). Not a promise for your launches: bots could adapt, and only a live test shows your own numbers (`docs/owner-needs.md`).
 
 **Why (evidence)**
 1. **Size: 2–5 SOL.** Real plain SOL devs who bought 2–5 SOL won 81.3% of closed launches (78.6% without co-buyers in the create tx), 47.8% at 0.5–2 SOL (`reports/deployers-20261202-1930.md`). *(facts)*
