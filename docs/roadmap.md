@@ -54,7 +54,7 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    and back). Build it into the backtest as a per-run (leave-one-run-out) table once there are ≥ 5 runs.
 
 ## Data collection
-- **24/7 local collecting (ON HOLD, owner 2026-12-02 23:40 IST; their decisions: `docs/owner-needs.md` item 4).**
+- **24/7 local collecting (ON HOLD, owner 2026-12-02 23:28 IST; their decisions: `docs/owner-needs.md` item 4).**
   - **GitHub's share:** it collects 35 h a week (7 runs of 3 h discovering + 2 h following, IST starts Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00,
     Fri 19:30, Sat 23:00, Mon 02:30). The gaps are 20–22.5 h, plus 0.5 h on Monday morning.
   - **The live check:** GitHub sometimes skips crons (Tue and Wed 2026-12-02) and starts late (52 min), so the scheduler checks `gh` live.

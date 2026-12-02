@@ -26,7 +26,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    99.5% (213 of 214, mean +49%); that buying came within 5 s on 96.4% of Axiom round launches. Together ≈ 96% wins (estimate), but **≈ 90% for a deployer's first coin**
    (like yours; 33 coins, wide interval): most of these launches come from serial deployers. Not a promise for
    yours: bots and Axiom's traders could change, and only a live test shows it.
-4. **24/7 local collecting: on hold (owner, 2026-12-02 23:40 IST).** Designed, not built. The plan:
+4. **24/7 local collecting: on hold (owner, 2026-12-02 23:28 IST).** Designed, not built. The plan:
    - A local scheduler fills the time GitHub doesn't collect: 133 h a week, ~19 h a day.
    - It hands over to GitHub runs (option B): the local run stops discovering ~5 min after a GitHub run starts and starts again ~5 min before
      GitHub stops discovering. That covers every hour of the day.
