@@ -2,6 +2,14 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 20:50 IST (the owner's local session, not the scheduled agent)
+- **Data:** ledger 46891253619 (run 20261202-0824) and early-buyers 46899424211 (its 2–5 SOL coins; the job's bots step added pairs: 18,561 saved)
+  finished 20:45 IST. Helius 47.1% used (471k of 1M), Alchemy 17.8%.
+- **Refresh** (`reports/*-20261202-2049/2050`): plan holds (96.3%; later half 113 of 113 followers won; 12-02 105 of 105); new deployers 90.2% (35).
+- **Built since 20:00:** `npm run plan` (spec scored on facts in refresh and check), bots' payoff by tool (Axiom round +0.2%: equilibrium),
+  per-preset and deployer-history rows (5.00 SOL 98.1%, 3.00 94.6%).
+- **Next:** the 1 s / 5 s collect run (ends ~00:30 IST) → its ledger and early buyers → plan report on a fourth day.
+
 ## 2026-12-02 20:00 IST (the owner's local session, not the scheduled agent)
 - **Facts, the plan on Axiom launches:** round 2–5 SOL, no linked buyer: sold into ≥ 3 pts within 5 s 99.5% (213 of 214, mean +49%), ≥ 2 pts 98.1%;
   +3 pts of unlinked buying arrived within 5 s on 96.4% (276). Estimate ≈ 96% wins for "Axiom, 3.00 SOL, sell all at +3 pts (~0.8 SOL)".

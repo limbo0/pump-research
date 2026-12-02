@@ -389,6 +389,11 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
   Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
+### Refresh 2026-12-02 20:50 IST: the 13:54 IST run's ledger and early buyers added (`reports/plan-20261202-2050.md`) `ledger` `early`
+7 ledgers, 1,632 early coins, 324 coins of the spec. **The plan holds:** buying comes 96.7% (307), plan followers won 99.6% (230 of 231), estimate 96.3%;
+later half 95.4% / 100% (113 of 113); 2026-12-02 (IST) 95.0% / 100% (105). A deployer's first coin 90.2% (35). Top launch rule out of sample:
+"3.5–5 SOL + Axiom" 92.9% of later launches (113), 90.2% for new deployers (`reports/launch-rules-20261202-2050.md`). Model AUC 0.874.
+
 ### The launch tool: Axiom launches win, the pump.fun site's don't (2026-12-02 19:57 IST, `reports/launch-rules-20261202-1957.md`, `reports/launch-model-20261202-1955.md`) `ledger` `early`
 Facts. The metadata URI's host tells which tool launched a coin (recorded since 2026-11-29 15:02 UTC): `j7m.io` = **Axiom** (its JSON's images sit on
 Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins), `meta.uxento.io` = Uxento. Closed 2–5 SOL launches, no co-buyers:
