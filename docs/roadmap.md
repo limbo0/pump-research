@@ -38,7 +38,9 @@ sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5�
 ## Model (backtest) — in priority order (from FINDINGS.md → Model checks, 2026-11-29)
 1. **Reaction to our sells:** calibrate from the 115+ real dev sells (others' net buying fell ~11 pts in 60 s after a dev sold ≥ half), apply it after
    each of our sells. Also report results by what the original dev did, or only on coins where the original dev held until our exit.
-2. **Execution delay:** fill a sell at the next sample's price instead of the current one.
+2. **Execution delay** (priority up, 2026-12-02): fill a sell at the next sample's price instead of the current one, as a backtest option and a column.
+   The bag-relative leader `mkt-all-at +2pt` falls from 87.2% to 71.8% (2–5 SOL) when filled one poll later (scratch check, FINDINGS.md), so every
+   P(profit) should be reported with and without the delay. The fast lane (below) then narrows the gap between the two.
 3. ~~Match the scenario~~ Done 2026-11-30: `--dev-buy real` (like for like) with `--min-dev-sol`/`--max-dev-sol`.
 4. **Validate across runs:** rank strategies on some days, score on others (done by hand for the like-for-like result, 2026-11-30: train 11-29 → test 11-30
    and back). Build it into the backtest as a per-run (leave-one-run-out) table once there are ≥ 5 runs.
@@ -60,8 +62,6 @@ sells, to get the bundle's true result) ≈ 10k; a control of 300 coins at 0.5�
   (sell timing alone tops out at a 46% win rate even with hindsight). Use only features **known at launch** (`tickerBefore`, `deployerBefore`, our own dev buy,
   name/ticker, hour), never the hindsight ones. First candidate (revised 2026-12-01): dev buy 2.5–3 or 4–5 SOL with no bundle, sell fast (real devs: 79% / 85% closed wins without co-buyers);
   3–3.5 SOL dropped (its 90% is bundles). Pending "early buyers".
-- **Bag-relative levels** (priority up, 2026-12-01: real > 5 SOL devs win 79%, the absolute ladder simulates 8% on the same coins): today's ladder levels are absolute curve progress, so the right level depends on the bag (a 4.5 SOL bag starts at ~19%). Levels
-  relative to our entry (sell when others' buying adds x points above our bag) would carry over between buy sizes.
 - **Early rules:** decide at the first poll (e.g. sell unless market ≥ x by 15 s), momentum (Δ market per poll) and stall (no new buying for n polls).
 - **Other coin types:** strategies for Mayhem / other-quote / holder-reward coins need their own curve math first.
 

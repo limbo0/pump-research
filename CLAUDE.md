@@ -18,7 +18,7 @@ Companion project: `~/Projects/typescript/token-launch` (the launch script; prot
 This repo never signs or sends a transaction and has no keypairs. Selling for real is out of scope here.
 
 ## Status (2026-11-29)
-- Collector (every coin type, deployer-aware), curve math, engine, 281-strategy registry, launch features and backtest: built and tested.
+- Collector (every coin type, deployer-aware), curve math, engine, 324-strategy registry (bag-relative `mkt-*`/`value-*` families added 2026-12-02), launch features and backtest: built and tested.
 - The all-types collector reached GitHub in `0253cd3` (15:02 UTC): GitHub runs from `runs/20261129-2100` on record every type; earlier ones plain SOL only.
 - Harness (hooks, pre-commit, `npm run check`, `npm run refresh`, `/new-run`) committed in `8ab928a`. Plans and open decisions: `docs/roadmap.md`.
 - Real-dev ledger (2026-11-30): `npm run ledger` + `npm run deployers` + `.github/workflows/ledger.yml` built and tested on 57 fixture coins (from the two fixture runs) with the public RPC.
@@ -33,6 +33,9 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   (plain SOL 2–5 SOL devs won 81.0% of closed launches; 76.2% without co-buyers in the create tx; 3–3.5 SOL's 90% is bundles).
 - 2026-12-02: 6 full runs (+ `20261201-0443`, `-2153`: first with the 3-endpoint pool), 7,866 plain SOL coins; reports `reports/20261202-0413.md`,
   `-0414-real.md`, `deployers-20261202-0443.md` (2–5 SOL real devs 82.1%, 78.3% without co-buyers). Early buyers: full 2–5 SOL run started on GitHub 04:13 UTC.
+- 2026-12-02 05:00: 6 ledgers (21,880 launches; `reports/deployers-20261202-0458.md`: 2–5 SOL real devs 81.0%, 77.8% without co-buyers). Bag-relative sell plans:
+  `mkt-all-at +2pt` 87.2% like for like at 2–5 SOL (simulation; 71.8% if filled one poll later), `reports/20261202-0500.md`, `-0501-real.md`, `-0501-real-2.md` (> 5 SOL).
+  Scheduled research agent: what each run did is in `docs/log.md`.
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (UTC): Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00; each ~5 h.
 
