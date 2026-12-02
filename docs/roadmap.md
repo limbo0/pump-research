@@ -12,7 +12,8 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    if it pays them, it is an equilibrium and lasts. Measure bots' P&L on round vs other coins, and the round effect per day (drift). Facts.
 3. **Crowding:** if more devs pick 3.00 SOL, bots' money spreads over more coins (a congestion game). Measure bots' SOL per round coin against the
    number of round launches in the same hour. Facts. **First look 2026-12-02: no effect on wins (FINDINGS → The game); recheck with more days.**
-4. **When bots are richest:** bot SOL per coin by hour and weekday → when to launch. Facts (needs more days of runs; first look 2026-12-02: no clear pattern).
+4. **When bots are richest:** bot SOL per coin by hour and weekday → when to launch. Facts (needs more days of runs; first look 2026-12-02: no clear pattern;
+   19:45 IST: 12–14 IST weaker on both days covered, 74% vs 84–100%: a lead to confirm with the next runs).
 5. **Simulate the best response** on the fast-lane runs (2 s samples from 2026-12-02): "round 3.00/5.00 SOL, sell in parts into the bot wave".
    Simulation, labelled; compare with the facts above. **First run 2026-12-02 19:05 IST:** 2 s reaction lifts `mkt-all-at +2pt` from 87% to 95% on the same
    162 coins (paired, resampled to 15 s); round alone too few (34). Seconds plans (19:25 IST): fixed-time slices 86–88%, caps 90–93%, uncapped +2pt 95%:

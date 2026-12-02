@@ -406,6 +406,10 @@ buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
 - **Does the buying come?** (`reports/early-20261202-1937.md`, unlinked wallets only: a launch without a bundle has no linked buyers) net buying reaching +2 pts
   within 10 s: **exactly 3.00 SOL 94.8%** (172), 4.00 94.7% (38), 5.00 90.8% (119), round 2–5 SOL 93.4% (332), 2.90–2.99 SOL 74.4% (86), other
   2–5 SOL amounts 61.4% (788: their early buying is mostly the operators' own wallets), 0.5–2 SOL 68.2%.
+- **Why buying doesn't come (round 2–5 SOL, facts, scratch analysis 19:45 IST):** not crowding: reach +2 pts 92.4% with no other round ≥ 2 SOL launch
+  in the previous 30 s (185) vs 94.6% with one or more (147). **Time of day, a lead:** 12–14 IST round launches won 74% in the ledger (43; 10/14 on
+  11-29, 22/29 on 12-01) and drew the buying less often (12–16 IST 76%, 46 coins) vs 84–100% in every other covered block. Two days only, and 06–10 /
+  14–18 IST are barely covered: not a rule until a third day agrees (the 13:54 IST fast-lane run's ledger is next).
 - **Estimate for the plan "3.00 SOL, sell all at +2 pts"** (combining two facts, not a fact itself): 0.948 × 97.4% ≈ 92% wins, plus a few of the
   5% where buying never comes; those losses are small when the dev sells at once (fees and costs, ~−3%).
 - Why "one sell at 0–2 s" looked bad in the ledger (58%, 96 launches at 2–5 SOL): most of those devs dumped before anyone bought (0% wins below
