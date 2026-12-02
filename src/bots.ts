@@ -17,10 +17,12 @@ import { type LedgerFile, summarize } from "./ledger-core";
 import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts } from "./rpc";
 import { applyBudgets } from "./rpc-usage";
 import { readJson } from "./runs";
+import { toolOf } from "./features";
+import type { RunFile } from "./types";
 import { istDay, istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
-  ledgers: { type: "string", multiple: true, default: ["data/ledgers"] }, "bots-dir": { type: "string", default: "data/bots" },
+  ledgers: { type: "string", multiple: true, default: ["data/ledgers"] }, "bots-dir": { type: "string", default: "data/bots" }, runs: { type: "string", default: "data" },
   "min-coins": { type: "string", default: "3" }, "min-deployers": { type: "string", default: "3" }, "max-pairs": { type: "string" },
   concurrency: { type: "string" }, "max-minutes": { type: "string" }, refetch: { type: "boolean", default: false },
   "report-only": { type: "boolean", default: false }, "no-report": { type: "boolean", default: false }, "no-budget": { type: "boolean", default: false },
@@ -202,7 +204,14 @@ function report() {
     log(); log("## Do the bots' habits pay them? (settled pairs, 2–5 SOL coins, no linked early buyer)"); log();
     log("If bots lose more on round-amount coins, a learning bot should stop favouring them and the round edge would fade; if they gain, it should last.");
     log(); log("| coins | settled pairs | bots' win rate | median return | total return (net / SOL in) |"); log("|---|---|---|---|---|");
-    for (const [lab, f] of [["round amount (x.00)", (g: G) => isRound(g.c.devSol0)], ["other amounts", (g: G) => !isRound(g.c.devSol0)]] as [string, (g: G) => boolean][]) {
+    // By launch tool too (2026-12-02): the spec launches from Axiom; if bots lose there, the Axiom edge is the one at risk.
+    const uri = new Map<string, string>();
+    for (const f of walk(a.runs!).filter((p) => /\/\d{8}-\d{4}\.json(\.gz)?$/.test(p))) { try { for (const c of readJson<RunFile>(f).coins) if (c.uri !== undefined && !uri.has(c.mint)) uri.set(c.mint, c.uri); } catch { /* not a run file */ } }
+    const axiom = (g: G) => toolOf(uri.get(g.c.mint)) === "Axiom (j7m.io)";
+    for (const [lab, f] of [["round amount (x.00)", (g: G) => isRound(g.c.devSol0)], ["other amounts", (g: G) => !isRound(g.c.devSol0)],
+      ["Axiom, round amount", (g: G) => axiom(g) && isRound(g.c.devSol0)], ["Axiom, other amounts", (g: G) => axiom(g) && !isRound(g.c.devSol0)],
+      ["other tools (metadata recorded), round", (g: G) => uri.has(g.c.mint) && !axiom(g) && isRound(g.c.devSol0)],
+      ["other tools (metadata recorded), other amounts", (g: G) => uri.has(g.c.mint) && !axiom(g) && !isRound(g.c.devSol0)]] as [string, (g: G) => boolean][]) {
       const ps = games.filter((g) => g.c.devSol0 > 2 && g.c.devSol0 <= 5 && f(g)).flatMap((g) => g.ps);
       const ret = ps.filter((p) => p.outcome!.solIn).map((p) => p.outcome!.net / p.outcome!.solIn!), inS = ps.reduce((s, p) => s + (p.outcome!.solIn ?? 0), 0);
       log(`| ${lab} | ${ps.length} | ${pc(ps.filter((p) => p.outcome!.net > 0).length / Math.max(1, ps.length))} | ${pc(med(ret))} | ${inS ? pc(ps.reduce((s, p) => s + p.outcome!.net, 0) / inS) : "–"} |`);

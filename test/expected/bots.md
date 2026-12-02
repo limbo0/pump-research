@@ -52,6 +52,10 @@ If bots lose more on round-amount coins, a learning bot should stop favouring th
 |---|---|---|---|---|
 | round amount (x.00) | 0 | 0.0% | – | – |
 | other amounts | 2 | 50.0% | 1.1% | -0.2% |
+| Axiom, round amount | 0 | 0.0% | – | – |
+| Axiom, other amounts | 0 | 0.0% | – | – |
+| other tools (metadata recorded), round | 0 | 0.0% | – | – |
+| other tools (metadata recorded), other amounts | 0 | 0.0% | – | – |
 
 ## The round-amount effect by day (real devs, closed, no linked early buyer, 2–5 SOL)
 
