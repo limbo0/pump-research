@@ -32,8 +32,11 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
    (`ticker used in the previous 60 min`, `deployer's coins in the previous 60 min`, dev buy, name/ticker, hour) can become launch rules; the ones marked
    *hindsight* count later coins (copycats of a coin that pumped) and only describe.
 4b. **Like for like** (since 2026-11-30): run `npm run backtest -- <the full runs> --dev-buy real --min-dev-sol 2 --max-dev-sol 5` (→ `reports/<ts>-real.md`)
-   and compare the top by P(profit) and its out-of-sample row with the previous `-real` report and FINDINGS.md → "Like for like". Also check the
-   "others' buying at the first poll" table: until "early buyers" (docs/roadmap.md) is done, that early buying may be bundles, so the win rate is not achievable.
+   and compare the top by P(profit) and its out-of-sample row with the previous `-real` report and FINDINGS.md → "Like for like".
+   **Fast-lane runs separately** (2026-12-02 on: run files with `fastSec`; 1–2 s samples): `npm run backtest -- <only the fast-lane runs> --dev-buy real
+   --min-dev-sol 2 --max-dev-sol 5 --launch-cost 0.02` (0.02 SOL = real devs' median cost outside the trades). Mixing them with 15 s runs makes "one poll
+   late" mean 2 s in some coins and 15 s in others: don't compare across the two. Track `mkt-all-at +2pt` / `+3pt` there (FINDINGS → Fast lane) and the
+   early report's "Selling into buying" and "Does the buying come?" tables (facts) as the plan's two halves.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
 6. **Real devs' wins and losses** (`reports/deployers-<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
    (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
