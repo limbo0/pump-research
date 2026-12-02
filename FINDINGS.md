@@ -389,6 +389,31 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
   Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
+### Selling into buying: the condition that decides a fast sell (2026-12-02 19:35 IST, `reports/early-20261202-1934.md`) `early` `ledger`
+Facts. Closed launches with one dev buy and no co-buyers in the create tx whose dev first sold inside the early window (856, all early files, 0.5–5 SOL).
+"Net buying" = every other wallet's Pump buys minus sells before the dev's first sell, in chain order, in curve points (+2 pts ≈ 0.54 SOL of others'
+buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
+
+| others' net buying before the dev's first sell | launches | real win rate | one sell (all at once) | 2+ sells | median result per SOL |
+|---|---|---|---|---|---|
+| < 0.5 pt | 86 | 5.8% | 0.0% (69) | 29.4% (17) | −0.038 |
+| 0.5–2 pt | 40 | 15.0% | 7.1% (14) | 19.2% (26) | −0.017 |
+| 2–5 pt | 71 | 76.1% | 82.1% (28) | 72.1% (43) | +0.019 |
+| 5–10 pt | 90 | 94.4% | 100% (35) | 90.9% (55) | +0.077 |
+| **≥ 10 pt** | 569 | **99.8%** | 100% (117) | 99.8% (452) | +0.423 |
+
+- **≥ 2 pts and the first sell within 5 s: 97.4% (609); selling everything in one sell there: 97.9% (144).** The simulation's rule holds in facts.
+- Why "one sell at 0–2 s" looked bad in the ledger (58%, 96 launches at 2–5 SOL): most of those devs dumped before anyone bought (0% wins below
+  0.5 pt). Selling all at once is fine; selling before the buying is not.
+- In the 2–5 pt band the trade itself made money in every case looked at, but costs outside the trade (create rent, fees, tips) ate thin margins.
+  **Real devs' costs outside Pump trades, 2–5 SOL:** median 0.020 SOL, 75th pct 0.081, 90th 0.112 (fast sellers pay priority fees / tips).
+- **Simulation with costs** (`--launch-cost`, the fast-lane run, 149 coins): at 0.02 SOL per launch `mkt-all-at +2pt` 94.6% (one poll late 91.9%); at
+  0.05–0.08 SOL it drops to 87–89% and **+3 pts** is best (91.3%). So: keep a launch's extra costs near 0.02 SOL, or trigger at +3 pts.
+- **Ledger fix (same time):** a transaction that touched a dev's token account without trading the coin (a wallet sweep that also closes the empty
+  account) was counted in full: e.g. a "loss" of −5.63 SOL whose Pump trades netted −0.045. Now only the rent those txs return counts (`sweptOut` in
+  the report's data quality: 359 SOL on 1,957 launches). On the same data: all closed plain SOL 36.1% → **38.0%** (114 losses became wins, 1 the other
+  way); 2–5 SOL without co-buyers 78.1% → 78.6%. Earlier real-dev numbers were slightly low; the reports from 19:30 IST on include the fix.
+
 ### The game with every bot pair (2026-12-02 17:05 IST, `reports/bots-20261202-1702.md`) `early` `ledger`
 All bot pairs fetched now (14,657 of 14,659; 13,658 settled; the bots-only run 46844145943). Times from here on are IST (owner, 2026-12-02). Facts.
 

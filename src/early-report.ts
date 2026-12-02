@@ -122,6 +122,33 @@ const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005, 
 for (const [lab, g] of [["round (x.00)", free.filter((r) => in25(r) && round(r.c.devSol0))], ["other amounts", free.filter((r) => in25(r) && !round(r.c.devSol0))]] as [string, Row[]][])
   if (g.some(closed)) { grp(`no linked early buyer found, 2–5 SOL ${lab}`, g); grp(`… ${lab}, unlinked buying ≥ 10 pts (${pc(g.filter((r) => r.unlinkedPts >= 0.1).length / g.length, 0)} of them)`, g.filter((r) => r.unlinkedPts >= 0.1)); }
 
+// ---------- selling into buying (2026-12-02) ----------
+// The simulation's best plan sells when other wallets' net buying reaches +2 curve points. Here the same quantity is measured for real devs at
+// their own first sell: every other wallet's Pump trades before it, in chain order (facts). The dev chose when to sell while watching, so this is
+// an association, but it is the condition a sell plan can actually use.
+{
+  const sold = rows.filter((r) => closed(r) && r.launch!.createTxOtherBuyers === 0 && r.launch!.buys === 1).flatMap((r) => {
+    const W = new Set(r.c.wallets), k = r.c.trades.findIndex((t) => W.has(t.user) && !t.buy);
+    if (k < 0) return [];
+    const net = r.c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / r.c.r0;
+    return [{ r, net, t: r.c.trades[k].t, one: r.launch!.sells === 1 }];
+  });
+  if (sold.length) {
+    log(); log("## Selling into buying: others' net buying before the dev's first sell (closed, one buy, no co-buyers in the create tx)"); log();
+    log(`Launches whose dev first sold inside the window: ${sold.length}. Net buying = every other wallet's Pump buys minus sells before that sell, in curve points.`);
+    log("The simulation's best plan (`mkt-all-at +2pt`) sells at +2 pts; this is the same quantity for real devs (facts; the dev chose when to sell).");
+    log(); log("| others' net buying before the first sell | launches | win rate (90% CI) | one sell: win rate | 2+ sells: win rate | median result per SOL spent |"); log("|---|---|---|---|---|---|");
+    const wr = (g: typeof sold) => g.length ? `${pc(g.filter((x) => x.r.launch!.status === "win").length / g.length)} (${g.length})` : "–";
+    for (const [lab, lo, hi] of [["< 0.5 pt", -9, 0.005], ["0.5–2 pt", 0.005, 0.02], ["2–5 pt", 0.02, 0.05], ["5–10 pt", 0.05, 0.1], ["≥ 10 pt", 0.1, 9]] as [string, number, number][]) {
+      const g = sold.filter((x) => x.net >= lo && x.net < hi), w = g.filter((x) => x.r.launch!.status === "win").length;
+      const per = g.filter((x) => x.r.launch!.solIn > 0).map((x) => x.r.launch!.result / x.r.launch!.solIn);
+      log(`| ${lab} | ${g.length} | ${g.length ? pc(w / g.length) : "–"} (${wilson(w, g.length)}) | ${wr(g.filter((x) => x.one))} | ${wr(g.filter((x) => !x.one))} | ${per.length ? med(per).toFixed(3) : "–"} |`);
+    }
+    const fast = sold.filter((x) => x.net >= 0.02 && x.t <= 5);
+    log(); log(`≥ 2 pts and the first sell within 5 s: ${wr(fast)}; of them sold everything in one sell: ${wr(fast.filter((x) => x.one))}.`);
+  }
+}
+
 // ---------- operators' series ----------
 {
   const series = new Map<string, Set<string>>(); for (const k of operators) { const [w, amt] = k.split(" "); series.set(amt, (series.get(amt) ?? new Set()).add(w)); }

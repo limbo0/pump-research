@@ -167,6 +167,7 @@ export interface Launch {
   createTxOtherBuyers: number; // other wallets that bought this coin inside the create transaction
   devCreatorFees: number;  // creator fees from the dev's own trades (lamports, to the creator's vault; not in `result`)
   failedSkipped: number;   // failed txs on the dev accounts not fetched (see LedgerCoin.failedSkipped)
+  sweptOut: number;        // lamports left out of `result`: SOL moved in txs that touched the dev's token account without trading the mint (sweeps)
   txs: number; checkedAt: number;
 }
 
@@ -177,7 +178,7 @@ export function summarize(c: LedgerCoin): Launch {
   const W = new Set(c.wallets);
   const L: Launch = { mint: c.mint, deployer: c.deployer, t0: c.t0, status: "no trade", result: 0, buys: 0, sells: 0, solIn: 0, solOut: 0, devBuySol: 0,
     firstSellAt: null, flatAt: null, balance: 0, movedOut: 0, movedIn: 0, otherSwaps: 0, mixedTxs: 0, createTxOtherBuyers: 0, devCreatorFees: 0,
-    failedSkipped: c.failedSkipped ?? 0, txs: c.txs.length, checkedAt: c.checkedAt };
+    failedSkipped: c.failedSkipped ?? 0, sweptOut: 0, txs: c.txs.length, checkedAt: c.checkedAt };
   if (c.skip) return { ...L, status: "skipped", reason: c.skip };
   let unresolved = "", held = false;
   for (const t of c.txs) {
@@ -195,8 +196,15 @@ export function summarize(c: LedgerCoin): Launch {
     }
     // SOL: a tx that touched only this mint (for the dev wallets) counts in full: exact balance change, fees and tips included.
     // A mixed tx counts only the Pump-logged amounts of this mint's trades.
+    // A tx without a dev trade of this mint and without a change of the dev's balance of it (2026-12-02 fix) is not a trade of this coin: e.g. a
+    // wallet sweep that also closes the empty token account (−5.6 SOL to another wallet, +0.004 rent back). Only the rent of the accounts it closed
+    // (minus the fee, if a dev wallet paid it) belongs to the coin. Txs fetched before 2026-12-01 don't record `closed`: their gain counts, any
+    // outflow beyond the fee doesn't.
+    const solSum = Object.values(t.sol).reduce((s, x) => s + x, 0);
+    const devFee = W.has(t.payer) ? t.fee : 0;
     if (mixed) { L.mixedTxs++; L.result += devTrades.reduce((s, e) => s + tradeNet(e), 0); }
-    else L.result += Object.values(t.sol).reduce((s, x) => s + x, 0);
+    else if (!devTrades.length && !tokDelta && !t.err) { const part = (t.closed ?? Math.max(0, solSum + devFee)) - devFee; if (part !== solSum) L.sweptOut += part - solSum; L.result += part; }
+    else L.result += solSum;
     for (const e of devTrades) {
       if (e.buy) { L.buys++; L.solIn += -tradeNet(e); } else { L.sells++; L.solOut += tradeNet(e); if (L.firstSellAt === null) L.firstSellAt = t.time - c.t0; }
       L.devCreatorFees += e.cfee;

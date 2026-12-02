@@ -182,7 +182,7 @@ and win rate by launch feature → `reports/<ts>.md`. A **simulation** (others d
 the 10-minute test runs in `./data` (`refresh` picks the full ones for you).
 **Options:** `[files/dirs]`, `--dev-buy 1` (SOL) or `--dev-buy real` (like for like: our dev buys what each coin's real dev bought; results per 1 SOL spent;
 report `reports/<ts>-real.md`), `--min-dev-sol 0`, `--max-dev-sol X` (score one band of real dev buys), `--max-lag 30` (s between create and first sighting),
-`--top 25`, `--seed 1`, `--fill-delay 0` (polls: every sell is filled at the price of the poll N later; a poll is ~15 s, or ~1–5 s early in a coin's life in fast-lane runs; execution time), `--tick-until 1800` (fast-lane runs: replay every poll, not only stored changes, up to this many seconds after create), `--amount any|round|other` (only coins whose real
+`--top 25`, `--seed 1`, `--fill-delay 0` (polls: every sell is filled at the price of the poll N later; a poll is ~15 s, or ~1–5 s early in a coin's life in fast-lane runs; execution time), `--launch-cost 0` (SOL per launch outside the Pump trades: create rent, tx and priority fees, tips; real 2–5 SOL devs median 0.02, 75th pct 0.08; results net of it), `--tick-until 1800` (fast-lane runs: replay every poll, not only stored changes, up to this many seconds after create), `--amount any|round|other` (only coins whose real
 dev bought a round amount, x.00 SOL ≥ 1, or only other amounts), `--no-report`.
 The report ranks strategies by mean and by P(profit) (the goal metric), each with an out-of-sample check; the top 10 by P(profit) also show the
 win rate with every sell filled one poll later (pessimistic; the truth lies between the two).

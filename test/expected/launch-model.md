@@ -6,29 +6,29 @@ made before launching. Outcomes are the real devs' own (their selling); a P(win)
 
 | predictor | log-loss (lower is better) | Brier | AUC |
 |---|---|---|---|
-| base rate (47.4%) | 0.7004 | 0.2536 | 0.500 |
-| the rule: round dev buy > 2 SOL or not | 2.0187 | 0.2882 | 0.575 |
-| the model | 0.6281 | 0.2192 | 0.725 |
+| base rate (52.6%) | 0.6887 | 0.2478 | 0.500 |
+| the rule: round dev buy > 2 SOL or not | 2.0024 | 0.2804 | 0.575 |
+| the model | 0.6250 | 0.2178 | 0.675 |
 
 Calibration (later launches, by the model's P(win)): does a predicted 80% win 80% of the time?
 
 | predicted | launches | mean predicted | actual win rate |
 |---|---|---|---|
-| 20%–40% | 5 | 31.8% | 40.0% |
-| 60%–80% | 4 | 71.2% | 75.0% |
+| 20%–40% | 5 | 38.7% | 40.0% |
+| 60%–80% | 4 | 74.4% | 75.0% |
 
 ## Coefficients (log-odds against each feature's baseline level; fitted on the earlier launches)
 
 | feature | level (baseline) | coefficient |
 |---|---|---|
-| dev buy | < 0.5 (0.5–1) | -1.17 |
-| dev buy | 4–5 (0.5–1) | +0.87 |
-| ticker from the name | yes (no) | +0.82 |
-| round amount | yes, > 2 SOL (no) | +0.63 |
-| dev buy | 2.5–3 (0.5–1) | +0.24 |
-| dev buy | > 5 (0.5–1) | +0.24 |
-| dev buy | 1–2 (0.5–1) | +0.18 |
-| metadata URI | not recorded (has URI) | -0.00 |
+| ticker from the name | yes (no) | +0.97 |
+| dev buy | < 0.5 (0.5–1) | -0.93 |
+| dev buy | 4–5 (0.5–1) | +0.79 |
+| round amount | yes, > 2 SOL (no) | +0.57 |
+| dev buy | 2.5–3 (0.5–1) | +0.22 |
+| dev buy | > 5 (0.5–1) | +0.22 |
+| dev buy | 1–2 (0.5–1) | +0.08 |
+| metadata URI | not recorded (has URI) | +0.00 |
 | dev buy | 2–2.5 (0.5–1) | +0.00 |
 | dev buy | 3.5–4 (0.5–1) | +0.00 |
 | dev buy | 3–3.5 (0.5–1) | +0.00 |
@@ -40,12 +40,12 @@ Other choices: deployer's coins in the previous 60 min = history unknown; ticker
 
 | dev buy | P(win), model estimate | similar real launches (closed) | their win rate |
 |---|---|---|---|
-| 1.00 SOL | 59.4% | 0 | – |
-| 2.00 SOL | 62.4% | 0 | – |
-| 2.50 SOL | 70.2% | 1 | 100.0% |
-| 2.96 SOL | 73.6% | 1 | 100.0% |
-| 3.00 SOL | 81.0% | 2 | 100.0% |
-| 3.20 SOL | 51.0% | 1 | 0.0% |
-| 4.00 SOL | 56.1% | 1 | 0.0% |
-| 4.50 SOL | 77.3% | 3 | 100.0% |
-| 5.00 SOL | 83.9% | 1 | 100.0% |
+| 1.00 SOL | 63.3% | 0 | – |
+| 2.00 SOL | 64.7% | 0 | – |
+| 2.50 SOL | 73.3% | 1 | 100.0% |
+| 2.96 SOL | 75.9% | 1 | 100.0% |
+| 3.00 SOL | 81.9% | 2 | 100.0% |
+| 3.20 SOL | 55.5% | 1 | 0.0% |
+| 4.00 SOL | 58.0% | 1 | 0.0% |
+| 4.50 SOL | 79.1% | 3 | 100.0% |
+| 5.00 SOL | 84.4% | 1 | 100.0% |

@@ -53,6 +53,21 @@ Result per SOL spent = the dev wallets' result / SOL into their buys (median).
 | no linked early buyer found, 2–5 SOL other amounts | 2 | 50.0% (12%–88%) | 0.253 |
 | … other amounts, unlinked buying ≥ 10 pts (50% of them) | 1 | 100.0% (27%–100%) | 0.253 |
 
+## Selling into buying: others' net buying before the dev's first sell (closed, one buy, no co-buyers in the create tx)
+
+Launches whose dev first sold inside the window: 3. Net buying = every other wallet's Pump buys minus sells before that sell, in curve points.
+The simulation's best plan (`mkt-all-at +2pt`) sells at +2 pts; this is the same quantity for real devs (facts; the dev chose when to sell).
+
+| others' net buying before the first sell | launches | win rate (90% CI) | one sell: win rate | 2+ sells: win rate | median result per SOL spent |
+|---|---|---|---|---|---|
+| < 0.5 pt | 0 | – (–) | – | – | – |
+| 0.5–2 pt | 1 | 0.0% (0%–73%) | – | 0.0% (1) | -0.022 |
+| 2–5 pt | 0 | – (–) | – | – | – |
+| 5–10 pt | 0 | – (–) | – | – | – |
+| ≥ 10 pt | 2 | 100.0% (42%–100%) | – | 100.0% (2) | 1.145 |
+
+≥ 2 pts and the first sell within 5 s: 100.0% (2); of them sold everything in one sell: –.
+
 ## Bundles: the dev wallets' result vs the whole bundle's
 
 A bundle's linked wallets are the deployer's money too. Their result here is their Pump-logged net for this coin (tx fees, tips and rent not

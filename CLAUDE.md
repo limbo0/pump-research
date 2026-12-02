@@ -68,7 +68,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, build the real-dev report if ledgers exist, name the reports to compare with (`/new-run` builds on it) |
 | `npm run fetch-data` | Copy all run files and ledgers from the `data` branch into `./data`, `./data/ledgers` (SSH, falls back to public HTTPS) |
 | `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz`, and local ledgers (merged per coin) as `ledgers/<id>.json.gz` |
-| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--tick-until 1800] [--amount any\|round\|other] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
+| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--tick-until 1800] [--launch-cost 0] [--amount any\|round\|other] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
 | `npm run ledger -- [run files] [--since-days 2] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
 | `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]` | Launch choices (dev buy, round amount, …) scored on real devs' closed outcomes: chosen on the earlier half, scored on the later (facts, offline) → `reports/launch-rules-<ts>.md` |
@@ -179,7 +179,8 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   of the mint before/after, other mints touched (*mixed* tx), outsiders' token changes, top-level non-plain programs, lamports of accounts the tx closed (`closed`, from 2026-12-01: rent back), and Pump events
   (read from Pump's self-CPI event instructions, which are never truncated; "Program data:" logs only as a fallback: Mayhem txs' logs get cut).
   `summarize` derives the launch: **result** = sum of the dev wallets' exact SOL changes (clean txs in full: create cost, buys, sells, fees, tips, rent;
-  mixed txs: only this mint's Pump-logged amounts). Status: **win/loss** (holds none any more, result > / ≤ 0), **open** (still holds: never valued),
+  mixed txs: only this mint's Pump-logged amounts; txs without a dev trade of the mint and without a change of its balance, e.g. wallet sweeps that close
+  the empty token account: only the rent they return, minus the fee (2026-12-02 fix, `sweptOut`)). Status: **win/loss** (holds none any more, result > / ≤ 0), **open** (still holds: never valued),
   **moved** (tokens left/arrived by transfer), **no trade**, **unresolved** (facts incomplete), **skipped** (other quote). Creator fees are excluded (vault, claimed separately).
   The one formula (`tradeNet`: buy pays sol + fee + creator fee, sell gets sol − fee − creator fee) is self-checked in every report against exact balance changes
   of txs sent straight to Pump, minus the rent of accounts they closed (router txs can take their own fee or have a sponsor pay gas). A cut log ("Log truncated")

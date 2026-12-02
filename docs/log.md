@@ -2,6 +2,15 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 19:35 IST (the owner's local session, not the scheduled agent)
+- **Facts** (`reports/early-20261202-1934.md`, new section "Selling into buying"): win rate by others' net buying before the real dev's first sell:
+  < 0.5 pt 5.8%, 0.5–2 pt 15%, 2–5 pt 76%, 5–10 pt 94%, ≥ 10 pt 99.8% (569). ≥ 2 pts and first sell ≤ 5 s: 97.4% (609); one sell there 97.9% (144).
+  The ledger's "one sell at 0–2 s = 58%" was devs dumping before anyone bought.
+- **Ledger fix:** txs that touch a dev's token account without trading the coin (wallet sweeps) no longer count in full (`sweptOut`). Same data:
+  all closed plain SOL 36.1% → 38.0%, 2–5 SOL no co-buyers 78.1% → 78.6%. Rebuilt: `deployers-20261202-1930`, `launch-rules/-model/bots-…-1931`.
+- **Costs:** real 2–5 SOL devs pay a median 0.020 SOL outside Pump trades (p75 0.081). Backtest `--launch-cost`: at 0.02 the +2 pt plan holds 94.6%,
+  at 0.05–0.08 +3 pts is best (91.3%). Launch spec in owner-needs updated (sell at ~0.55 SOL of others' buying after a 3.00 SOL buy).
+
 ## 2026-12-02 19:25 IST (the owner's local session, not the scheduled agent)
 - **Owner:** "keep going until i say stop". Game plan 5 (best response in seconds):
 - **Built:** engine `pollTicks` (fast-lane runs replay every poll, not only stored changes: a quiet poll = same state; `--tick-until 1800`), and the

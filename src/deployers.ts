@@ -187,6 +187,9 @@ if (least.length) { log(); log(`### Least profitable deployers with ≥ ${MIN_L}
 const mixed = launches.reduce((s, l) => s + l.mixedTxs, 0), txs = launches.reduce((s, l) => s + l.txs, 0);
 log(); log("## Data quality"); log();
 log(`${txs} transactions; ${mixed} mixed (only their Pump amounts counted for this coin). Unresolved launches: ${launches.filter((l) => l.status === "unresolved").length}.`);
+const sw = launches.filter((l) => l.sweptOut);
+if (sw.length) log(`SOL moved in transactions that touched a dev's token account without trading the coin (wallet sweeps, transfers; 2026-12-02 fix): ${(sw.reduce((s, l) => s + l.sweptOut, 0) / 1e9).toFixed(2)} SOL`
+  + ` net on ${sw.length} launches, left out of their results (only the rent of accounts those txs closed counts); ${sw.filter((l) => l.status === "win" || l.status === "loss").length} of them closed.`);
 const fs = launches.filter((l) => l.failedSkipped);
 if (fs.length) log(`Failed transactions not fetched (more than ${FAILED_FETCH_MAX} at one check, nearly all other wallets' bots): ${fs.reduce((s, l) => s + l.failedSkipped, 0)}`
   + ` on ${fs.length} launches (${fs.filter((l) => l.status === "win").length} of them wins). A failed tx costs its payer only the fee: these launches' results leave out`

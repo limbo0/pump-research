@@ -16,33 +16,33 @@ and SOL that a tx sent elsewhere counts as spent. A tx that also moved other coi
 | holder reward | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 0 | 83.3% (5/6) |
 | mayhem | 16 | 6 | 9 | 1 | 0 | 0 | 0 | 0 | 40.0% (6/15) |
 | other quote | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | – (0/0) |
-| plain SOL | 32 | 14 | 14 | 0 | 1 | 2 | 1 | 0 | 50.0% (14/28) |
-| all | 57 | 25 | 24 | 1 | 1 | 2 | 1 | 3 | 51.0% (25/49) |
+| plain SOL | 32 | 15 | 13 | 0 | 1 | 2 | 1 | 0 | 53.6% (15/28) |
+| all | 57 | 26 | 23 | 1 | 1 | 2 | 1 | 3 | 53.1% (26/49) |
 
 ## Closed launches (win + loss): result per launch, SOL
 
 | group | launches | median | mean | 10th pct | 90th pct | total |
 |---|---|---|---|---|---|---|
-| all closed | 49 | 0.004 | 1.074 | -0.240 | 3.909 | 52.65 |
-| wins | 25 | 1.548 | 2.518 | 0.060 | 7.219 | 62.94 |
-| losses | 24 | -0.053 | -0.429 | -2.125 | -0.005 | -10.29 |
+| all closed | 49 | 0.010 | 1.075 | -0.240 | 3.909 | 52.66 |
+| wins | 26 | 1.548 | 2.421 | 0.051 | 7.219 | 62.95 |
+| losses | 23 | -0.054 | -0.447 | -2.125 | -0.008 | -10.29 |
 
 ## How winners and losers traded (closed launches)
 
 | | wins | losses |
 |---|---|---|
-| launches | 25 | 24 |
+| launches | 26 | 23 |
 | median dev buy in the create tx (SOL, fees incl.) | 2.835 | 0.208 |
-| bought more after the create tx | 24.0% | 45.8% |
-| median SOL into Pump buys / out of Pump sells | 2.835 / 5.098 | 0.584 / 0.359 |
+| bought more after the create tx | 26.9% | 43.5% |
+| median SOL into Pump buys / out of Pump sells | 2.835 / 5.098 | 0.389 / 0.203 |
 | median first sell (s after create) | 4 | 41 |
 | median time to hold nothing (s after create) | 8 | 41 |
-| sold everything in one sell | 24.0% | 83.3% |
+| sold everything in one sell | 26.9% | 82.6% |
 | median number of sells | 3 | 1 |
 | other wallets bought inside the create tx | 0.0% | 0.0% |
 | sold through a non-Pump program (e.g. AMM) | 0.0% | 0.0% |
 | coin completed on the curve (from the run file) | 0.0% | 0.0% |
-| median creator fees from the dev's own trades (SOL, not in result) | 0.0239 | 0.0028 |
+| median creator fees from the dev's own trades (SOL, not in result) | 0.0239 | 0.0024 |
 
 ## Win rate by launch feature (closed launches; features from src/features.ts)
 
@@ -55,27 +55,27 @@ Features marked *hindsight* count coins created after the launch (e.g. copycats 
 | dev buy | 2–5 SOL | 18 | 12 | 66.7% | 1.267 |
 | dev buy | 0.5–2 SOL | 8 | 5 | 62.5% | 0.894 |
 | dev buy | > 5 SOL | 2 | 2 | 100.0% | 7.862 |
-| dev buy | no dev buy | 2 | 1 | 50.0% | 0.004 |
-| ticker in the previous 60 min (known at launch) | history unknown | 49 | 25 | 51.0% | 0.004 |
-| deployer's coins in the previous 60 min (known at launch) | history unknown | 49 | 25 | 51.0% | 0.004 |
-| ticker reuse ±60 min (*hindsight*) | unique ticker | 28 | 12 | 42.9% | -0.005 |
+| dev buy | no dev buy | 2 | 2 | 100.0% | 0.010 |
+| ticker in the previous 60 min (known at launch) | history unknown | 49 | 26 | 53.1% | 0.010 |
+| deployer's coins in the previous 60 min (known at launch) | history unknown | 49 | 26 | 53.1% | 0.010 |
+| ticker reuse ±60 min (*hindsight*) | unique ticker | 28 | 13 | 46.4% | -0.000 |
 | ticker reuse ±60 min (*hindsight*) | 1–4 others | 19 | 11 | 57.9% | 0.346 |
 | ticker reuse ±60 min (*hindsight*) | 5+ others | 2 | 2 | 100.0% | 7.219 |
-| trend role (*hindsight*) | unique ticker | 28 | 12 | 42.9% | -0.005 |
+| trend role (*hindsight*) | unique ticker | 28 | 13 | 46.4% | -0.000 |
 | trend role (*hindsight*) | first with ticker | 12 | 7 | 58.3% | 0.346 |
 | trend role (*hindsight*) | follower | 9 | 6 | 66.7% | 1.100 |
-| ticker from the name | yes | 41 | 22 | 53.7% | 0.060 |
+| ticker from the name | yes | 41 | 23 | 56.1% | 0.060 |
 | ticker from the name | no | 8 | 3 | 37.5% | -0.008 |
-| spam/test name | no | 49 | 25 | 51.0% | 0.004 |
-| deployer's coins in the data (*hindsight*) | 1 coin | 26 | 12 | 46.2% | -0.000 |
+| spam/test name | no | 49 | 26 | 53.1% | 0.010 |
+| deployer's coins in the data (*hindsight*) | 1 coin | 26 | 13 | 50.0% | 0.002 |
 | deployer's coins in the data (*hindsight*) | 2–4 coins | 14 | 8 | 57.1% | 0.346 |
 | deployer's coins in the data (*hindsight*) | 5+ coins | 9 | 5 | 55.6% | 0.060 |
-| hour (IST) | 08–12 IST | 25 | 13 | 52.0% | 0.173 |
-| hour (IST) | 20–24 IST | 24 | 12 | 50.0% | 0.004 |
+| hour (IST) | 08–12 IST | 25 | 14 | 56.0% | 0.173 |
+| hour (IST) | 20–24 IST | 24 | 12 | 50.0% | 0.010 |
 | theme | no keyword | 34 | 16 | 47.1% | -0.000 |
-| theme | animal | 7 | 2 | 28.6% | -0.010 |
+| theme | animal | 7 | 3 | 42.9% | -0.010 |
 | theme | crypto/money | 6 | 6 | 100.0% | 2.444 |
-| theme | food | 1 | 1 | 100.0% | 0.004 |
+| theme | food | 1 | 1 | 100.0% | 0.010 |
 | theme | politics | 1 | 0 | 0.0% | -0.010 |
 
 ## Plain SOL: dev buy size and bundles (closed launches)
@@ -146,6 +146,7 @@ Successful: **1 of 1** (100.0%).
 ## Data quality
 
 542 transactions; 44 mixed (only their Pump amounts counted for this coin). Unresolved launches: 1.
+SOL moved in transactions that touched a dev's token account without trading the coin (wallet sweeps, transfers; 2026-12-02 fix): 0.03 SOL net on 4 launches, left out of their results (only the rent of accounts those txs closed counts); 2 of them closed.
 Failed transactions not fetched (more than 25 at one check, nearly all other wallets' bots): 12793 on 8 launches (8 of them wins). A failed tx costs its payer only the fee: these launches' results leave out the fees of any dev-paid ones among them.
 Formula check (clean txs with one dev trade, sent straight to Pump: exact wallet change + tx fee − Pump-logged net, minus rent of closed accounts): 69 txs, 7 exactly 0, median -0.008147 SOL (tips, account rent). Closes recorded: 0 txs, 0 above 0 (must be 0). Closes not recorded (fetched before 2026-12-01): 69 txs, 0 above 0,
 - 7Wim…pump: log truncated in 5j5VSdAUa7WxbPkmPvEU5j7Pym96Vqvc1pcNN548DgPvwrzFoq7wkUjCqan3Y2hYPSsgaJLGtFM3XfWUeCqwGKC3

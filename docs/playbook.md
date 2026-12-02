@@ -4,7 +4,7 @@ The current answer in one place, rewritten as the data grows (by `/new-run`). Th
 Every number says whether it is an **on-chain fact** (what real deployers actually got, from the ledger) or a **simulation** (our dev replayed into
 recorded coins, `npm run backtest`). Facts outrank simulations; neither is a promise for the next launch. A **win** = more SOL back than the dev buy cost.
 
-**Last updated:** 2026-12-02 19:05 IST (fast lane: `reports/20261202-1903-real.md`); 17:05 IST (exit race with every bot pair, `reports/bots-20261202-1702.md`; times are IST from here on); 10:30 UTC (exit race, `reports/bots-20261202-1023.md`); 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
+**Last updated:** 2026-12-02 19:35 IST (selling into buying, facts: `reports/early-20261202-1934.md`; ledger sweep fix: `reports/deployers-20261202-1930.md`); 19:05 IST (fast lane: `reports/20261202-1903-real.md`); 17:05 IST (exit race with every bot pair, `reports/bots-20261202-1702.md`; times are IST from here on); 10:30 UTC (exit race, `reports/bots-20261202-1023.md`); 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
 reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
 
 ## The answer so far
@@ -22,6 +22,9 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    `mkt-all-at +2pt` from 87% to **95%** (92% if every sell fills 2 s late; out of sample 95%). One run so far. *(simulation)*
    Others reach +2 pts at a median **2 s** after the create; selling on a clock (3/6/10 s) does worse (86–88%), and so does capping the wait
    (90–93%). So: sell everything the moment others' buying shows up. *(simulation)*
+   **Confirmed in facts (19:35 IST):** real devs whose first sell came after others had net-bought ≥ 2 pts (≈ 0.54 SOL after a 3 SOL buy) within 5 s won
+   **97.4%** (609), selling all at once 97.9% (144); ≥ 10 pts 99.8% (569); below 2 pts 6–15%. *(facts)* Keep the launch's extra costs (rent, fees, tips)
+   near 0.02 SOL: at 0.05–0.08 SOL the +2 pt plan falls to 87–89% and +3 pts (≈ 0.82 SOL) is the better trigger (91%). *(simulation)*
 3. **The fast buyers are mostly not the deployer's** (1,183 coins, 2026-12-02): 6% of others' early SOL is tied to the deployer per coin, 18% to serial
    operators (the same wallets in every launch of one operator's exact dev buys: 3.46 and 3.49 SOL), ~54% has no link. With all linked buyers left out,
    2–5 SOL devs won **75.7%**, round amounts **85.6%** vs 67.2%; with ≥ 10 pts of unlinked buying in 15 s, 93–98%. *(facts)* The bots that buy early

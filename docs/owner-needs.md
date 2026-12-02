@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-02 19:20 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-02 19:35 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -16,8 +16,10 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
 2. **A live test, when you want one.** This repo never signs or sends transactions, and selling for real is out of scope here. Every number is
    on-chain facts about *other* deployers, or a simulation. The only way to know what *your* launches get is to launch with `token-launch`. When the
    findings are stable, this file will hold a launch spec (dev buy, sell plan, when to launch), and you decide if, when and with how much.
-   Current spec (2026-12-02, facts): dev buy **exactly 3.00 SOL** (or 5.00), no bundle, sell in parts within ~5–10 s. Real devs who did that: 85–95%
-   wins. Not yet a promise for yours: bots could adapt (see `docs/roadmap.md` → Game plan).
+   Current spec (2026-12-02 19:35 IST): dev buy **exactly 3.00 SOL** (or 5.00), no bundle; watch others' net buying and **sell everything once it
+   reaches ~0.55 SOL (+2 curve points; ~0.8 SOL if your tx costs are above ~0.05 SOL)**, usually 2–3 s after the create; keep priority fees/tips small.
+   Real devs who sold after ≥ 2 pts of buying within 5 s: 97.4% wins (609, facts); simulation of the exact rule: 91–95%. If buying never comes
+   (~5% of 2–5 SOL coins), sell anyway: that is the loss case. Not yet a promise for yours: bots could adapt (see `docs/roadmap.md` → Game plan).
 
 ## Good to know (no action)
 - GitHub sometimes skips a scheduled run (the 2026-12-02 12:30 IST collect never fired). The sessions start missed runs by hand.

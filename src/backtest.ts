@@ -18,9 +18,10 @@ import { istStamp, istTime } from "./time";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-dev-sol": { type: "string" }, "max-lag": { type: "string", default: "30" },
-  top: { type: "string", default: "25" }, "tick-until": { type: "string", default: "1800" }, "fill-delay": { type: "string", default: "0" }, amount: { type: "string", default: "any" }, "no-report": { type: "boolean", default: false }, seed: { type: "string", default: "1" },
+  top: { type: "string", default: "25" }, "tick-until": { type: "string", default: "1800" }, "launch-cost": { type: "string", default: "0" }, "fill-delay": { type: "string", default: "0" }, amount: { type: "string", default: "any" }, "no-report": { type: "boolean", default: false }, seed: { type: "string", default: "1" },
 } });
 const REAL = a["dev-buy"] === "real", DEV_BUY = REAL ? 1 : Number(a["dev-buy"]), MIN_DEV = Number(a["min-dev-sol"]), MAX_DEV = a["max-dev-sol"] ? Number(a["max-dev-sol"]) : Infinity, MAX_LAG = Number(a["max-lag"]), TOP = Number(a.top), FILL_DELAY = Number(a["fill-delay"]), AMOUNT = a.amount!;
+const LAUNCH_COST = Number(a["launch-cost"]); // SOL per launch outside the Pump trades (create rent, tx fees, priority fees, tips): real devs 2–5 SOL median 0.02, p75 0.08
 const TICK_UNTIL = Number(a["tick-until"]); // poll ticks (fast-lane runs) inserted up to this many seconds after create
 if (!["any", "round", "other"].includes(AMOUNT)) { console.error("--amount must be any, round or other"); process.exit(1); }
 
@@ -75,7 +76,7 @@ for (const cs of copies.values()) {
   if ((AMOUNT === "round" && !round) || (AMOUNT === "other" && round)) { skipped.devSol++; continue; }
   if (coin.devSol0 < MIN_DEV || coin.devSol0 > MAX_DEV || (REAL && !(coin.devSol0 > 0 && coin.devTokens0 > 0))) { skipped.devSol++; continue; }
   const ticks = pollTicks(coin, info, true, TICK_UNTIL);
-  items.push(REAL ? { coin, curve, bag0: coin.devTokens0, run, cost: curve.firstBuyCost(coin.devSol0), ticks } : { coin, curve, bag0, run, cost: DEV_BUY, ticks });
+  items.push(REAL ? { coin, curve, bag0: coin.devTokens0, run, cost: curve.firstBuyCost(coin.devSol0) + LAUNCH_COST, ticks } : { coin, curve, bag0, run, cost: DEV_BUY + LAUNCH_COST, ticks });
 }
 items.sort((x, y) => x.coin.t0 - y.coin.t0);
 const out: string[] = [];
@@ -93,6 +94,7 @@ log();
 log(REAL
   ? `Dev buy **like for like**: our dev buys exactly what each coin's real dev bought in the create tx (same tokens; cost = its SOL + fees), so the bag we replace is identical. **Results are per 1 SOL spent.** Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, real dev buy ${MIN_DEV}–${MAX_DEV === Infinity ? "any" : MAX_DEV} SOL${AMOUNT === "round" ? ", round amounts only (x.00 SOL)" : AMOUNT === "other" ? ", round amounts (x.00 SOL) left out" : ""}.`
   : `Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL${MAX_DEV === Infinity ? "" : ` and ≤ ${MAX_DEV} SOL`}.`);
+if (LAUNCH_COST) log(`**Launch cost ${LAUNCH_COST} SOL** per coin on top of the dev buy and Pump fees (create rent, tx and priority fees, tips; real 2–5 SOL devs: median 0.02, 75th pct 0.08): results are net of it.`);
 if (FILL_DELAY) log(`**Fill delay ${FILL_DELAY} poll(s):** every sell is filled at the price ${FILL_DELAY} poll(s) after the poll that decided it (a poll is ~15 s; faster in the ${fastRuns} of ${runs.length} fast-lane run(s): ${lanes || "none"}).`);
 log(`**${items.length} coins** (skipped: ${skipped.dup} duplicate copies, ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);
 log();
@@ -197,7 +199,7 @@ const strats = allStrategies();
 type Row = { id: string; family: string; vals: number[]; sells: number };
 const evalOn = (subset: Item[]) => strats.map((st): Row => {
   let sells = 0;
-  const vals = subset.map((it) => { const r = replay(it.coin, st, it.curve, it.bag0, it.cost, FILL_DELAY, it.ticks); sells += r.sells; return REAL ? r.sol / it.cost : r.sol; });
+  const vals = subset.map((it) => { const r = replay(it.coin, st, it.curve, it.bag0, it.cost, FILL_DELAY, it.ticks); sells += r.sells; return REAL ? r.sol / it.cost : r.sol - LAUNCH_COST; });
   return { id: st.id, family: st.family, vals, sells: sells / Math.max(1, subset.length) };
 });
 const mean = (v: number[]) => v.reduce((x, y) => x + y, 0) / Math.max(1, v.length);
@@ -228,7 +230,7 @@ log(); log("### Top 10 by P(profit) (the goal metric: the share of coins where t
 // Execution check: the same plans with every sell filled one poll (~15 s) later (pessimistic; a real sell takes ~1–2 s). The truth lies between the two.
 const byId = new Map(strats.map((st) => [st.id, st]));
 const pollGap = fastRuns === 0 ? "~15 s" : fastRuns === runs.length ? `${lanes}, ~15 s after` : `in the ${fastRuns} fast-lane run(s) ${lanes}, ~15 s otherwise`;
-const late = (id: string) => pWin(items.map((it) => { const r = replay(it.coin, byId.get(id)!, it.curve, it.bag0, it.cost, FILL_DELAY + 1, it.ticks); return REAL ? r.sol / it.cost : r.sol; }));
+const late = (id: string) => pWin(items.map((it) => { const r = replay(it.coin, byId.get(id)!, it.curve, it.bag0, it.cost, FILL_DELAY + 1, it.ticks); return REAL ? r.sol / it.cost : r.sol - LAUNCH_COST; }));
 log(`"Filled 1 poll later": every sell filled at the next poll's price (${pollGap} later${FILL_DELAY ? `, on top of --fill-delay ${FILL_DELAY}` : ""}); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.`); log();
 log("| strategy | P(profit) (90% CI) | filled 1 poll later | mean SOL back | median | 10th pct | sells |"); log("|---|---|---|---|---|---|---|");
 for (const r of byWin(rows).slice(0, 10)) log(`| ${r.id} | ${pc(pWin(r.vals))} (${wilson(pWin(r.vals), r.vals.length)}) | ${pc(late(r.id))} | ${f3(mean(r.vals))} | ${f3(q(r.vals, 0.5))} | ${f3(q(r.vals, 0.1))} | ${r.sells.toFixed(1)} |`);
