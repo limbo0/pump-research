@@ -415,6 +415,22 @@ Each second costs ~1 point of win rate. Combined with "the buying comes" (96.7%)
 assumes an instant sell. The real devs who followed the plan (99.6%) already include their own reaction time. **For `token-launch`:** detect the trigger
 from the websocket (trades in logs) and send a pre-built sell at once; every second matters more than the exact trigger level.
 
+**Can the trigger filter out the fast collapses?** (23:47 IST, trade-level test; facts, then a rule picked on the earlier half and scored on the later half;
+282 coins covering 10 s). The collapses are concentrated: when 1–2 wallets made the buying, 13% fall below +2 pts within 2 s, vs 2.7% with ≥ 3. But
+**waiting for more buyers costs more than it saves:** "good" = the trigger fired within 5 s and others' net is still ≥ +2 pts when the sell lands.
+
+| trigger (reaction 1 s) | earlier half | later half |
+|---|---|---|
+| +3 pts, any buyers (the spec) | 94.3% | 92.9% |
+| +2 pts, any buyers | 94.3% | 93.6% |
+| +3 pts & ≥ 2 buyers | 92.9% | 92.9% |
+| +3 pts & ≥ 3 buyers | 92.2% | 90.1% |
+| +8 pts | 88.7% | 89.4% |
+
+With a 2 s reaction every row is ~1.4 pts lower (spec 92.2% overall). The spec stays: fire at the first trade crossing +2–3 pts, and be fast.
+End to end from these facts: **≈ 93.6% with a 1 s reaction, 92.2% with 2 s** (an estimate: it treats "≥ +2 pts at the sell" as a win, as 97–99% of
+real devs who sold there won).
+
 ### Refresh 2026-12-02 20:50 IST: the 13:54 IST run's ledger and early buyers added (`reports/plan/20261202-2050.md`) `ledger` `early`
 7 ledgers, 1,632 early coins, 324 coins of the spec. **The plan holds:** buying comes 96.7% (307), plan followers won 99.6% (230 of 231), estimate 96.3%;
 later half 95.4% / 100% (113 of 113); 2026-12-02 (IST) 95.0% / 100% (105). A deployer's first coin 90.2% (35). Top launch rule out of sample:
