@@ -1,6 +1,6 @@
 # Strategies
 
-How a dev sell strategy is tested, and the 281 strategies in the registry today. Source of truth: `src/strategies/` (`basic.ts` building blocks,
+How a dev sell strategy is tested, and the 324 strategies in the registry today. Source of truth: `src/strategies/` (`basic.ts` building blocks,
 `index.ts` families and parameter grids). Results: `FINDINGS.md`. How to add one: `CLAUDE.md` → Adding a strategy.
 
 ## What a strategy is
@@ -26,13 +26,16 @@ and the recorded market still contains other traders' reaction to the *original*
 | `timeSlices(n, everyMin)` | Sell 1/n every `everyMin` minutes |
 | `deadline(min)` | Sell everything `min` minutes after launch |
 | `recoverCost(at)` | At progress `at`, sell just enough to get the dev buy back |
+| `marketLadder(levels)` | Bag-relative: sell equal parts as **others'** net buying (`peakMarket`) reaches each level in curve points; independent of our bag size |
+| `multipleLadder(multiples)` | Bag-relative: sell equal parts when the whole bag would fetch each multiple of its cost |
 
-## Families (281 strategies)
+## Families (324 strategies)
 Best mean SOL back per 1 SOL with a 1 SOL dev buy (simulation): on 6 runs (7,866 coins, `reports/20261202-0413.md`, 2026-12-02) and on 4 runs (4,548 coins,
 `reports/20261130-1949.md`). The top plans are within ~0.01 of each other and their 90% intervals overlap, so this is not a ranking: see FINDINGS.md for the
 out-of-sample checks. (The 806-coin leader of 2026-11-29, trail arm 20% drop 5pt at 1.331, was overfit: 1.204 on 4 runs.)
-**Best by P(profit)** (the goal metric) on 6 runs: `all-at 10%` 31.4% (out of sample 31.3%) with a 1 SOL buy; `ladder 15%/20%/25%` **77.8%** (out of sample 76.2%, #1)
-like for like on 2–5 SOL dev buys. Which plans real profitable deployers use (facts): `docs/playbook.md`.
+**Best by P(profit)** (the goal metric) on 6 runs, since 2026-12-02 the bag-relative `mkt-all-at +2pt`: 39.5% (out of sample 39.2%) with a 1 SOL buy;
+**87.2%** (out of sample 87.8%, #1) like for like on 2–5 SOL dev buys (was `ladder 15%/20%/25%` 77.8%); 73.4% on > 5 SOL buys. Thin margins and very
+sensitive to fill timing (2–5 SOL: 71.8% if filled one poll later): FINDINGS.md → Bag-relative sell levels. Which plans real profitable deployers use (facts): `docs/playbook.md`.
 
 | Family | Count | What it does | Best, 7,866 coins (6 runs) | Best, 4,548 coins (4 runs) |
 |---|---|---|---|---|
@@ -48,5 +51,8 @@ like for like on 2–5 SOL dev buys. Which plans real profitable deployers use (
 | free-ride | 16 | Recover the dev buy at 15–40%, ride the rest (trailing stop or ladder) | recover-cost at 15% + ladder 50%/70%/90% 1.245 | recover-cost at 15% + ladder 50%/70%/90% 1.245 |
 | mcap-ladder | 4 | Ladders on market cap (40–360 SOL; start ≈ 28, completion ≈ 411) | mcap-ladder 40/60/80/100 SOL 1.253 | mcap-ladder 40/60/80/100 SOL 1.260 |
 | ladder+stop-loss | 22 | A ladder plus a stop-loss at 50% or 80% of cost | ladder 20%/30%/40% + stop-loss 50% 1.256 | ladder 30%/40%/50% + stop-loss 50% 1.262 |
+| mkt-single | 6 | Sell all once others' net buying reaches +2 to +30 pts (bag-relative; added 2026-12-02) | mkt-all-at +5pt 1.264 | – |
+| mkt-ladder | 27 | Equal parts at others' net buying levels (start +2/+5/+10 pts, step 2–10, 2–4 parts) | mkt-ladder +5pt/+7pt 1.264 | – |
+| value-ladder | 10 | Equal parts when the whole bag is worth 1.1×–3× its cost | value-all-at 1.1x 1.263 | – |
 
 Strategy ideas not built yet are in `docs/roadmap.md`.

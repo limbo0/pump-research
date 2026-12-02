@@ -159,7 +159,7 @@ Other wallets' net buying at the first poll after create (curve progress), by th
 | 2–5 SOL | 36 | 10 | 14.2% | 58.3% | 25.0% |
 | > 5 SOL | 9 | 11 | 15.0% | 55.6% | 44.4% |
 
-## All coins — top 25 of 281 strategies by mean SOL back (per 1 SOL)
+## All coins — top 25 of 324 strategies by mean SOL back (per 1 SOL)
 Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev buy on average if mean > 1.
 
 | strategy | mean SOL back | median | P(profit) | 90th pct | sells |
@@ -177,18 +177,18 @@ Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev bu
 | trail arm 20% drop 5pt | 1.357 | 0.978 | 24% | 1.697 | 1.0 |
 | recover-cost at 20% + trail arm 20% drop 5pt | 1.356 | 0.978 | 26% | 1.617 | 1.2 |
 | deadline 2min | 1.356 | 0.978 | 18% | 1.522 | 1.0 |
+| value-all-at 1.2x | 1.355 | 0.978 | 32% | 1.841 | 1.0 |
 | trail arm 30% drop 5pt | 1.355 | 0.978 | 18% | 1.750 | 1.0 |
 | all-at 15% | 1.354 | 0.978 | 32% | 1.841 | 1.0 |
+| mkt-ladder +10pt/+12pt | 1.354 | 0.978 | 33% | 1.841 | 1.0 |
+| mkt-all-at +10pt | 1.353 | 0.978 | 33% | 1.841 | 1.0 |
+| mkt-ladder +5pt/+7pt/+9pt/+11pt | 1.353 | 0.978 | 37% | 1.841 | 1.1 |
+| mkt-ladder +5pt/+10pt | 1.353 | 0.978 | 38% | 1.841 | 1.1 |
 | ladder 20%/30%/40% + trail arm 10% drop 5pt | 1.353 | 0.978 | 28% | 1.912 | 1.2 |
+| mkt-all-at +5pt | 1.353 | 0.978 | 38% | 1.841 | 1.0 |
+| mkt-ladder +5pt/+7pt/+9pt | 1.353 | 0.978 | 38% | 1.841 | 1.1 |
 | ladder 10%/15% | 1.353 | 0.978 | 37% | 1.841 | 1.1 |
-| ladder 50%/60%/70%/80% + trail arm 10% drop 5pt | 1.352 | 0.978 | 26% | 1.750 | 1.1 |
-| all-at 30% | 1.352 | 0.978 | 21% | 1.949 | 1.0 |
-| ladder 30%/50%/70% + trail arm 10% drop 5pt | 1.352 | 0.978 | 27% | 1.895 | 1.2 |
-| ladder 30%/40%/50% + trail arm 10% drop 5pt | 1.352 | 0.978 | 27% | 2.007 | 1.1 |
-| ladder 50%/70%/90% + trail arm 10% drop 5pt | 1.352 | 0.978 | 26% | 1.808 | 1.1 |
-| ladder 10%/30% | 1.352 | 0.978 | 37% | 1.870 | 1.2 |
-| ladder 20%/40%/60%/80% + trail arm 10% drop 5pt | 1.352 | 0.978 | 28% | 1.800 | 1.3 |
-| all-at 10% | 1.351 | 0.978 | 37% | 1.841 | 1.0 |
+| mkt-ladder +5pt/+7pt | 1.353 | 0.978 | 38% | 1.841 | 1.0 |
 
 ### Best of each family
 
@@ -206,21 +206,24 @@ Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev bu
 | recover-cost at 15% + trail arm 15% drop 5pt | 1.364 | 0.978 | 32% | 1.617 | 1.3 |
 | mcap-ladder 40/60/80/100 SOL | 1.333 | 0.978 | 25% | 1.604 | 1.3 |
 | ladder 20%/30%/40% + stop-loss 50% | 1.348 | 0.978 | 26% | 2.012 | 1.2 |
+| mkt-all-at +10pt | 1.353 | 0.978 | 33% | 1.841 | 1.0 |
+| mkt-ladder +10pt/+12pt | 1.354 | 0.978 | 33% | 1.841 | 1.0 |
+| value-all-at 1.2x | 1.355 | 0.978 | 32% | 1.841 | 1.0 |
 
 ### Top 10 by P(profit) (the goal metric: the share of coins where the dev gets back more than it spent)
 
 | strategy | P(profit) (90% CI) | mean SOL back | median | 10th pct | sells |
 |---|---|---|---|---|---|
-| ladder 10%/15% | 36.6% (31%–43%) | 1.353 | 0.978 | 0.978 | 1.1 |
-| ladder 10%/30% | 36.6% (31%–43%) | 1.352 | 0.978 | 0.978 | 1.2 |
-| all-at 10% | 36.6% (31%–43%) | 1.351 | 0.978 | 0.978 | 1.0 |
-| ladder 10%/15%/20% | 36.6% (31%–43%) | 1.350 | 0.978 | 0.978 | 1.2 |
-| ladder 10%/20%/30% | 36.6% (31%–43%) | 1.350 | 0.978 | 0.978 | 1.3 |
-| ladder 10%/20%/30%/40% w=4:3:2:1 | 36.6% (31%–43%) | 1.349 | 0.978 | 0.978 | 1.3 |
-| ladder 10%/20%/30% w=3:2:1 | 36.6% (31%–43%) | 1.349 | 0.978 | 0.978 | 1.3 |
-| ladder 10%/20%/30%/40% | 36.6% (31%–43%) | 1.349 | 0.978 | 0.978 | 1.3 |
-| ladder 10%/20% | 36.6% (31%–43%) | 1.349 | 0.978 | 0.978 | 1.2 |
-| ladder 10%/15%/20%/25% | 36.6% (31%–43%) | 1.348 | 0.978 | 0.978 | 1.2 |
+| mkt-all-at +2pt | 44.2% (38%–50%) | 1.344 | 0.978 | 0.978 | 1.0 |
+| mkt-ladder +2pt/+12pt | 41.3% (35%–48%) | 1.349 | 0.978 | 0.978 | 1.2 |
+| mkt-ladder +2pt/+7pt | 41.3% (35%–48%) | 1.348 | 0.978 | 0.978 | 1.1 |
+| mkt-ladder +2pt/+4pt | 41.3% (35%–48%) | 1.344 | 0.978 | 0.978 | 1.1 |
+| mkt-ladder +2pt/+7pt/+12pt | 39.0% (33%–45%) | 1.350 | 0.978 | 0.978 | 1.2 |
+| mkt-ladder +2pt/+4pt/+6pt | 39.0% (33%–45%) | 1.347 | 0.978 | 0.978 | 1.1 |
+| mkt-ladder +2pt/+12pt/+22pt | 39.0% (33%–45%) | 1.347 | 0.978 | 0.978 | 1.3 |
+| mkt-ladder +5pt/+10pt | 38.4% (32%–45%) | 1.353 | 0.978 | 0.978 | 1.1 |
+| mkt-all-at +5pt | 38.4% (32%–45%) | 1.353 | 0.978 | 0.978 | 1.0 |
+| mkt-ladder +5pt/+7pt/+9pt | 38.4% (32%–45%) | 1.353 | 0.978 | 0.978 | 1.1 |
 
 ### Reference points
 
@@ -238,33 +241,33 @@ With hundreds of strategies, the in-sample winner is partly luck. Trust strategi
 
 | strategy | train mean | test mean | test P(profit) | test rank |
 |---|---|---|---|---|
-| deadline 1min | 1.285 | 1.460 | 30% | 58 |
-| trail arm 5% drop 2pt | 1.284 | 1.474 | 28% | 12 |
-| trail arm 10% drop 2pt | 1.281 | 1.473 | 26% | 16 |
-| trail arm 20% drop 2pt | 1.278 | 1.472 | 22% | 19 |
-| ladder 50%/60%/70%/80% + trail arm 10% drop 5pt | 1.277 | 1.427 | 24% | 190 |
-| ladder 50%/70%/90% + trail arm 10% drop 5pt | 1.275 | 1.428 | 24% | 183 |
-| ladder 50%/60%/70%/80% + trail arm 20% drop 5pt | 1.274 | 1.424 | 22% | 208 |
-| ladder 50%/70%/90% + trail arm 20% drop 5pt | 1.272 | 1.425 | 22% | 204 |
-| trail arm 5% drop 5pt | 1.267 | 1.455 | 24% | 75 |
-| trail arm 10% drop 5pt | 1.266 | 1.455 | 24% | 74 |
+| deadline 1min | 1.285 | 1.460 | 30% | 94 |
+| trail arm 5% drop 2pt | 1.284 | 1.474 | 28% | 24 |
+| trail arm 10% drop 2pt | 1.281 | 1.473 | 26% | 29 |
+| trail arm 20% drop 2pt | 1.278 | 1.472 | 22% | 37 |
+| ladder 50%/60%/70%/80% + trail arm 10% drop 5pt | 1.277 | 1.427 | 24% | 232 |
+| ladder 50%/70%/90% + trail arm 10% drop 5pt | 1.275 | 1.428 | 24% | 225 |
+| ladder 50%/60%/70%/80% + trail arm 20% drop 5pt | 1.274 | 1.424 | 22% | 250 |
+| ladder 50%/70%/90% + trail arm 20% drop 5pt | 1.272 | 1.425 | 22% | 246 |
+| trail arm 5% drop 5pt | 1.267 | 1.455 | 24% | 116 |
+| value-all-at 2x | 1.266 | 1.424 | 19% | 251 |
+| trail arm 10% drop 5pt | 1.266 | 1.455 | 24% | 115 |
 | trail arm 30% drop 2pt | 1.264 | 1.484 | 19% | 2 |
-| trail arm 20% drop 5pt | 1.263 | 1.451 | 22% | 84 |
-| ladder 50%/60%/70%/80% + trail arm 10% drop 10pt | 1.262 | 1.405 | 21% | 251 |
-| ladder 50%/60%/70%/80% + trail arm 20% drop 10pt | 1.261 | 1.405 | 21% | 252 |
-| ladder 50%/60%/70% + trail arm 10% drop 5pt | 1.261 | 1.429 | 24% | 181 |
+| trail arm 20% drop 5pt | 1.263 | 1.451 | 22% | 125 |
+| ladder 50%/60%/70%/80% + trail arm 10% drop 10pt | 1.262 | 1.405 | 21% | 294 |
+| ladder 50%/60%/70%/80% + trail arm 20% drop 10pt | 1.261 | 1.405 | 21% | 295 |
 
 By P(profit) (the goal metric): rank on the earlier coins, score on the later ones.
 
 | strategy | train P(profit) | test P(profit) (90% CI) | test mean | test rank by P(profit) |
 |---|---|---|---|---|
-| ladder 10%/20%/30%/40%/50% | 36.0% | 34.9% (27%–44%) | 1.452 | 16 |
-| ladder 10%/20%/30%/40% | 36.0% | 37.2% (29%–46%) | 1.464 | 10 |
-| ladder 10%/30%/50% | 36.0% | 37.2% (29%–46%) | 1.448 | 13 |
-| ladder 10%/30%/50% w=3:2:1 | 36.0% | 37.2% (29%–46%) | 1.461 | 11 |
-| ladder 10%/30% | 36.0% | 37.2% (29%–46%) | 1.472 | 4 |
-| ladder 10%/20%/30%/40% w=4:3:2:1 | 36.0% | 37.2% (29%–46%) | 1.468 | 9 |
-| ladder 10%/20%/30% | 36.0% | 37.2% (29%–46%) | 1.469 | 8 |
-| ladder 10%/30%/50%/70% w=4:3:2:1 | 36.0% | 37.2% (29%–46%) | 1.452 | 12 |
-| ladder 10%/15%/20%/25%/30% | 36.0% | 36.0% (28%–45%) | 1.470 | 15 |
-| ladder 10%/20%/30% w=3:2:1 | 36.0% | 37.2% (29%–46%) | 1.470 | 6 |
+| mkt-all-at +2pt | 41.9% | 46.5% (38%–55%) | 1.459 | 1 |
+| mkt-ladder +2pt/+4pt | 39.5% | 43.0% (35%–52%) | 1.459 | 4 |
+| mkt-ladder +2pt/+7pt | 39.5% | 43.0% (35%–52%) | 1.468 | 3 |
+| mkt-ladder +2pt/+4pt/+6pt | 39.5% | 38.4% (30%–47%) | 1.466 | 15 |
+| mkt-ladder +2pt/+12pt | 39.5% | 43.0% (35%–52%) | 1.470 | 2 |
+| mkt-ladder +2pt/+7pt/+12pt | 39.5% | 38.4% (30%–47%) | 1.472 | 11 |
+| mkt-ladder +2pt/+12pt/+22pt | 39.5% | 38.4% (30%–47%) | 1.470 | 13 |
+| mkt-ladder +5pt/+15pt/+25pt | 38.4% | 38.4% (30%–47%) | 1.471 | 12 |
+| mkt-ladder +5pt/+15pt | 38.4% | 38.4% (30%–47%) | 1.473 | 10 |
+| mkt-ladder +5pt/+10pt/+15pt | 38.4% | 38.4% (30%–47%) | 1.475 | 9 |

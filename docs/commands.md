@@ -149,7 +149,7 @@ and operators (bots sharing a funder). Facts only.
 `--concurrency N`, `--max-minutes M`, `--refetch`, `--report-only`, `--no-report`.
 
 ### `npm run backtest` (offline): simulate our own sell strategies
-**Does:** replays the recorded coins with our dev in place of the real one, for all 281 strategies: mean, median, P(profit), bootstrap CI, out-of-sample rank,
+**Does:** replays the recorded coins with our dev in place of the real one, for all 324 strategies: mean, median, P(profit), bootstrap CI, out-of-sample rank,
 and win rate by launch feature → `reports/<ts>.md`. A **simulation** (others don't react to our sells), not facts.
 **When:** after adding a strategy or feature, or to try another dev-buy size. Pass the full runs explicitly: a bare `npm run backtest` also reads
 the 10-minute test runs in `./data` (`refresh` picks the full ones for you).

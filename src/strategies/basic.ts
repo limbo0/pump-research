@@ -66,3 +66,33 @@ export function recoverCost(at: number): Strategy {
     target: (s) => (s.peak >= at && s.soldSol < s.entrySol * 0.999 ? Math.max(0, s.held - tokensFor(s, s.entrySol - s.soldSol)) : s.held),
   };
 }
+
+/**
+ * Bag-relative ladder on others' net buying: `weights[i]` of the bag is sold the first time `peakMarket` (other traders' net position in
+ * curve points, our bag and the original dev's excluded) reaches `levels[i]`. Unlike `ladder`, the levels don't depend on the bag size:
+ * a 6 SOL bag starts at ~25% progress, so absolute levels below that fire at the first tick, while "+10 points" still means others bought.
+ */
+export function marketLadder(levels: number[]): Strategy {
+  const pt = (x: number) => `+${Math.round(x * 100)}pt`;
+  return {
+    id: levels.length === 1 ? `mkt-all-at ${pt(levels[0])}` : `mkt-ladder ${levels.map(pt).join("/")}`, family: levels.length === 1 ? "mkt-single" : "mkt-ladder",
+    target: (s) => { let n = 0; for (const l of levels) if (s.peakMarket >= l) n++; return Math.min(s.held, s.bag0 * (1 - n / levels.length)); },
+  };
+}
+
+/**
+ * Bag-relative ladder on value: an equal part is sold the first time the WHOLE bag (bag0, as if still held) would sell for `multiples[i]` × the
+ * dev buy cost. Stateless: the bag's value rises with others' buying, so its peak comes from `peakMarket`.
+ */
+export function multipleLadder(multiples: number[]): Strategy {
+  const x = (m: number) => `${m}x`;
+  return {
+    id: multiples.length === 1 ? `value-all-at ${x(multiples[0])}` : `value-ladder ${multiples.map(x).join("/")}`, family: "value-ladder",
+    target: (s) => {
+      const r0 = s.curve.r0;
+      const v = s.curve.devSellSol(Math.min(0.999, s.peakMarket + s.bag0 / r0), s.bag0) / s.entrySol;
+      let n = 0; for (const m of multiples) if (v >= m) n++;
+      return Math.min(s.held, s.bag0 * (1 - n / multiples.length));
+    },
+  };
+}

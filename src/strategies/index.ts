@@ -1,6 +1,6 @@
 // Strategy registry. To add a strategy: write a builder in basic.ts (or a new file), add a Family here with its param grid.
 // Ids must be unique and stable so results can be compared across backtests (see FINDINGS.md).
-import { deadline, holdToEnd, ladder, mcapLadder, recoverCost, sellAtOnce, stopLoss, timeSlices, trailing } from "./basic";
+import { deadline, holdToEnd, ladder, marketLadder, mcapLadder, multipleLadder, recoverCost, sellAtOnce, stopLoss, timeSlices, trailing } from "./basic";
 import { type Family, type Strategy, allOf, pct } from "./types";
 
 const range = (start: number, step: number, n: number) => Array.from({ length: n }, (_, i) => +(start + i * step).toFixed(3));
@@ -42,6 +42,12 @@ export const FAMILIES: Family[] = [
   { name: "ladder+stop-loss", description: "A ladder, plus a stop-loss that exits if the remaining bag loses too much value.",
     grid: () => ladders([0.2, 0.3, 0.5], [0.1, 0.2], [3, 4]).flatMap((L) => [0.5, 0.8].map((r) => {
       const l = ladder(L), sl = stopLoss(r); return allOf(`${l.id} + ${sl.id}`, "ladder+stop-loss", l, sl); })) },
+  { name: "mkt-single", description: "Bag-relative: sell the whole bag the first time others' net buying reaches +x curve points (independent of our bag size).",
+    grid: () => [0.02, 0.05, 0.1, 0.15, 0.2, 0.3].map((x) => marketLadder([x])) },
+  { name: "mkt-ladder", description: "Bag-relative ladder: sell equal parts as others' net buying reaches each level in curve points (start, step, n parts).",
+    grid: () => ladders([0.02, 0.05, 0.1], [0.02, 0.05, 0.1], [2, 3, 4]).map((L) => marketLadder(L)) },
+  { name: "value-ladder", description: "Bag-relative ladder on value: sell equal parts when the whole bag would sell for each multiple of the dev buy cost.",
+    grid: () => [[1.1], [1.2], [1.3], [1.5], [2], [1.1, 1.2, 1.3], [1.1, 1.25, 1.5], [1.2, 1.5, 2], [1.1, 1.3, 1.6, 2], [1.25, 1.5, 2, 3]].map((m) => multipleLadder(m)) },
 ];
 
 export function allStrategies(): Strategy[] {
