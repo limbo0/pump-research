@@ -2,6 +2,16 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 22:15 IST (scheduled research agent)
+- **Data:** nothing new since 20:50 IST (same 7 runs, 7 ledgers, 7 early files, bots file). Collect 46894941138 (first 1 s / 5 s lanes) still running,
+  ends ~00:30 IST; its ledger follows automatically. No failed workflow runs; no dispatch needed (early-buyers already covered the 0824 run).
+  The refresh reproduced the 20:50 reports except the deployer-history rows (fresh checkout lacks the owner's local smoke files; noted in FINDINGS).
+- **Built:** `npm run plan` → trigger grid (+1…+10 pts × 2…15 s; chosen on the earlier half, scored on the later, selection bias shown) and the loss case.
+- **Facts/estimate** (`reports/plan-20261202-2212.md`): spec +3 pts within 5 s 95.4% on the later half (estimate); earlier-half pick +3 within 15 s 97.5% → 95.0%
+  (bias 2.5 pts); +1…+3 flat, ≥ +4 worse. Trigger missed by 5 s: came within 10 s on 0 of 10, those real devs lost a mean 13% (noise-size group, one-sided).
+  Spec now: sell at 5 s if the trigger hasn't fired (playbook, owner-needs).
+- **Next:** the 1 s / 5 s run (~00:30 IST) → its ledger → early-buyers on its 2–5 SOL coins (dispatch at the 09:00 IST run if no one has) → plan grid on a 4th day.
+
 ## 2026-12-02 20:50 IST (the owner's local session, not the scheduled agent)
 - **Data:** ledger 46891253619 (run 20261202-0824) and early-buyers 46899424211 (its 2–5 SOL coins; the job's bots step added pairs: 18,561 saved)
   finished 20:45 IST. Helius 47.1% used (471k of 1M), Alchemy 17.8%.

@@ -13,3 +13,25 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 
 Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),
 and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.
+
+## Which trigger: chosen on the earlier half, scored on the later half (0 / 0 coins of the spec)
+Each cell: estimate (the buying comes × devs who did it won) on the earlier half → on the later half. Cells with < 20 devs who did it on the earlier half
+can't be picked (shown in brackets). Facts in both factors; the product is an estimate.
+
+| pts \ within | 2 s | 3 s | 5 s | 10 s | 15 s |
+|---|---|---|---|---|---|
+| +1 | (– → –) | (– → –) | (– → –) | (– → –) | (– → –) |
+| +2 | (– → –) | (– → –) | (– → –) | (– → –) | (– → –) |
+| +3 | (– → –) | (– → –) | (– → –) | (– → –) | (– → –) |
+| +4 | (– → –) | (– → –) | (– → –) | (– → –) | (– → –) |
+| +5 | (– → –) | (– → –) | (– → –) | (– → –) | (– → –) |
+| +7 | (– → –) | (– → –) | (– → –) | (– → –) | (– → –) |
+| +10 | (– → –) | (– → –) | (– → –) | (– → –) | (– → –) |
+
+No cell has ≥ 20 devs who did it on the earlier half: too few coins to choose.
+
+## When the trigger doesn't come (+3 pts within 5 s; 0 coins of 0 without a linked buyer)
+- reaches +3 pts within 10 s after all: –
+- reaches +3 pts within 15 s after all: –
+- the real devs of these coins (closed, one buy, no co-buyers): won –, mean result – per SOL (facts; they chose their own sells)
+- under 20 coins: noise, shown for the record.

@@ -41,21 +41,29 @@ const pc = (k: number, n: number) => (n ? `${((100 * k) / n).toFixed(1)}% (${k} 
 const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
 
 const ops = operatorWallets([...early.values()]);
-interface Row { t0: number; dev: number; prior: number; reach: boolean; noLinked: boolean; followed: boolean; win: boolean; result: number }
-const rows: Row[] = [];
+interface Row { t0: number; dev: number; prior: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; sellT: number; atSell: number;
+  win: boolean; closed: boolean; result: number; reach: boolean; followed: boolean }
+// unlinked net buying (curve points) after each trade, the dev's first sell: enough to score any trigger (pts, sec) on the same coins
+const reachBy = (x: Row, pts: number, sec: number) => x.path.some(([t, n]) => t <= sec && n >= pts);
+const followedBy = (x: Row, pts: number, sec: number) => x.eligible && x.sellT <= sec && x.atSell >= pts;
+const GRID_SEC = [2, 3, 5, 10, 15], GRID_PTS = [1, 2, 3, 4, 5, 7, 10];
+const all: Row[] = [];
 for (const c of early.values()) {
-  if (!(c.devSol0 > 2 && c.devSol0 <= 5 && round(c.devSol0)) || toolOf(uri.get(c.mint)) !== TOOL || c.coveredSec < SEC) continue;
+  if (!(c.devSol0 > 2 && c.devSol0 <= 5 && round(c.devSol0)) || toolOf(uri.get(c.mint)) !== TOOL || c.coveredSec < Math.min(SEC, ...GRID_SEC)) continue;
   const labels = labelBuyers(c, ops), W = new Set(c.wallets);
   const linked = new Set([...labels].filter(([, l]) => LINKED.has(l)).map(([w]) => w));
-  let net = 0, reach = false;
-  for (const t of c.trades) { if (t.t > SEC) break; if (W.has(t.user) || linked.has(t.user)) continue; net += t.buy ? t.tok : -t.tok; if (net / c.r0 >= PTS) { reach = true; break; } }
+  let net = 0; const path: [number, number][] = [];
+  for (const t of c.trades) { if (W.has(t.user) || linked.has(t.user)) continue; net += t.buy ? t.tok : -t.tok; path.push([t.t, net / c.r0]); }
   const lc = ledger.get(c.mint), l = lc ? summarize(lc) : undefined;
   const k = c.trades.findIndex((t) => W.has(t.user) && !t.buy);
   const atSell = k < 0 ? 0 : c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / c.r0;
   const eligible = !!l && closed(l) && l.createTxOtherBuyers === 0 && l.buys === 1 && linked.size === 0;
-  rows.push({ t0: c.t0, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size, reach, noLinked: linked.size === 0, followed: eligible && k >= 0 && c.trades[k].t <= SEC && atSell >= PTS,
-    win: l?.status === "win", result: l && l.devBuySol ? l.result / l.devBuySol : 0 });
+  const x: Row = { t0: c.t0, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size, cov: c.coveredSec, noLinked: linked.size === 0,
+    eligible, path, sellT: k < 0 ? Infinity : c.trades[k].t, atSell, win: l?.status === "win", closed: !!l && closed(l), result: l && l.devBuySol ? l.result / l.devBuySol : 0, reach: false, followed: false };
+  x.reach = reachBy(x, PTS, SEC); x.followed = followedBy(x, PTS, SEC);
+  all.push(x);
 }
+const rows = all.filter((x) => x.cov >= SEC);
 
 log(`# The launch plan, scored on facts — ${istTime()}`);
 log();
@@ -76,6 +84,40 @@ for (const v of [...new Set(rows.map((x) => Math.round(x.dev)))].sort()) line(`d
 line("deployer's first coin in our data (like ours)", rows.filter((x) => x.prior === 0)); line("deployer with earlier coins", rows.filter((x) => x.prior > 0));
 log(); log("Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),");
 log("and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.");
+
+// Which trigger? Every (pts, sec) cell scored on the same coins: chosen on the earlier half (by create time), scored on the later half.
+const gridMid = [...all].sort((x, y) => x.t0 - y.t0)[Math.floor(all.length / 2)]?.t0 ?? 0;
+const cell = (g: Row[], pts: number, sec: number) => { const c = g.filter((x) => x.cov >= sec);
+  const r = c.filter((x) => x.noLinked), f = c.filter((x) => followedBy(x, pts / 100, sec));
+  const pr = r.length ? r.filter((x) => reachBy(x, pts / 100, sec)).length / r.length : NaN, pw = f.length ? f.filter((x) => x.win).length / f.length : NaN;
+  return { est: pr * pw, nr: r.length, nf: f.length }; };
+const early1 = all.filter((x) => x.t0 < gridMid), later1 = all.filter((x) => x.t0 >= gridMid);
+log(); log(`## Which trigger: chosen on the earlier half, scored on the later half (${early1.length} / ${later1.length} coins of the spec)`);
+log("Each cell: estimate (the buying comes × devs who did it won) on the earlier half → on the later half. Cells with < 20 devs who did it on the earlier half");
+log("can't be picked (shown in brackets). Facts in both factors; the product is an estimate.");
+log(); log(`| pts \\ within | ${GRID_SEC.map((s) => `${s} s`).join(" | ")} |`); log(`|---|${GRID_SEC.map(() => "---").join("|")}|`);
+const fmt = (v: number) => (Number.isFinite(v) ? `${(100 * v).toFixed(1)}%` : "–");
+let best: { pts: number; sec: number; est: number } | undefined;
+for (const p of GRID_PTS) {
+  const cells = GRID_SEC.map((sec) => { const e = cell(early1, p, sec), l = cell(later1, p, sec);
+    if (e.nf >= 20 && Number.isFinite(e.est) && (!best || e.est > best.est + 1e-12)) best = { pts: p, sec, est: e.est };
+    const txt = `${fmt(e.est)} → ${fmt(l.est)}`; return e.nf >= 20 ? txt : `(${txt})`; });
+  log(`| +${p} | ${cells.join(" | ")} |`);
+}
+log();
+if (best) {
+  const l = cell(later1, best.pts, best.sec), d = cell(later1, PTS * 100, SEC);
+  log(`Earlier-half pick: **+${best.pts} pts within ${best.sec} s**, ${fmt(best.est)} on the earlier half → **${fmt(l.est)} on the later half** (selection bias ${Number.isFinite(l.est) ? `${(100 * (best.est - l.est)).toFixed(1)} pts` : "–"}).`);
+  log(`The spec's trigger (+${a.pts} pts within ${SEC} s) on the later half: ${fmt(d.est)}. A pick that doesn't beat the spec on the later half is no reason to change it.`);
+} else log("No cell has ≥ 20 devs who did it on the earlier half: too few coins to choose.");
+
+// The loss case: the buying doesn't reach the trigger in time. Does it come later, and what did those real devs get?
+const miss = rows.filter((x) => x.noLinked && !x.reach);
+log(); log(`## When the trigger doesn't come (+${a.pts} pts within ${SEC} s; ${miss.length} coins of ${rows.filter((x) => x.noLinked).length} without a linked buyer)`);
+for (const s2 of [10, 15].filter((v) => v > SEC)) { const g = miss.filter((x) => x.cov >= s2); log(`- reaches +${a.pts} pts within ${s2} s after all: ${pc(g.filter((x) => reachBy(x, PTS, s2)).length, g.length)}`); }
+const mc = miss.filter((x) => x.eligible);
+log(`- the real devs of these coins (closed, one buy, no co-buyers): won ${pc(mc.filter((x) => x.win).length, mc.length)}, mean result ${mc.length ? `${((100 * mc.reduce((s2, x) => s2 + x.result, 0)) / mc.length).toFixed(1)}%` : "–"} per SOL (facts; they chose their own sells)`);
+if (miss.length < 20) log(`- under 20 coins: noise, shown for the record.`);
 
 if (!a["no-report"]) {
   const ts = istStamp();

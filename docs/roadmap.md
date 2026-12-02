@@ -18,6 +18,8 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    Simulation, labelled; compare with the facts above. **First run 2026-12-02 19:05 IST:** 2 s reaction lifts `mkt-all-at +2pt` from 87% to 95% on the same
    162 coins (paired, resampled to 15 s); round alone too few (34). Seconds plans (19:25 IST): fixed-time slices 86–88%, caps 90–93%, uncapped +2pt 95%:
    trigger on others' buying, not the clock. Next: repeat on every fast-lane run (1 s / 5 s lanes from the 19:15 IST run on).
+   **Facts, 22:12 IST (`npm run plan` trigger grid):** chosen on the earlier half, +3 pts within 5 s holds on the later half (95.4%); +1…+3 flat, ≥ +4 worse;
+   no buyers by 5 s → they didn't come by 10 s either (0 of 10): sell at 5 s. Recheck the grid as each new run's early data arrives.
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
    (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
    a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.

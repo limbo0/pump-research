@@ -389,6 +389,16 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
   Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
+### Which trigger, and the loss case (2026-12-02 22:12 IST, `reports/plan-20261202-2212.md`, same data as 20:50) `early` `ledger`
+Every trigger (+1…+10 pts of unlinked buying × within 2…15 s) scored on the same 324 Axiom round 2–5 SOL coins, chosen on the earlier half, scored on the
+later half (estimates from two facts each). **The spec's +3 pts within 5 s stays:** 95.4% on the later half; the earlier-half pick (+3 within 15 s, 97.5%)
+scored 95.0% later (selection bias 2.5 pts). +1 to +3 pts are flat (94–95% later, overlapping), +4 and up lose 2–3 pts, +10 loses ~10.
+Time beyond 5 s adds nothing. **The loss case (10 of 307 coins, noise but one-sided):** where +3 pts hadn't come within 5 s, it came within 10 s on 0 of 10
+and within 15 s on 1 of 10; the real devs of those coins won 0 of 10, mean **−13.2%** per SOL (they held on). So: if the trigger hasn't fired by 5 s,
+sell then; waiting doesn't bring the buyers. The playbook's "~−3%" is the loss when selling at once (fees and costs), not what holding cost these devs.
+Note: the "deployer's first coin" row moved 90.2% (35) → 92.1% (42) between 20:50 and 22:12 on the same early files and ledgers: it counts a deployer's
+earlier coins in the local run files, and the owner's local `data/` held extra files (a smoke run) that a fresh checkout doesn't.
+
 ### Refresh 2026-12-02 20:50 IST: the 13:54 IST run's ledger and early buyers added (`reports/plan-20261202-2050.md`) `ledger` `early`
 7 ledgers, 1,632 early coins, 324 coins of the spec. **The plan holds:** buying comes 96.7% (307), plan followers won 99.6% (230 of 231), estimate 96.3%;
 later half 95.4% / 100% (113 of 113); 2026-12-02 (IST) 95.0% / 100% (105). A deployer's first coin 90.2% (35). Top launch rule out of sample:
