@@ -16,7 +16,8 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
 3. **If the buying doesn't come, sell anyway:** that is the loss case (fees and costs, about −3%).
 
 **Expected:** ≈ **96%** wins via Axiom (estimate from two facts: +3 pts of unlinked buying arrive within 5 s on 96.4% of Axiom round launches, and
-Axiom round devs who sold into it within 5 s won 99.5%, 213 of 214, mean +49%; ~65–70% from the pump.fun site); the simulation of the
+Axiom round devs who sold into it within 5 s won 99.5%, 213 of 214, mean +49%; ~65–70% from the pump.fun site). **For a deployer's first
+coin, like ours: ≈ 90%** (33 coins: buying 93.9%, plan followers 20 of 21); serial launchers do better; the simulation of the
 exact rule gives 91–95% (one fast-lane run, 162 coins). Not yet 100%: the misses are launches the buyers ignore (the 12–14 IST dip turned out to be fewer Axiom launches
 at that hour, not the hour). Not a promise for your launches: bots could adapt, and only a live test shows your own numbers (`docs/owner-needs.md`).
 
