@@ -8,6 +8,8 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | all | – | – | – | – |
 | earlier half (by create time) | – | – | – | – |
 | later half | – | – | – | – |
+| deployer's first coin in our data (like ours) | – | – | – | – |
+| deployer with earlier coins | – | – | – | – |
 
 Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),
 and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.
