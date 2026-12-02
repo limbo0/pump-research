@@ -1,5 +1,6 @@
 // Backtest every registered strategy on recorded coins. Offline: reads data files only.
-//   npm run backtest -- [files or dirs...] [--dev-buy 1|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--fill-delay 0] [--no-report]
+//   npm run backtest -- [files or dirs...] [--dev-buy 1|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--fill-delay 0] [--amount any|round|other] [--no-report]
+// --amount round|other: only coins whose real dev buy was a round amount (x.00 SOL, ≥ 1) / any other amount (launch-rules.ts: round held out of sample).
 // --fill-delay N: every sell is filled at the price of the poll N later (execution time; default 0 = at the poll that decided it).
 // --dev-buy real: "like for like": our dev buys exactly what each coin's real dev bought in the create tx (same tokens, same SOL + fees), so the replaced
 // bag equals the real one and other traders' recorded trading stays consistent with the bag they saw. Results are per 1 SOL spent. Coins without a dev buy are skipped.
@@ -16,9 +17,10 @@ import { type Features, computeFeatures } from "./features";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-dev-sol": { type: "string" }, "max-lag": { type: "string", default: "30" },
-  top: { type: "string", default: "25" }, "fill-delay": { type: "string", default: "0" }, "no-report": { type: "boolean", default: false }, seed: { type: "string", default: "1" },
+  top: { type: "string", default: "25" }, "fill-delay": { type: "string", default: "0" }, amount: { type: "string", default: "any" }, "no-report": { type: "boolean", default: false }, seed: { type: "string", default: "1" },
 } });
-const REAL = a["dev-buy"] === "real", DEV_BUY = REAL ? 1 : Number(a["dev-buy"]), MIN_DEV = Number(a["min-dev-sol"]), MAX_DEV = a["max-dev-sol"] ? Number(a["max-dev-sol"]) : Infinity, MAX_LAG = Number(a["max-lag"]), TOP = Number(a.top), FILL_DELAY = Number(a["fill-delay"]);
+const REAL = a["dev-buy"] === "real", DEV_BUY = REAL ? 1 : Number(a["dev-buy"]), MIN_DEV = Number(a["min-dev-sol"]), MAX_DEV = a["max-dev-sol"] ? Number(a["max-dev-sol"]) : Infinity, MAX_LAG = Number(a["max-lag"]), TOP = Number(a.top), FILL_DELAY = Number(a["fill-delay"]), AMOUNT = a.amount!;
+if (!["any", "round", "other"].includes(AMOUNT)) { console.error("--amount must be any, round or other"); process.exit(1); }
 
 function walk(p: string): string[] {
   if (!existsSync(p)) return [];
@@ -65,6 +67,8 @@ for (const cs of copies.values()) {
   if (!fullWindow) { skipped.short++; continue; }
   allTypes.push(coin);
   if (coinType(coin) !== "plain SOL") { skipped.otherType++; continue; } // curve math + strategies: plain SOL coins only
+  const round = Math.abs(coin.devSol0 - Math.round(coin.devSol0)) < 0.005 && coin.devSol0 >= 0.995;
+  if ((AMOUNT === "round" && !round) || (AMOUNT === "other" && round)) { skipped.devSol++; continue; }
   if (coin.devSol0 < MIN_DEV || coin.devSol0 > MAX_DEV || (REAL && !(coin.devSol0 > 0 && coin.devTokens0 > 0))) { skipped.devSol++; continue; }
   items.push(REAL ? { coin, curve, bag0: coin.devTokens0, run, cost: curve.firstBuyCost(coin.devSol0) } : { coin, curve, bag0, run, cost: DEV_BUY });
 }
@@ -82,7 +86,7 @@ log("prices are known only at the ~15 s polls, and the recorded market still inc
 log("won and lost, from their own transactions: `npm run deployers` (on-chain facts).");
 log();
 log(REAL
-  ? `Dev buy **like for like**: our dev buys exactly what each coin's real dev bought in the create tx (same tokens; cost = its SOL + fees), so the bag we replace is identical. **Results are per 1 SOL spent.** Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, real dev buy ${MIN_DEV}–${MAX_DEV === Infinity ? "any" : MAX_DEV} SOL.`
+  ? `Dev buy **like for like**: our dev buys exactly what each coin's real dev bought in the create tx (same tokens; cost = its SOL + fees), so the bag we replace is identical. **Results are per 1 SOL spent.** Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, real dev buy ${MIN_DEV}–${MAX_DEV === Infinity ? "any" : MAX_DEV} SOL${AMOUNT === "round" ? ", round amounts only (x.00 SOL)" : AMOUNT === "other" ? ", round amounts (x.00 SOL) left out" : ""}.`
   : `Dev buy **${DEV_BUY} SOL** at launch. Coins: SOL-quoted, Mayhem off, no holder reward, seen ≤${MAX_LAG}s after create, followed for the full window, creator's own buy ≥ ${MIN_DEV} SOL${MAX_DEV === Infinity ? "" : ` and ≤ ${MAX_DEV} SOL`}.`);
 if (FILL_DELAY) log(`**Fill delay ${FILL_DELAY} poll(s):** every sell is filled at the price ${FILL_DELAY} poll(s) (~${FILL_DELAY * 15} s) after the poll that decided it.`);
 log(`**${items.length} coins** (skipped: ${skipped.dup} duplicate copies, ${skipped.lag} seen late, ${skipped.short} not followed long enough, ${skipped.otherType} other coin types, ${skipped.devSol} below dev-buy filter).`);

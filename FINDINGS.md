@@ -30,6 +30,20 @@ All numbers here are **simulation** (`backtest`), except where marked. "Incl. cr
 
 So a 2–5 SOL dev buy wins about **2 in 3 to 3 in 4** for devs like us: real, but not near 100%, and the remainder depends on fast buyers we can't yet identify.
 
+## Round dev buys, like for like (simulation, 2026-12-02 07:15) `backtest`
+`npm run backtest -- --dev-buy real --min-dev-sol 2 --max-dev-sol 5 --amount round|other [--fill-delay 1]` on the 6 full runs (the launch-rules finding, in the
+simulation). Reports: `reports/20261202-0711-real-round-delay0.md`, `-delay1.md`, `-real-other-delay0.md`, `-delay1.md`.
+
+| 2–5 SOL like for like (P(profit), simulation) | round (x.00 SOL), 424 coins | other amounts, 819 coins |
+|---|---|---|
+| best plan, filled at the poll that decided it | `mkt-all-at +2pt` **89.4%** (87–92%) | `mkt-all-at +2pt` 86.1% (84–88%) |
+| best plan, every sell filled one poll (~15 s) later | `sell-immediately` **87.5%** (85–90%) | `sell-immediately` 82.3% (80–84%) |
+| that plan out of sample (ranked on the earlier half, scored on the later) | 92.0% (88–95%) | 80.7% (77–84%) |
+| real devs, same split (facts, `reports/launch-rules-20261202-0708.md`) | 86.5% | 72.8% |
+
+The simulation agrees in direction (round better by ~3–5 points); the facts show a larger gap (14 points), likely because the real devs of odd amounts sold
+worse than our plan. Same biases as before: 15 s polls in these runs (the fast lane starts with the 2026-12-02 07:00 run), no reaction to our sells.
+
 ## Bag-relative sell levels (simulation, 2026-12-02) `backtest`
 New families (`src/strategies/basic.ts`): **`mkt-single` / `mkt-ladder`** sell (parts of) the bag when *others'* net buying (`peakMarket`, our bag and the
 original dev's excluded) reaches +x curve points; **`value-ladder`** sells when the whole bag would fetch k× its cost. Unlike the absolute ladders they don't

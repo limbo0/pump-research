@@ -38,7 +38,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   `--fill-delay N` (2026-12-02) fills sells N polls late; with 1, "sell everything at the first poll (~9 s)" wins 84.1% (`reports/20261202-0508-real-delay1.md`).
   Scheduled research agent: what each run did is in `docs/log.md`.
 - 2026-12-02 07:10: `npm run launch-rules` (`reports/launch-rules-20261202-0708.md`): the only rule that held out of sample: dev buy > 2 SOL in a round amount
-  (x.00) 86.8% on the later half (205), 83% for new deployers; round 2–5 SOL launches draw fast buying 72% vs 53%. Collector fast lane (2 s polls, first 2 min).
+  (x.00) 86.8% on the later half (205), 83% for new deployers; round 2–5 SOL launches draw fast buying 72% vs 53%. Simulation (`--amount round`, 1 poll late):
+  "sell immediately" 87.5% for round 2–5 SOL vs 82.3% other amounts (`reports/20261202-0711-real-*-delay1.md`). Collector fast lane (2 s polls, first 2 min).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (UTC): Mon 02:30, Tue 03:30, Wed 07:00, Thu 10:30, Fri 14:00, Sat 17:30, Sun 21:00; each ~5 h.
 
@@ -63,7 +64,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, build the real-dev report if ledgers exist, name the reports to compare with (`/new-run` builds on it) |
 | `npm run fetch-data` | Copy all run files and ledgers from the `data` branch into `./data`, `./data/ledgers` (SSH, falls back to public HTTPS) |
 | `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz`, and local ledgers (merged per coin) as `ledgers/<id>.json.gz` |
-| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
+| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--amount any\|round\|other] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
 | `npm run ledger -- [run files] [--since-days 2] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
 | `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--no-report]` | Launch choices (dev buy, round amount, …) scored on real devs' closed outcomes: chosen on the earlier half, scored on the later (facts, offline) → `reports/launch-rules-<ts>.md` |

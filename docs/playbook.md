@@ -29,7 +29,8 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    **Buy a round amount (3.00, 4.00, 5.00 SOL).** The only launch rule that held out of sample so far (`npm run launch-rules`, 1,905 rules chosen on the
    earlier half of launches, scored on the later half): dev buy > 2 SOL in a round amount won **86.8%** of later launches (205; 83% for deployers not seen
    before), vs 72.8% for other 2–5 SOL amounts. Round 2–5 SOL launches drew fast buying 72% of the time vs 53%. *(facts; correlation, 122 deployers)*
-   The other "best" rules lost ~11 points out of sample: in-sample 90%+ rules are noise. This looks like a trigger: something buys fast after a big enough dev buy, whoever the deployer is. Whether it is bots that would buy ours
+   The other "best" rules lost ~11 points out of sample: in-sample 90%+ rules are noise. In the simulation (like for like, every sell one poll late),
+   "sell immediately" wins **87.5%** of round 2–5 SOL coins vs 82.3% of other amounts. *(simulation)* This looks like a trigger: something buys fast after a big enough dev buy, whoever the deployer is. Whether it is bots that would buy ours
    too is the early-buyers question.
 6. **Launch when you haven't just launched.** Deployers with no coin in the previous 60 min won 70.4% at 2–5 SOL (no bundle), those with 1+ won 79.4%:
    repeat launchers do *better*, likely because they have a following or tooling we don't. *(facts; correlation, not cause)*

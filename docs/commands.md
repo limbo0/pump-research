@@ -172,7 +172,8 @@ and win rate by launch feature → `reports/<ts>.md`. A **simulation** (others d
 the 10-minute test runs in `./data` (`refresh` picks the full ones for you).
 **Options:** `[files/dirs]`, `--dev-buy 1` (SOL) or `--dev-buy real` (like for like: our dev buys what each coin's real dev bought; results per 1 SOL spent;
 report `reports/<ts>-real.md`), `--min-dev-sol 0`, `--max-dev-sol X` (score one band of real dev buys), `--max-lag 30` (s between create and first sighting),
-`--top 25`, `--seed 1`, `--fill-delay 0` (polls: every sell is filled at the price of the poll N later, ~15 s each; execution time), `--no-report`.
+`--top 25`, `--seed 1`, `--fill-delay 0` (polls: every sell is filled at the price of the poll N later, ~15 s each; execution time), `--amount any|round|other` (only coins whose real
+dev bought a round amount, x.00 SOL ≥ 1, or only other amounts), `--no-report`.
 The report ranks strategies by mean and by P(profit) (the goal metric), each with an out-of-sample check; the top 10 by P(profit) also show the
 win rate with every sell filled one poll later (pessimistic; the truth lies between the two).
 Example, the 2–5 SOL like-for-like band: `npm run backtest -- data/20261129-0540.json.gz data/20261129-1846.json.gz data/20261130-0224.json.gz data/20261130-1205.json.gz --dev-buy real --min-dev-sol 2 --max-dev-sol 5`.
