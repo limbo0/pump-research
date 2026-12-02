@@ -40,6 +40,8 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
 4c. **Launch tool** (2026-12-02): the launch-rules / deployers "launch tool" rows (Axiom = `j7m.io` vs the pump.fun site = `ipfs.io`). Axiom round
    2–5 SOL launches won 91.7% vs 56% from the site: say whether that gap holds with the new data (FINDINGS → The launch tool). `npm run metadata`
    (HTTPS only, ~3 min, cached) refreshes the socials if you need them.
+4d. **The plan report** (`reports/plan-<ts>.md`, refresh writes it): the current launch spec scored on facts. Its later-half and per-day rows are the
+   drift check of the whole strategy: if "the buying comes" or "devs who did it: won" drops on a new day, say so first in FINDINGS and owner-needs.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
 6. **Real devs' wins and losses** (`reports/deployers-<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
    (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
