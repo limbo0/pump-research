@@ -8,7 +8,7 @@
 import { parseArgs } from "node:util";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { readJson } from "./runs";
+import { pickFullRuns, readJson } from "./runs";
 import { closed, wilson } from "./launches";
 import { type LedgerFile, summarize } from "./ledger-core";
 import { type EarlyCoin, type EarlyFile, LINKED, labelBuyers, operatorWallets } from "./early-core";
@@ -30,7 +30,9 @@ const ledger = new Map<string, LedgerFile["coins"][number]>();
 for (const f of walk(a.ledgers!).sort()) for (const c of readJson<LedgerFile>(f).coins) { const o = ledger.get(c.mint); if (!o || c.checkedAt > o.checkedAt) ledger.set(c.mint, c); }
 const uri = new Map<string, string>();
 const depTimes = new Map<string, number[]>(); // every recorded coin's create time per deployer: "first coin in our data" vs repeat
-for (const f of walk(a.runs!).filter((p) => !p.includes("/ledgers/") && !p.includes("/early/") && !p.includes("/meta/") && !p.includes("/bots/") && !p.includes("/usage/")).sort()) {
+// The full runs only (finished, ≥ 30 min of discovery; as `refresh`): the same set wherever the data branch is fetched, so a local test run doesn't
+// change "earlier coins" (2026-12-02: two 10-minute local tests made 7 first coins look like repeats here but not in the cloud agent's copy).
+for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
   let rf: RunFile; try { rf = readJson<RunFile>(f); } catch { continue; }
   if (rf?.version !== 1 || !Array.isArray(rf.coins)) continue;
   for (const c of rf.coins) { if (c.uri !== undefined && !uri.has(c.mint)) uri.set(c.mint, c.uri); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }

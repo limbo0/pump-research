@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 23:45 IST (local session; the owner handed over fully again)
+- **First-coin row, why the copies differed:** local `data/` had two finished 10-minute test runs from 2026-11-29 that are never pushed (< 30 min of
+  discovery), so 7 first coins looked like repeats locally. `plan` now reads the full runs only (`pickFullRuns`, as `refresh`): 92.1% (42) everywhere.
+  Other reports look back at most 60 min, and those test runs touch no ledger coin's window: unaffected.
+
 ## 2026-12-02 23:37 IST (the owner's local session, not the scheduled agent)
 - **Deployer wallet history** (the owner asked why it matters, then to build it): our launch would come from our own wallet. If bots filter on the dev
   wallet's history, a new wallet gets less buying than the ~96% estimate assumes. "First coin in our data" was only a stand-in for "new".
