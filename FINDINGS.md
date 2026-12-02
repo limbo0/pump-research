@@ -398,7 +398,7 @@ and within 15 s on 1 of 10; the real devs of those coins won 0 of 10, mean **−
 sell then; waiting doesn't bring the buyers. The playbook's "~−3%" is the loss when selling at once (fees and costs), not what holding cost these devs.
 Note: the "deployer's first coin" row moved 90.2% (35) → 92.1% (42) between 20:50 and 22:12 on the same early files and ledgers: it counts a deployer's
 earlier coins in the local run files, and the owner's local `data/` held extra files (a smoke run) that a fresh checkout doesn't.
-**Fixed 2026-12-02 23:45 IST:** the extra files were two finished 10-minute test runs from 2026-11-29 that `push-data` never uploads (< 30 min of discovery).
+**Fixed 2026-12-02 23:41 IST:** the extra files were two finished 10-minute test runs from 2026-11-29 that `push-data` never uploads (< 30 min of discovery).
 `plan` now reads only the full runs (`pickFullRuns`, as `refresh`), so every copy gives the same row: **92.1% (42 first coins)** is the number.
 
 ### Refresh 2026-12-02 20:50 IST: the 13:54 IST run's ledger and early buyers added (`reports/plan/20261202-2050.md`) `ledger` `early`
