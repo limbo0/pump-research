@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 20:00 IST (the owner's local session, not the scheduled agent)
+- **Facts, the plan on Axiom launches:** round 2–5 SOL, no linked buyer: sold into ≥ 3 pts within 5 s 99.5% (213 of 214, mean +49%), ≥ 2 pts 98.1%;
+  +3 pts of unlinked buying arrived within 5 s on 96.4% (276). Estimate ≈ 96% wins for "Axiom, 3.00 SOL, sell all at +3 pts (~0.8 SOL)".
+  Axiom edge stable per day (91/96/91%) and per hour block; the 12–14 IST dip was the tool mix. Spec in owner-needs now uses +3 pts.
+
 ## 2026-12-02 19:57 IST (the owner's local session, not the scheduled agent)
 - **Facts: the launch tool.** The metadata host identifies the tool: `j7m.io` = Axiom. Closed 2–5 SOL, no co-buyers: Axiom round 91.7% (300), other
   81.6% (103); pump.fun site round 56.0% (25), other 62.4% (178). Buying arrives (+2 pts unlinked in 10 s): Axiom round 97.1%, site round 72%.

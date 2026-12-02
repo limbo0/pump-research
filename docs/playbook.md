@@ -4,19 +4,19 @@ The current answer in one place, rewritten as the data grows (by `/new-run`). Th
 Every number says whether it is an **on-chain fact** (what real deployers actually got, from the ledger) or a **simulation** (our dev replayed into
 recorded coins, `npm run backtest`). Facts outrank simulations; neither is a promise for the next launch. A **win** = more SOL back than the dev buy cost.
 
-**Last updated:** 2026-12-02 19:57 IST (launch tool: Axiom, `reports/launch-rules-20261202-1957.md`); 19:41 IST (answer rewritten as a plan); 19:35 IST (selling into buying, facts: `reports/early-20261202-1934.md`; ledger sweep fix: `reports/deployers-20261202-1930.md`); 19:05 IST (fast lane: `reports/20261202-1903-real.md`); 17:05 IST (exit race with every bot pair, `reports/bots-20261202-1702.md`; times are IST from here on); 10:30 UTC (exit race, `reports/bots-20261202-1023.md`); 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
+**Last updated:** 2026-12-02 20:00 IST (the plan measured on Axiom launches: 99.5% / ≈ 96%); 19:57 IST (launch tool: Axiom, `reports/launch-rules-20261202-1957.md`); 19:41 IST (answer rewritten as a plan); 19:35 IST (selling into buying, facts: `reports/early-20261202-1934.md`; ledger sweep fix: `reports/deployers-20261202-1930.md`); 19:05 IST (fast lane: `reports/20261202-1903-real.md`); 17:05 IST (exit race with every bot pair, `reports/bots-20261202-1702.md`; times are IST from here on); 10:30 UTC (exit race, `reports/bots-20261202-1023.md`); 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
 reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
 
 ## The answer so far (rewritten 2026-12-02 19:41 IST; the history is in FINDINGS.md)
 **The plan**
 1. **Launch from Axiom with a dev buy of exactly 3.00 SOL** (4.00 and 5.00 also work), plain SOL coin, **no bundle**; keep the launch's extra costs
    (rent, priority fees, tips) near 0.02 SOL. The launch tool matters more than the amount: Axiom round launches won 91.7% (300), the pump.fun site's 56% (25).
-2. **Watch other wallets' net buying and sell everything at once when it reaches +2 curve points** (≈ 0.54 SOL after a 3.00 SOL buy; use +3 pts ≈ 0.82 SOL
-   if your costs per launch are ~0.05 SOL or more). That is usually **2–3 s** after the create. Not on a clock, not in parts.
+2. **Watch other wallets' net buying and sell everything at once when it reaches +3 curve points** (≈ 0.82 SOL after a 3.00 SOL buy; +2 pts ≈ 0.54 SOL
+   also works when costs are low). That is usually **2–3 s** after the create. Not on a clock, not in parts.
 3. **If the buying doesn't come, sell anyway:** that is the loss case (fees and costs, about −3%).
 
-**Expected:** ≈ **94%** wins via Axiom (estimate from two facts: the buying arrives on 97.1% of Axiom round launches × selling into it wins 97.4%;
-~70% from the pump.fun site); the simulation of the
+**Expected:** ≈ **96%** wins via Axiom (estimate from two facts: +3 pts of unlinked buying arrive within 5 s on 96.4% of Axiom round launches, and
+Axiom round devs who sold into it within 5 s won 99.5%, 213 of 214, mean +49%; ~65–70% from the pump.fun site); the simulation of the
 exact rule gives 91–95% (one fast-lane run, 162 coins). Not yet 100%: the misses are launches the buyers ignore (the 12–14 IST dip turned out to be fewer Axiom launches
 at that hour, not the hour). Not a promise for your launches: bots could adapt, and only a live test shows your own numbers (`docs/owner-needs.md`).
 
