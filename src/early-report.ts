@@ -113,6 +113,10 @@ grp("… and unlinked buying < 10 pts", free.filter((r) => r.unlinkedPts < 0.1))
 grp("… and unlinked buying 10–30 pts", free.filter((r) => r.unlinkedPts >= 0.1 && r.unlinkedPts < 0.3));
 grp("… and unlinked buying ≥ 30 pts", free.filter((r) => r.unlinkedPts >= 0.3));
 for (const [lab, lo, hi] of bands.slice(0, 4)) { const g = free.filter((r) => r.c.devSol0 > lo && r.c.devSol0 <= hi); if (g.some(closed)) grp(`no linked early buyer found, dev buy ${lab}`, g); }
+// Round amounts (x.00 SOL): in the ledger, round 2–5 SOL launches won more and drew fast buying more often (launch-rules.ts).
+const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005, in25 = (r: Row) => r.c.devSol0 > 2 && r.c.devSol0 <= 5;
+for (const [lab, g] of [["round (x.00)", free.filter((r) => in25(r) && round(r.c.devSol0))], ["other amounts", free.filter((r) => in25(r) && !round(r.c.devSol0))]] as [string, Row[]][])
+  if (g.some(closed)) { grp(`no linked early buyer found, 2–5 SOL ${lab}`, g); grp(`… ${lab}, unlinked buying ≥ 10 pts (${pc(g.filter((r) => r.unlinkedPts >= 0.1).length / g.length, 0)} of them)`, g.filter((r) => r.unlinkedPts >= 0.1)); }
 
 // ---------- bundles' true result ----------
 log(); log("## Bundles: the dev wallets' result vs the whole bundle's"); log();

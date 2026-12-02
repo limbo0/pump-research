@@ -46,6 +46,10 @@ Result per SOL spent = the dev wallets' result / SOL into their buys (median).
 | no linked early buyer found, dev buy 2–3 SOL | 1 | 0.0% (0%–73%) | -0.022 |
 | no linked early buyer found, dev buy 3–4 SOL | 1 | 0.0% (0%–73%) | -0.045 |
 | no linked early buyer found, dev buy 4–5 SOL | 1 | 100.0% (27%–100%) | 0.253 |
+| no linked early buyer found, 2–5 SOL round (x.00) | 1 | 0.0% (0%–73%) | -0.045 |
+| … round (x.00), unlinked buying ≥ 10 pts (0% of them) | 0 | – (–) | – |
+| no linked early buyer found, 2–5 SOL other amounts | 2 | 50.0% (12%–88%) | 0.253 |
+| … other amounts, unlinked buying ≥ 10 pts (50% of them) | 1 | 100.0% (27%–100%) | 0.253 |
 
 ## Bundles: the dev wallets' result vs the whole bundle's
 

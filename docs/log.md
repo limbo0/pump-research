@@ -11,6 +11,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
   Then: the 0.5–2 SOL control sample (its Bots step builds the registry from all early data). Collector 07:00 UTC run uses the fast lane.
 - **Built (2):** `npm run backtest -- --amount round|other`. **Simulation:** 2–5 SOL like for like, sells one poll late: "sell immediately" 87.5% round
   (424 coins; out of sample 92.0%) vs 82.3% other amounts (819). Reports `reports/20261202-0711-real-{round,other}-delay{0,1}.md`.
+- **Built (3):** early-buyers and bots reports split 2–5 SOL coins into round (x.00) and other amounts (bots' entry share, win rate with/without).
 - **Next:** test whether bots trigger on round dev buys (early-buyers data); score "round 3–5 SOL launch + sell plan" in the like-for-like backtest.
 
 ## 2026-12-02 05:45 UTC (the owner's local session, not the scheduled agent)

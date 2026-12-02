@@ -111,11 +111,15 @@ function report() {
   // How much early buying bots do, and on which coins (their trigger).
   log(); log("## Bots' share of early buying"); log();
   log("| real dev buy | coins | coins with a bot entry | bots' share of others' early SOL | real win, coins with a bot entry | real win, without |"); log("|---|---|---|---|---|---|");
-  const bands: [string, number, number][] = [["< 2 SOL", -Infinity, 2], ["2–2.5 SOL", 2, 2.5], ["2.5–3 SOL", 2.5, 3], ["3–3.5 SOL", 3, 3.5], ["3.5–4 SOL", 3.5, 4], ["4–5 SOL", 4, 5], ["> 5 SOL", 5, Infinity], ["all", -Infinity, Infinity]];
+  // Round amounts (x.00 SOL) split out: in the ledger, round 2–5 SOL launches drew fast buying more often (launch-rules.ts); do bots trigger on them?
+  const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
+  const bands: [string, (x: number) => boolean][] = [...([["< 2 SOL", -Infinity, 2], ["2–2.5 SOL", 2, 2.5], ["2.5–3 SOL", 2.5, 3], ["3–3.5 SOL", 3, 3.5], ["3.5–4 SOL", 3.5, 4], ["4–5 SOL", 4, 5],
+    ["> 5 SOL", 5, Infinity], ["all", -Infinity, Infinity]] as [string, number, number][]).map(([l, lo, hi]): [string, (x: number) => boolean] => [l, (x) => x > lo && x <= hi]),
+    ["2–5 SOL, round amount (x.00)", (x) => x > 2 && x <= 5 && round(x)], ["2–5 SOL, other amounts", (x) => x > 2 && x <= 5 && !round(x)]];
   const winOf = (ms: string[]) => { const L = ms.map((m) => ledger.get(m)).filter(Boolean).map((c) => summarize(c!)).filter((l) => l.status === "win" || l.status === "loss");
     return L.length ? `${pc(L.filter((l) => l.status === "win").length / L.length)} (${L.length})` : "–"; };
-  for (const [lab, lo, hi] of bands) {
-    const cs = [...coins.values()].filter((c) => c.devSol0 > lo && c.devSol0 <= hi); if (!cs.length) continue;
+  for (const [lab, inBand] of bands) {
+    const cs = [...coins.values()].filter((c) => inBand(c.devSol0)); if (!cs.length) continue;
     let botSol = 0, allSol = 0; const withBot: string[] = [], without: string[] = [];
     for (const c of cs) {
       const labels = labelBuyers(c); let has = false;

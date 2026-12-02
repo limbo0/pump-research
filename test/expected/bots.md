@@ -13,6 +13,8 @@ Their results are Pump-logged amounts for each coin (fees included; tx fees, tip
 | 3.5–4 SOL | 1 | 0.0% | 0.0% | – | 0.0% (1) |
 | 4–5 SOL | 1 | 100.0% | 18.8% | 100.0% (1) | – |
 | all | 5 | 60.0% | 8.9% | 66.7% (3) | 50.0% (2) |
+| 2–5 SOL, round amount (x.00) | 2 | 50.0% | 6.2% | 100.0% (1) | 0.0% (1) |
+| 2–5 SOL, other amounts | 3 | 66.7% | 16.4% | 50.0% (2) | 100.0% (1) |
 
 ## The registry (most coins entered first)
 
