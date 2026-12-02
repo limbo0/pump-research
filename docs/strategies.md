@@ -1,6 +1,6 @@
 # Strategies
 
-How a dev sell strategy is tested, and the 343 strategies in the registry today. Source of truth: `src/strategies/` (`basic.ts` building blocks,
+How a dev sell strategy is tested, and the 344 strategies in the registry today. Source of truth: `src/strategies/` (`basic.ts` building blocks,
 `index.ts` families and parameter grids). Results: `FINDINGS.md`. How to add one: `CLAUDE.md` → Adding a strategy.
 
 ## What a strategy is
@@ -31,7 +31,7 @@ and the recorded market still contains other traders' reaction to the *original*
 | `secSlices(secs)` | Sell equal parts at fixed seconds after the create (into the bot wave) |
 | `secDeadline(sec)` | Sell everything `sec` seconds after the create (a cap for bag-relative plans) |
 
-## Families (343 strategies)
+## Families (344 strategies)
 Best mean SOL back per 1 SOL with a 1 SOL dev buy (simulation): on 6 runs (7,866 coins, `reports/20261202-0413.md`, 2026-12-02) and on 4 runs (4,548 coins,
 `reports/20261130-1949.md`). The top plans are within ~0.01 of each other and their 90% intervals overlap, so this is not a ranking: see FINDINGS.md for the
 out-of-sample checks. (The 806-coin leader of 2026-11-29, trail arm 20% drop 5pt at 1.331, was overfit: 1.204 on 4 runs.)
@@ -53,7 +53,7 @@ sensitive to fill timing (2–5 SOL: 71.8% if filled one poll later): FINDINGS.m
 | free-ride | 16 | Recover the dev buy at 15–40%, ride the rest (trailing stop or ladder) | recover-cost at 15% + ladder 50%/70%/90% 1.245 | recover-cost at 15% + ladder 50%/70%/90% 1.245 |
 | mcap-ladder | 4 | Ladders on market cap (40–360 SOL; start ≈ 28, completion ≈ 411) | mcap-ladder 40/60/80/100 SOL 1.253 | mcap-ladder 40/60/80/100 SOL 1.260 |
 | ladder+stop-loss | 22 | A ladder plus a stop-loss at 50% or 80% of cost | ladder 20%/30%/40% + stop-loss 50% 1.256 | ladder 30%/40%/50% + stop-loss 50% 1.262 |
-| mkt-single | 6 | Sell all once others' net buying reaches +2 to +30 pts (bag-relative; added 2026-12-02) | mkt-all-at +5pt 1.264 | – |
+| mkt-single | 7 | Sell all once others' net buying reaches +2, +3, +5 … +30 pts (bag-relative; added 2026-12-02) | mkt-all-at +5pt 1.264 | – |
 | mkt-ladder | 27 | Equal parts at others' net buying levels (start +2/+5/+10 pts, step 2–10, 2–4 parts) | mkt-ladder +5pt/+7pt 1.264 | – |
 | value-ladder | 10 | Equal parts when the whole bag is worth 1.1×–3× its cost | value-all-at 1.1x 1.263 | – |
 | seconds | 19 | Equal parts at fixed seconds (3–30 s), or `mkt-*` with a deadline of 10–30 s (added 2026-12-02 19:25 IST; needs fast-lane samples) | – | – |

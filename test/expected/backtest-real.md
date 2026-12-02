@@ -168,7 +168,7 @@ Other wallets' net buying at the first poll after create (curve progress), by th
 | 2–5 SOL | 36 | 10 | 14.2% | 58.3% | 25.0% |
 | > 5 SOL | 9 | 11 | 15.0% | 55.6% | 44.4% |
 
-## All coins — top 25 of 343 strategies by mean SOL back (per 1 SOL)
+## All coins — top 25 of 344 strategies by mean SOL back (per 1 SOL)
 Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev buy on average if mean > 1.
 
 | strategy | mean SOL back | median | P(profit) | 90th pct | sells |
@@ -222,7 +222,7 @@ Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev bu
 
 ### Top 10 by P(profit) (the goal metric: the share of coins where the dev gets back more than it spent)
 
-"Filled 1 poll later": every sell filled at the next poll's price (~15 s later); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.
+"Filled 1 poll later": every sell filled at the next poll's price (a poll: ~15 s); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.
 
 | strategy | P(profit) (90% CI) | filled 1 poll later | mean SOL back | median | 10th pct | sells |
 |---|---|---|---|---|---|---|
@@ -253,33 +253,33 @@ With hundreds of strategies, the in-sample winner is partly luck. Trust strategi
 
 | strategy | train mean | test mean | test P(profit) | test rank |
 |---|---|---|---|---|
-| deadline 1min | 1.393 | 1.122 | 30% | 151 |
-| trail arm 5% drop 2pt | 1.385 | 1.121 | 29% | 155 |
-| trail arm 10% drop 2pt | 1.381 | 1.120 | 27% | 158 |
-| trail arm 20% drop 2pt | 1.379 | 1.118 | 23% | 161 |
-| time 2×1min | 1.365 | 1.133 | 27% | 112 |
-| trail arm 30% drop 2pt | 1.362 | 1.103 | 19% | 213 |
-| sec-slices 10s | 1.359 | 1.159 | 40% | 59 |
-| sec-slices 5s | 1.357 | 1.151 | 39% | 69 |
+| deadline 1min | 1.393 | 1.122 | 30% | 152 |
+| trail arm 5% drop 2pt | 1.385 | 1.121 | 29% | 156 |
+| trail arm 10% drop 2pt | 1.381 | 1.120 | 27% | 159 |
+| trail arm 20% drop 2pt | 1.379 | 1.118 | 23% | 162 |
+| time 2×1min | 1.365 | 1.133 | 27% | 113 |
+| trail arm 30% drop 2pt | 1.362 | 1.103 | 19% | 214 |
+| sec-slices 10s | 1.359 | 1.159 | 40% | 60 |
+| sec-slices 5s | 1.357 | 1.151 | 39% | 70 |
 | sec-slices 5s/10s/20s | 1.355 | 1.173 | 40% | 40 |
-| value-all-at 2x | 1.355 | 1.138 | 19% | 98 |
-| trail arm 5% drop 5pt | 1.352 | 1.110 | 24% | 193 |
-| trail arm 10% drop 5pt | 1.351 | 1.110 | 26% | 188 |
+| value-all-at 2x | 1.355 | 1.138 | 19% | 99 |
+| trail arm 5% drop 5pt | 1.352 | 1.110 | 24% | 194 |
+| trail arm 10% drop 5pt | 1.351 | 1.110 | 26% | 189 |
 | sec-slices 20s | 1.350 | 1.168 | 40% | 48 |
-| trail arm 20% drop 5pt | 1.350 | 1.105 | 23% | 205 |
-| ladder 50%/60%/70% + trail arm 10% drop 5pt | 1.347 | 1.110 | 26% | 186 |
+| trail arm 20% drop 5pt | 1.350 | 1.105 | 23% | 206 |
+| ladder 50%/60%/70% + trail arm 10% drop 5pt | 1.347 | 1.110 | 26% | 187 |
 
 By P(profit) (the goal metric): rank on the earlier coins, score on the later ones.
 
 | strategy | train P(profit) | test P(profit) (90% CI) | test mean | test rank by P(profit) |
 |---|---|---|---|---|
-| sec-slices 3s | 47.1% | 44.3% (35%–54%) | 1.159 | 19 |
-| sec-slices 10s | 45.7% | 40.0% (31%–50%) | 1.159 | 38 |
-| sec-slices 5s | 45.7% | 38.6% (30%–48%) | 1.151 | 39 |
-| sec-slices 3s/6s/10s | 45.7% | 44.3% (35%–54%) | 1.173 | 16 |
+| sec-slices 3s | 47.1% | 44.3% (35%–54%) | 1.159 | 20 |
+| sec-slices 10s | 45.7% | 40.0% (31%–50%) | 1.159 | 39 |
+| sec-slices 5s | 45.7% | 38.6% (30%–48%) | 1.151 | 40 |
+| sec-slices 3s/6s/10s | 45.7% | 44.3% (35%–54%) | 1.173 | 17 |
 | sec-slices 3s/8s | 45.7% | 45.7% (36%–55%) | 1.169 | 12 |
 | sec-slices 3s/10s | 45.7% | 45.7% (36%–55%) | 1.177 | 11 |
-| sec-slices 2s/5s | 45.7% | 45.7% (36%–55%) | 1.155 | 14 |
+| sec-slices 2s/5s | 45.7% | 45.7% (36%–55%) | 1.155 | 15 |
 | mkt-all-at +2pt | 45.7% | 51.4% (42%–61%) | 1.167 | 1 |
 | mkt-all-at +2pt or by 10s | 45.7% | 47.1% (38%–57%) | 1.165 | 10 |
-| mkt-all-at +4pt or by 10s | 45.7% | 44.3% (35%–54%) | 1.164 | 18 |
+| mkt-all-at +4pt or by 10s | 45.7% | 44.3% (35%–54%) | 1.164 | 19 |

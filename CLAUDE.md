@@ -18,7 +18,7 @@ Companion project: `~/Projects/typescript/token-launch` (the launch script; prot
 This repo never signs or sends a transaction and has no keypairs. Selling for real is out of scope here.
 
 ## Status (2026-11-29)
-- Collector (every coin type, deployer-aware), curve math, engine, 343-strategy registry (bag-relative `mkt-*`/`value-*` families and the `seconds` family added 2026-12-02), launch features and backtest: built and tested.
+- Collector (every coin type, deployer-aware), curve math, engine, 344-strategy registry (bag-relative `mkt-*`/`value-*` families and the `seconds` family added 2026-12-02), launch features and backtest: built and tested.
 - The all-types collector reached GitHub in `0253cd3` (15:02 UTC): GitHub runs from `runs/20261129-2100` on record every type; earlier ones plain SOL only.
 - Harness (hooks, pre-commit, `npm run check`, `npm run refresh`, `/new-run`) committed in `8ab928a`. Plans and open decisions: `docs/roadmap.md`.
 - Real-dev ledger (2026-11-30): `npm run ledger` + `npm run deployers` + `.github/workflows/ledger.yml` built and tested on 57 fixture coins (from the two fixture runs) with the public RPC.
@@ -68,7 +68,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, build the real-dev report if ledgers exist, name the reports to compare with (`/new-run` builds on it) |
 | `npm run fetch-data` | Copy all run files and ledgers from the `data` branch into `./data`, `./data/ledgers` (SSH, falls back to public HTTPS) |
 | `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz`, and local ledgers (merged per coin) as `ledgers/<id>.json.gz` |
-| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--tick-until 1800] [--launch-cost 0] [--amount any\|round\|other] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
+| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--tick-until 1800] [--launch-cost 0] [--tool "Axiom (j7m.io)"] [--amount any\|round\|other] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
 | `npm run ledger -- [run files] [--since-days 2] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
 | `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
 | `npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]` | Launch choices (dev buy, round amount, …) scored on real devs' closed outcomes: chosen on the earlier half, scored on the later (facts, offline) → `reports/launch-rules-<ts>.md` |

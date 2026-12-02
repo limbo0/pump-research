@@ -419,6 +419,8 @@ Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins),
   **Estimate for "Axiom, 3.00 SOL, sell all at +3 pts": ≈ 96% wins** (0.964 × 0.995, plus a few of the rest), losses small (~−3%).
   **Time split** (the tool and the threshold were picked on all data, so checked on each half by create time): earlier half +3 pts arrived 97.7%
   (133), plan followers won 101 of 102; **later half 95.3% (129), plan followers won 94 of 94**. It holds on the later half.
+- **Simulation of the spec** (`--tool "Axiom (j7m.io)" --amount round --launch-cost 0.02`, the fast-lane run): the 21 Axiom round 2–5 SOL coins seen within
+  30 s win 100% at +2, +3 and +5 pts, also filled one poll (~2 s) late; mean 1.26 per SOL. Agrees with the facts; too few coins to rank triggers.
 - **A new deployer gets less (the caveat for us)** (`reports/plan-20261202-2008.md`): 88% of Axiom round launches come from deployers with earlier coins;
   they: buying 97.2% (252), plan followers 100% (192), estimate 97.2%. **A deployer's first coin in our data** (closest to ours): buying 93.9% (33),
   plan followers 95.2% (20 of 21), **estimate ≈ 90%** (wide: 33 coins). Serial launchers may have followers or tooling a first launch lacks.

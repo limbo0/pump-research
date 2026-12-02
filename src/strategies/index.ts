@@ -43,7 +43,7 @@ export const FAMILIES: Family[] = [
     grid: () => ladders([0.2, 0.3, 0.5], [0.1, 0.2], [3, 4]).flatMap((L) => [0.5, 0.8].map((r) => {
       const l = ladder(L), sl = stopLoss(r); return allOf(`${l.id} + ${sl.id}`, "ladder+stop-loss", l, sl); })) },
   { name: "mkt-single", description: "Bag-relative: sell the whole bag the first time others' net buying reaches +x curve points (independent of our bag size).",
-    grid: () => [0.02, 0.05, 0.1, 0.15, 0.2, 0.3].map((x) => marketLadder([x])) },
+    grid: () => [0.02, 0.03, 0.05, 0.1, 0.15, 0.2, 0.3].map((x) => marketLadder([x])) },
   { name: "mkt-ladder", description: "Bag-relative ladder: sell equal parts as others' net buying reaches each level in curve points (start, step, n parts).",
     grid: () => ladders([0.02, 0.05, 0.1], [0.02, 0.05, 0.1], [2, 3, 4]).map((L) => marketLadder(L)) },
   { name: "value-ladder", description: "Bag-relative ladder on value: sell equal parts when the whole bag would sell for each multiple of the dev buy cost.",

@@ -169,7 +169,7 @@ Other wallets' net buying at the first poll after create (curve progress), by th
 | 2–5 SOL | 36 | 10 | 14.2% | 58.3% | 25.0% |
 | > 5 SOL | 9 | 11 | 15.0% | 55.6% | 44.4% |
 
-## All coins — top 25 of 343 strategies by mean SOL back (per 1 SOL)
+## All coins — top 25 of 344 strategies by mean SOL back (per 1 SOL)
 Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev buy on average if mean > 1.
 
 | strategy | mean SOL back | median | P(profit) | 90th pct | sells |
@@ -223,7 +223,7 @@ Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev bu
 
 ### Top 10 by P(profit) (the goal metric: the share of coins where the dev gets back more than it spent)
 
-"Filled 1 poll later": every sell filled at the next poll's price (~15 s later); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.
+"Filled 1 poll later": every sell filled at the next poll's price (a poll: ~15 s); pessimistic, a real sell takes ~1–2 s. The truth lies between the two columns.
 
 | strategy | P(profit) (90% CI) | filled 1 poll later | mean SOL back | median | 10th pct | sells |
 |---|---|---|---|---|---|---|
@@ -234,9 +234,9 @@ Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev bu
 | mkt-ladder +2pt/+4pt | 41.3% (35%–48%) | 36.0% | 1.344 | 0.978 | 0.978 | 1.1 |
 | mkt-all-at +2pt or by 20s | 41.3% (35%–48%) | 38.4% | 1.342 | 0.979 | 0.978 | 1.0 |
 | mkt-ladder +2pt/+4pt/+6pt or by 30s | 40.7% (35%–47%) | 37.2% | 1.344 | 0.979 | 0.978 | 1.1 |
+| mkt-all-at +3pt | 40.7% (35%–47%) | 36.0% | 1.343 | 0.978 | 0.978 | 1.0 |
 | mkt-all-at +4pt or by 30s | 40.7% (35%–47%) | 36.6% | 1.343 | 0.979 | 0.978 | 1.0 |
 | mkt-all-at +2pt or by 10s | 40.7% (35%–47%) | 38.4% | 1.295 | 0.981 | 0.978 | 1.0 |
-| sec-slices 3s/10s/30s | 40.7% (35%–47%) | 37.2% | 1.284 | 0.984 | 0.978 | 1.9 |
 
 ### Reference points
 
@@ -258,16 +258,16 @@ With hundreds of strategies, the in-sample winner is partly luck. Trust strategi
 | trail arm 5% drop 2pt | 1.284 | 1.474 | 28% | 24 |
 | trail arm 10% drop 2pt | 1.281 | 1.473 | 26% | 29 |
 | trail arm 20% drop 2pt | 1.278 | 1.472 | 22% | 37 |
-| ladder 50%/60%/70%/80% + trail arm 10% drop 5pt | 1.277 | 1.427 | 24% | 239 |
-| ladder 50%/70%/90% + trail arm 10% drop 5pt | 1.275 | 1.428 | 24% | 232 |
-| ladder 50%/60%/70%/80% + trail arm 20% drop 5pt | 1.274 | 1.424 | 22% | 257 |
-| ladder 50%/70%/90% + trail arm 20% drop 5pt | 1.272 | 1.425 | 22% | 253 |
-| sec-slices 10s | 1.270 | 1.355 | 36% | 333 |
-| sec-slices 5s | 1.269 | 1.114 | 36% | 342 |
-| trail arm 5% drop 5pt | 1.267 | 1.455 | 24% | 123 |
-| sec-slices 5s/10s/20s | 1.267 | 1.300 | 37% | 335 |
-| value-all-at 2x | 1.266 | 1.424 | 19% | 258 |
-| trail arm 10% drop 5pt | 1.266 | 1.455 | 24% | 122 |
+| ladder 50%/60%/70%/80% + trail arm 10% drop 5pt | 1.277 | 1.427 | 24% | 240 |
+| ladder 50%/70%/90% + trail arm 10% drop 5pt | 1.275 | 1.428 | 24% | 233 |
+| ladder 50%/60%/70%/80% + trail arm 20% drop 5pt | 1.274 | 1.424 | 22% | 258 |
+| ladder 50%/70%/90% + trail arm 20% drop 5pt | 1.272 | 1.425 | 22% | 254 |
+| sec-slices 10s | 1.270 | 1.355 | 36% | 334 |
+| sec-slices 5s | 1.269 | 1.114 | 36% | 343 |
+| trail arm 5% drop 5pt | 1.267 | 1.455 | 24% | 124 |
+| sec-slices 5s/10s/20s | 1.267 | 1.300 | 37% | 336 |
+| value-all-at 2x | 1.266 | 1.424 | 19% | 259 |
+| trail arm 10% drop 5pt | 1.266 | 1.455 | 24% | 123 |
 | trail arm 30% drop 2pt | 1.264 | 1.484 | 19% | 2 |
 
 By P(profit) (the goal metric): rank on the earlier coins, score on the later ones.
@@ -275,12 +275,12 @@ By P(profit) (the goal metric): rank on the earlier coins, score on the later on
 | strategy | train P(profit) | test P(profit) (90% CI) | test mean | test rank by P(profit) |
 |---|---|---|---|---|
 | mkt-all-at +2pt | 41.9% | 46.5% (38%–55%) | 1.459 | 1 |
-| sec-slices 3s | 40.7% | 40.7% (32%–50%) | 1.125 | 17 |
-| sec-slices 10s | 39.5% | 36.0% (28%–45%) | 1.355 | 53 |
-| sec-slices 5s | 39.5% | 36.0% (28%–45%) | 1.114 | 54 |
-| sec-slices 3s/6s/10s | 39.5% | 39.5% (31%–48%) | 1.192 | 19 |
-| sec-slices 3s/8s | 39.5% | 40.7% (32%–50%) | 1.178 | 16 |
-| sec-slices 3s/10s | 39.5% | 40.7% (32%–50%) | 1.233 | 15 |
-| sec-slices 2s/5s | 39.5% | 41.9% (33%–51%) | 1.120 | 12 |
+| sec-slices 3s | 40.7% | 40.7% (32%–50%) | 1.125 | 18 |
+| sec-slices 10s | 39.5% | 36.0% (28%–45%) | 1.355 | 54 |
+| sec-slices 5s | 39.5% | 36.0% (28%–45%) | 1.114 | 55 |
+| sec-slices 3s/6s/10s | 39.5% | 39.5% (31%–48%) | 1.192 | 20 |
+| sec-slices 3s/8s | 39.5% | 40.7% (32%–50%) | 1.178 | 17 |
+| sec-slices 3s/10s | 39.5% | 40.7% (32%–50%) | 1.233 | 16 |
+| sec-slices 2s/5s | 39.5% | 41.9% (33%–51%) | 1.120 | 13 |
 | mkt-ladder +2pt/+4pt | 39.5% | 43.0% (35%–52%) | 1.459 | 8 |
-| mkt-ladder +2pt/+7pt | 39.5% | 43.0% (35%–52%) | 1.468 | 5 |
+| mkt-all-at +3pt | 39.5% | 41.9% (33%–51%) | 1.458 | 11 |
