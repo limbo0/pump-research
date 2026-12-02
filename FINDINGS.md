@@ -403,6 +403,8 @@ buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
 | **≥ 10 pt** | 569 | **99.8%** | 100% (117) | 99.8% (452) | +0.423 |
 
 - **≥ 2 pts and the first sell within 5 s: 97.4% (609); selling everything in one sell there: 97.9% (144).** The simulation's rule holds in facts.
+  Robust to bundles: on launches with **no linked early buyer at all** (operators' own wallets can't be the "others") the same rule won **97.3%**
+  (451; 2–5 SOL 97.4% of 385), ≥ 10 pts 99.8% (440), below 2 pts 0–5%.
 - **Does the buying come?** (`reports/early-20261202-1937.md`, unlinked wallets only: a launch without a bundle has no linked buyers) net buying reaching +2 pts
   within 10 s: **exactly 3.00 SOL 94.8%** (172), 4.00 94.7% (38), 5.00 90.8% (119), round 2–5 SOL 93.4% (332), 2.90–2.99 SOL 74.4% (86), other
   2–5 SOL amounts 61.4% (788: their early buying is mostly the operators' own wallets), 0.5–2 SOL 68.2%.
