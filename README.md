@@ -16,6 +16,6 @@ Every command, when to use it and in what order: `docs/commands.md`.
 The current answer (how a deployer becomes profitable, best deployers and strategies): `docs/playbook.md`; the evidence: `FINDINGS.md`.
 
 A scheduled GitHub Actions workflow collects the data and stores it on the `data` branch (`docs/github-actions.md`).
-Results: `FINDINGS.md` and `reports/`. Strategies: `docs/strategies.md`. Plans: `docs/roadmap.md`.
+Results: `FINDINGS.md` and `reports/` (one folder per report type; `reports/README.md` says what each is, facts vs simulation, and the order to read them). Strategies: `docs/strategies.md`. Plans: `docs/roadmap.md`.
 
 This is research, not financial advice.

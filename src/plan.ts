@@ -4,9 +4,9 @@
 //   1. does the buying come? (every coin of the spec with early data covering --sec s: unlinked net buying reaching --pts in time)
 //   2. what did real devs get who did it? (closed launches, one buy, no co-buyers, no linked early buyer, first sell within --sec s after ≥ --pts)
 // plus the combined estimate (labelled), a time split (earlier / later half by create time), and each IST day (the drift check).
-// Writes reports/plan-<IST ts>.md.
+// Writes reports/plan/<IST ts>.md.
 import { parseArgs } from "node:util";
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readJson } from "./runs";
 import { closed, wilson } from "./launches";
@@ -14,7 +14,8 @@ import { type LedgerFile, summarize } from "./ledger-core";
 import { type EarlyCoin, type EarlyFile, LINKED, labelBuyers, operatorWallets } from "./early-core";
 import { toolOf } from "./features";
 import type { RunFile } from "./types";
-import { istDay, istStamp, istTime } from "./time";
+import { istDay, istTime } from "./time";
+import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, options: {
   ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, tool: { type: "string", default: "Axiom (j7m.io)" },
@@ -120,6 +121,5 @@ log(`- the real devs of these coins (closed, one buy, no co-buyers): won ${pc(mc
 if (miss.length < 20) log(`- under 20 coins: noise, shown for the record.`);
 
 if (!a["no-report"]) {
-  const ts = istStamp();
-  mkdirSync("reports", { recursive: true }); writeFileSync(`reports/plan-${ts}.md`, out.join("\n") + "\n"); console.error(`→ reports/plan-${ts}.md`);
+  console.error(`→ ${writeReport("plan", out)}`);
 }

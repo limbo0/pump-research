@@ -22,7 +22,7 @@ backtests them into a new report (simulation), builds the real-dev report from t
   The "Every coin type" and feature tables therefore mix populations: note it when comparing type counts.
 
 ## 2. Compare with the previous report
-Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in this order:
+Read both reports (`reports/<type>/<new>.md` and the previous one in the same folder; `refresh` prints both paths, and `reports/README.md` says what each type is). Look at, in this order:
 1. **Data volume:** coins, runs, hours of the day now covered (`hour (IST)` table; reports before 2026-12-02 17:00 IST used UTC bands, 5:30 apart). More hours covered matters more than more coins from the same hours.
 2. **The goal metrics** (FINDINGS.md "How close we are to the goal"): share of launches where others' buying beat our bag; best strategy's P(profit); the hindsight ceiling
    (recompute only if the owner asks: the report doesn't print it).
@@ -31,7 +31,7 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
 4. **Launch features:** which "others ≥ bag" gaps grew, shrank or flipped. Ignore groups under 20 coins. Only the **known at launch** features
    (`ticker used in the previous 60 min`, `deployer's coins in the previous 60 min`, dev buy, name/ticker, hour) can become launch rules; the ones marked
    *hindsight* count later coins (copycats of a coin that pumped) and only describe.
-4b. **Like for like** (since 2026-11-30): run `npm run backtest -- <the full runs> --dev-buy real --min-dev-sol 2 --max-dev-sol 5` (→ `reports/<ts>-real.md`)
+4b. **Like for like** (since 2026-11-30): run `npm run backtest -- <the full runs> --dev-buy real --min-dev-sol 2 --max-dev-sol 5` (→ `reports/backtest/<ts>-real.md`)
    and compare the top by P(profit) and its out-of-sample row with the previous `-real` report and FINDINGS.md → "Like for like".
    **Fast-lane runs separately** (2026-12-02 on: run files with `fastSec`; 1–2 s samples): `npm run backtest -- <only the fast-lane runs> --dev-buy real
    --min-dev-sol 2 --max-dev-sol 5 --launch-cost 0.02` (0.02 SOL = real devs' median cost outside the trades). Mixing them with 15 s runs makes "one poll
@@ -40,18 +40,18 @@ Read both reports (`reports/<new>.md` and `reports/<previous>.md`). Look at, in 
 4c. **Launch tool** (2026-12-02): the launch-rules / deployers "launch tool" rows (Axiom = `j7m.io` vs the pump.fun site = `ipfs.io`). Axiom round
    2–5 SOL launches won 91.7% vs 56% from the site: say whether that gap holds with the new data (FINDINGS → The launch tool). `npm run metadata`
    (HTTPS only, ~3 min, cached) refreshes the socials if you need them.
-4d. **The plan report** (`reports/plan-<ts>.md`, refresh writes it): the current launch spec scored on facts. Its later-half and per-day rows are the
+4d. **The plan report** (`reports/plan/<ts>.md`, refresh writes it): the current launch spec scored on facts. Its later-half and per-day rows are the
    drift check of the whole strategy: if "the buying comes" or "devs who did it: won" drops on a new day, say so first in FINDINGS and owner-needs.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
-6. **Real devs' wins and losses** (`reports/deployers-<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
+6. **Real devs' wins and losses** (`reports/deployers/<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
    (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
    Check its **Data quality** section first: the formula check must show 0 above 0 where closes are recorded (older txs: the largest gap no more than ~0.003 SOL,
    the rent of a few closed accounts), and unresolved launches should be few (33 of 13,018 on 2026-12-01). Open launches are not losses.
    Then the **Plain SOL: dev buy size and bundles** table: the real win rate by buy size with and without co-buyers in the create tx (a bundle).
    Compare it with the like-for-like simulation (step 4b): where they disagree, the facts win; quote the no-co-buyers rate as the achievable-side number.
-   Then **launch rules** (`reports/launch-rules-<new>.md`, facts): which rules held on the later half (and for deployers not seen in the earlier half).
+   Then **launch rules** (`reports/launch-rules/<new>.md`, facts): which rules held on the later half (and for deployers not seen in the earlier half).
    Only out-of-sample rates count; a rule that holds across several reports counts more than one that tops one report.
-7. **Early buyers** (`reports/early-<new>.md`, on-chain facts; only if `data/early` exists: `npm run early-buyers` is run by the owner's decision, never by you
+7. **Early buyers** (`reports/early/<new>.md`, on-chain facts; only if `data/early` exists: `npm run early-buyers` is run by the owner's decision, never by you
    on full runs): check Coverage first (coins covered for fewer seconds than the window, share of early SOL whose buyers were checked). Then: the share of
    early buying that is linked, the real devs' win rate for launches with **no linked early buyer** (the number closest to what we could achieve) and by
    unlinked buying, the bundles' whole result vs the dev wallets' alone, and repeat early buyers across unrelated deployers (likely bots that would buy

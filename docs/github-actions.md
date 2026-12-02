@@ -124,7 +124,7 @@ A second, separate workflow turns each run into on-chain facts about the real de
    Failed signatures are fetched only when a check finds ≤ 25 for a coin; bots can send thousands to a pumping coin's dev account, which are only counted.
 4. **Saving:** `npm run push-data` (as `github-actions[bot]`) writes `ledgers/<run id>.json.gz` to the `data` branch, merged per coin with the copy already there
    (the most recently checked coin wins), and retries on a moved branch. Runs and ledgers never conflict: they are different files.
-5. **Getting them:** `npm run fetch-data` copies them to `data/ledgers/`; `npm run deployers` (or `npm run refresh`) builds `reports/deployers-<ts>.md`.
+5. **Getting them:** `npm run fetch-data` copies them to `data/ledgers/`; `npm run deployers` (or `npm run refresh`) builds `reports/deployers/<ts>.md`.
 
 ## 7. The early-buyers workflow (`.github/workflows/early-buyers.yml`): who bought in the first seconds
 Manual only (**Actions → early-buyers → Run workflow**), because it is RPC-heavy: roughly 30 requests for a quiet coin and 300–600 for a busy one.

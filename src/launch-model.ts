@@ -5,11 +5,11 @@
 // fitted on the earlier `--train` share of launches (by create time) and scored on the rest: log-loss and Brier against the base rate, AUC, a
 // calibration table, and against the one rule that held (round dev buy > 2 SOL). Then the model's P(win) for candidate launch plans.
 // Facts in, an estimate out: every P(win) here is a model estimate from other people's launches (their own selling), labelled so. Writes
-// reports/launch-model-<IST ts>.md.
-import { mkdirSync, writeFileSync } from "node:fs";
+// reports/launch-model/<IST ts>.md.
 import { parseArgs } from "node:util";
 import { closed, type FullLaunch, loadLaunches } from "./launches";
-import { istStamp, istTime } from "./time";
+import { istTime } from "./time";
+import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, train: { type: "string", default: "0.7" }, l2: { type: "string", default: "1" },
@@ -128,6 +128,5 @@ for (const x of [1, 2, 2.5, 2.96, 3, 3.2, 4, 4.5, 5]) {
 }
 
 if (!a["no-report"]) {
-  const ts = istStamp();
-  mkdirSync("reports", { recursive: true }); writeFileSync(`reports/launch-model-${ts}.md`, out.join("\n") + "\n"); console.error(`→ reports/launch-model-${ts}.md`);
+  console.error(`→ ${writeReport("launch-model", out)}`);
 }

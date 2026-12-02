@@ -32,8 +32,8 @@ and the recorded market still contains other traders' reaction to the *original*
 | `secDeadline(sec)` | Sell everything `sec` seconds after the create (a cap for bag-relative plans) |
 
 ## Families (344 strategies)
-Best mean SOL back per 1 SOL with a 1 SOL dev buy (simulation): on 6 runs (7,866 coins, `reports/20261202-0413.md`, 2026-12-02) and on 4 runs (4,548 coins,
-`reports/20261130-1949.md`). The top plans are within ~0.01 of each other and their 90% intervals overlap, so this is not a ranking: see FINDINGS.md for the
+Best mean SOL back per 1 SOL with a 1 SOL dev buy (simulation): on 6 runs (7,866 coins, `reports/backtest/20261202-0413.md`, 2026-12-02) and on 4 runs (4,548 coins,
+`reports/backtest/20261130-1949.md`). The top plans are within ~0.01 of each other and their 90% intervals overlap, so this is not a ranking: see FINDINGS.md for the
 out-of-sample checks. (The 806-coin leader of 2026-11-29, trail arm 20% drop 5pt at 1.331, was overfit: 1.204 on 4 runs.)
 **Best by P(profit)** (the goal metric) on 6 runs, since 2026-12-02 the bag-relative `mkt-all-at +2pt`: 39.5% (out of sample 39.2%) with a 1 SOL buy;
 **87.2%** (out of sample 87.8%, #1) like for like on 2–5 SOL dev buys (was `ladder 15%/20%/25%` 77.8%); 73.4% on > 5 SOL buys. Thin margins and very

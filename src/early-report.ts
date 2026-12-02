@@ -1,14 +1,15 @@
 // `npm run early-report`: who the early buyers are, and what that means for the real devs' wins (on-chain facts, offline, deterministic).
 //   npm run early-report -- [early files/dirs] [--ledgers data/ledgers]… [--no-report]
 // Default input: data/early (from `npm run early-buyers`, or the data branch via `npm run fetch-data`). Ledgers add each coin's real outcome.
-// Writes reports/early-<IST ts>.md. Labels come from early-core.ts `labelBuyers`; nothing is estimated or simulated here.
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+// Writes reports/early/<IST ts>.md. Labels come from early-core.ts `labelBuyers`; nothing is estimated or simulated here.
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type EarlyCoin, type EarlyFile, LABELS, LINKED, type Label, labelBuyers, othersBuying, operatorWallets } from "./early-core";
 import { type Launch, type LedgerFile, summarize } from "./ledger-core";
 import { readJson } from "./runs";
-import { istStamp, istTime } from "./time";
+import { istTime } from "./time";
+import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   ledgers: { type: "string", multiple: true, default: ["data/ledgers"] }, "no-report": { type: "boolean", default: false },
@@ -219,8 +220,5 @@ log(); log(`Checked unlinked buyers: ${checked.length}; **fresh wallets** (< 5 t
   + ` ${pc(fresh.reduce((s, x) => s + x.sol, 0) / Math.max(1, checked.reduce((s, x) => s + x.sol, 0)))} of their SOL. A fresh wallet buying in the first seconds is typical of a bundle wallet.`);
 
 if (!a["no-report"]) {
-  const ts = istStamp();
-  mkdirSync("reports", { recursive: true });
-  writeFileSync(`reports/early-${ts}.md`, out.join("\n") + "\n");
-  console.error(`→ reports/early-${ts}.md`);
+  console.error(`→ ${writeReport("early", out)}`);
 }

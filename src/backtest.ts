@@ -4,9 +4,9 @@
 // --fill-delay N: every sell is filled at the price of the poll N later (execution time; default 0 = at the poll that decided it).
 // --dev-buy real: "like for like": our dev buys exactly what each coin's real dev bought in the create tx (same tokens, same SOL + fees), so the replaced
 // bag equals the real one and other traders' recorded trading stays consistent with the bag they saw. Results are per 1 SOL spent. Coins without a dev buy are skipped.
-// Default input: ./data (fetch with `npm run fetch-data`). Writes reports/<IST timestamp>.md.
+// Default input: ./data (fetch with `npm run fetch-data`). Writes reports/backtest/<IST timestamp>.md.
 import { parseArgs } from "node:util";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { Curve } from "./curve";
@@ -14,7 +14,8 @@ import { creatorFeeLowerBound, pollTicks, replay } from "./engine";
 import { allStrategies, FAMILIES } from "./strategies";
 import type { CoinRecord, RunFile, Sample } from "./types";
 import { type Features, computeFeatures, toolOf } from "./features";
-import { istStamp, istTime } from "./time";
+import { istTime } from "./time";
+import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   "dev-buy": { type: "string", default: "1" }, "min-dev-sol": { type: "string", default: "0" }, "max-dev-sol": { type: "string" }, "max-lag": { type: "string", default: "30" },
@@ -256,10 +257,6 @@ if (items.length >= 40) {
 } else { log(); log(`(Out-of-sample check needs ≥40 coins; have ${items.length}.)`); }
 
 if (!a["no-report"]) {
-  mkdirSync("reports", { recursive: true });
   // Like-for-like reports get a "-real" suffix; a second report in the same minute gets "-2", "-3", … instead of overwriting the first.
-  const base = `reports/${istStamp()}${REAL ? "-real" : ""}`;
-  let p = `${base}.md`; for (let k = 2; existsSync(p); k++) p = `${base}-${k}.md`;
-  writeFileSync(p, out.join("\n") + "\n");
-  console.log(`\nreport → ${p}`);
+  console.log(`\nreport → ${writeReport("backtest", out, REAL ? "-real" : "")}`);
 }

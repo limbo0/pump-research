@@ -16,7 +16,7 @@ All numbers here are **simulation** (`backtest`), except where marked. "Incl. cr
 
 **Sell timing alone can't reach the goal** (confirmed on 5.6× the data). The launch side decides it. The strongest lead so far is *what size of dev buy* to make
 (next section), now checked against **on-chain facts** ("Real devs: wins and losses"). 2026-12-02 05:00 UTC: 6 runs, **6 ledgers (21,880 launches**,
-`reports/deployers-20261202-0458.md`); 2026-12-02 04:43 (5 ledgers, 17,003) in brackets, superseded:
+`reports/deployers/20261202-0458.md`); 2026-12-02 04:43 (5 ledgers, 17,003) in brackets, superseded:
 
 | plain SOL, real dev buy 2–5 SOL (closed launches) | simulation (ladder 15%/20%/25%) | simulation (bag-relative `mkt-all-at +2pt`, new) | real devs (facts) |
 |---|---|---|---|
@@ -32,14 +32,14 @@ So a 2–5 SOL dev buy wins about **2 in 3 to 3 in 4** for devs like us: real, b
 
 ## Round dev buys, like for like (simulation, 2026-12-02 07:15) `backtest`
 `npm run backtest -- --dev-buy real --min-dev-sol 2 --max-dev-sol 5 --amount round|other [--fill-delay 1]` on the 6 full runs (the launch-rules finding, in the
-simulation). Reports: `reports/20261202-0711-real-round-delay0.md`, `-delay1.md`, `-real-other-delay0.md`, `-delay1.md`.
+simulation). Reports: `reports/backtest/20261202-0711-real-round-delay0.md`, `-delay1.md`, `-real-other-delay0.md`, `-delay1.md`.
 
 | 2–5 SOL like for like (P(profit), simulation) | round (x.00 SOL), 424 coins | other amounts, 819 coins |
 |---|---|---|
 | best plan, filled at the poll that decided it | `mkt-all-at +2pt` **89.4%** (87–92%) | `mkt-all-at +2pt` 86.1% (84–88%) |
 | best plan, every sell filled one poll (~15 s) later | `sell-immediately` **87.5%** (85–90%) | `sell-immediately` 82.3% (80–84%) |
 | that plan out of sample (ranked on the earlier half, scored on the later) | 92.0% (88–95%) | 80.7% (77–84%) |
-| real devs, same split (facts, `reports/launch-rules-20261202-0708.md`) | 86.5% | 72.8% |
+| real devs, same split (facts, `reports/launch-rules/20261202-0708.md`) | 86.5% | 72.8% |
 
 The simulation agrees in direction (round better by ~3–5 points); the facts show a larger gap (14 points), likely because the real devs of odd amounts sold
 worse than our plan. Same biases as before: 15 s polls in these runs (the fast lane starts with the 2026-12-02 07:00 run), no reaction to our sells.
@@ -48,7 +48,7 @@ worse than our plan. Same biases as before: 15 s polls in these runs (the fast l
 New families (`src/strategies/basic.ts`): **`mkt-single` / `mkt-ladder`** sell (parts of) the bag when *others'* net buying (`peakMarket`, our bag and the
 original dev's excluded) reaches +x curve points; **`value-ladder`** sells when the whole bag would fetch k× its cost. Unlike the absolute ladders they don't
 depend on the bag size (a > 5 SOL bag starts above 20% progress, where "all-at 15%" fires at the first tick). 43 new plans, 324 in all; old plans' numbers unchanged.
-Reports: `reports/20261202-0500.md` (1 SOL), `-0501-real.md` (2–5 SOL like for like), `-0501-real-2.md` (> 5 SOL like for like). 6 runs, same coins as `-0413`.
+Reports: `reports/backtest/20261202-0500.md` (1 SOL), `-0501-real.md` (2–5 SOL like for like), `-0501-real-2.md` (> 5 SOL like for like). 6 runs, same coins as `-0413`.
 
 | scenario (P(profit), simulation) | previous best | new best | out of sample (rank on earlier half, score on later) |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Reports: `reports/20261202-0500.md` (1 SOL), `-0501-real.md` (2–5 SOL like for
   the price seen at the poll: **filled one poll (~15 s) later, 87.2% → 71.8%** (2–5 SOL), 78.7% → 67.3% (> 5 SOL, coins with samples). A real sell takes ~1–2 s,
   so the truth is in between, and the fast lane (2 s polling, roadmap) is what can measure it. (3) Other traders don't react to our sell in the model.
   (4) The early buyers may be the deployer's bundle wallets (early-buyers run pending): selling into them is not available to us.
-- **Timing, not the condition, does most of the work** (`--fill-delay 1`, `reports/20261202-0508-real-delay1.md`, 2–5 SOL): with every sell one poll late,
+- **Timing, not the condition, does most of the work** (`--fill-delay 1`, `reports/backtest/20261202-0508-real-delay1.md`, 2–5 SOL): with every sell one poll late,
   the best plan is "sell everything at the first poll" (median **9 s** after create; `sell-immediately` delayed by one poll): **84.1% (82–86%)**, out of sample
   84.4%. Sold at the second poll (~24 s): 72.0%. So the simulated edge is "be out within ~10 s", which is what the top real deployers do (first sell 3 s).
   The +2pt condition adds ~3 points on top when the price seen can be hit.
@@ -73,7 +73,7 @@ Reports: `reports/20261202-0500.md` (1 SOL), `-0501-real.md` (2–5 SOL like for
 ## Like for like: copy the real dev's buy size (simulation, 2026-11-30) `backtest`
 Our dev buys exactly what each coin's real dev bought in the create tx (same tokens, same SOL + fees), so the bag we replace is identical and other traders'
 recorded trading stays consistent with the bag they saw (`npm run backtest -- <runs> --dev-buy real [--min-dev-sol 2 --max-dev-sol 5]`).
-Report: `reports/20261130-1948-real.md` (2–5 SOL, 690 coins).
+Report: `reports/backtest/20261130-1948-real.md` (2–5 SOL, 690 coins).
 
 | real dev buy (plain SOL, 4 runs) | coins | best plan by P(profit) | P(profit) | out of sample (train → test, both directions) |
 |---|---|---|---|---|
@@ -180,7 +180,7 @@ What each coin's own dev wallets actually won and lost, from their finalized tra
 Facts only: a launch is a **win/loss** only once the dev holds none of the coin; still holding is **open** (never valued), transfers are **moved**.
 Results exclude creator fees (vault, claimed separately). A **successful deployer** is net positive over ≥ 3 closed launches.
 
-### Six ledgers (2026-12-02 05:00 UTC, `reports/deployers-20261202-0458.md`): 21,880 launches (+ run `20261201-2153`)
+### Six ledgers (2026-12-02 05:00 UTC, `reports/deployers/20261202-0458.md`): 21,880 launches (+ run `20261201-2153`)
 The new run's ledger is ~3 h after its last coins, so many of its launches are still **open** (plain SOL: 951 open of 6,953, vs 626 of 5,341 before).
 Data quality: formula check 0 above 0 where closes are recorded (8,260 txs); 53 unresolved. Nothing changed direction:
 
@@ -193,7 +193,7 @@ Data quality: formula check 0 above 0 where closes are recorded (8,260 txs); 53 
 | successful deployers (≥ 3 closed) | 272 of 719 | 340 of 911 (37.3%) |
 | top 10% by net SOL: win rate, first sell, one-sell exits | 82.4%, 3 s, 31% | 80.5%, 3 s, 33% |
 
-### Launch rules scored out of sample (2026-12-02 07:08 UTC, `reports/launch-rules-20261202-0708.md`, 6 ledgers) `ledger`
+### Launch rules scored out of sample (2026-12-02 07:08 UTC, `reports/launch-rules/20261202-0708.md`, 6 ledgers) `ledger`
 `npm run launch-rules`: rules of one or two choices made **before** launching (dev buy size bands, a round amount, launching again within an hour, a ticker
 used in the last hour, hour, name features), chosen on the earlier half of closed plain SOL launches without co-buyers in the create tx (2,448, up to
 2026-11-30 12:52 UTC) and scored on the later half (2,448). Outcomes are the real devs' own (their selling, not ours). 1,905 distinct rules tried.
@@ -212,11 +212,11 @@ used in the last hour, hour, name features), chosen on the earlier half of close
   it won 98.1% vs 91.8%; without it both ~52–56%. So the round amount mostly raises the chance of the fast buyers coming. A guess, not a fact yet: snipers
   filter on round dev buys, or round amounts mark UI launches that bots follow. The early-buyers data (bots registry) can test it.
 - Bundled launches (172) are left out: their co-buyers signed the create, so the dev wallet's result leaves out the operator's other wallets.
-- **A second condition on top of round 2–5 SOL** (`--within round-2-5`, `reports/launch-rules-20261202-0845.md`, 289 launches, base 86.5%): nothing clearly better out of sample. Best
+- **A second condition on top of round 2–5 SOL** (`--within round-2-5`, `reports/launch-rules/20261202-0845.md`, 289 launches, base 86.5%): nothing clearly better out of sample. Best
   later-half candidates: ticker derived from the name 88.3% (120), dev buy 2.5–4 SOL (i.e. 3.00 or 4.00) with a metadata URI 91.2% (91; new deployers 92.6%
   of 54). Within noise of the base; recheck as ledgers grow. The top 10 picked on the earlier half averaged 92.9% there and 89.3% later.
 
-### Launch model: P(win | launch choices) (2026-12-02 10:28 UTC, `reports/launch-model-20261202-1028.md`) `ledger` *estimate*
+### Launch model: P(win | launch choices) (2026-12-02 10:28 UTC, `reports/launch-model/20261202-1028.md`) `ledger` *estimate*
 Logistic regression (L2) on 4,896 closed plain SOL launches without co-buyers; fitted on the earlier 70% (to 2026-12-01 05:30 UTC), scored on the later 1,469:
 
 | predictor, later launches | log-loss | Brier | AUC |
@@ -250,7 +250,7 @@ Each deployer's first coin in our data only (plain SOL, no co-buyers in the crea
   deployers (none above 7% of those coins), so it isn't one operator either.
 - Who buys (bots that would buy ours, or hidden bundles) is the early-buyers question; the next step after it: a bot registry with their entries, exits and P&L.
 
-### What successful deployers do (2026-12-02, `reports/deployers-20261202-0443.md`, 5 ledgers)
+### What successful deployers do (2026-12-02, `reports/deployers/20261202-0443.md`, 5 ledgers)
 Deployers with ≥ 3 closed launches (all coin types), compared as groups (facts; correlations, not causes). The distilled version lives in `docs/playbook.md`.
 
 | | successful (net > 0) | not successful (net ≤ 0) | top 10% by net SOL |
@@ -269,7 +269,7 @@ Deployers with ≥ 3 closed launches (all coin types), compared as groups (facts
   migrated to the PumpSwap AMM at once, then sold there in 25–71 pieces: +615, +1,380, +1,434 SOL. Exact balances of clean txs; outside our
   sell-before-migration scenario, and it needs ~85 SOL per launch.
 
-### First full ledgers (2026-12-01, `reports/deployers-20261130-2210.md`): 13,018 launches of the 4 full runs
+### First full ledgers (2026-12-01, `reports/deployers/20261130-2210.md`): 13,018 launches of the 4 full runs
 Ledger workflow run of 2026-11-30 17:05–22:01 UTC (Helius, 146,111 RPC calls, ~11 per coin): 9,411 closed launches (3,838 wins, 5,573 losses), 766 open, 209 moved,
 611 no trade, 33 unresolved, 1,988 skipped (other quote). Win rate of closed launches: plain SOL **36.7%**, Mayhem 40.4%, holder reward 52.9%.
 Winners bought more (median 0.76 vs 0.15 SOL) and sold sooner (first sell 9 s vs 36 s; flat by 13 s vs 43 s).
@@ -338,7 +338,7 @@ the full 2–5 SOL run is next (cost estimate first). Facts established while bu
   the bundle wallets lost (e.g. −1.50, −0.47, −0.13 SOL on this coin). In the 2 bundled test coins: dev wallets +4.47 SOL in total (2 wins), the whole
   bundle +2.70 SOL (1 win, 1 loss). This is why a bundled dev's "win" can't be copied, and why the report also counts the bundle's own wallets.
 
-### Full 2–5 SOL run (2026-12-02 08:20 UTC, `reports/early-20261202-0842.md`): 1,183 coins, 935 closed launches
+### Full 2–5 SOL run (2026-12-02 08:20 UTC, `reports/early/20261202-0842.md`): 1,183 coins, 935 closed launches
 GitHub run 46808057895 (04:11–08:10 UTC, 361,004 requests over Helius, Alchemy and Chainstack; 10 coins skipped: > 20,000 curve txs; 105 capped at 600
 txs, covered a median 9 s). **Who the fast buyers are, answered:**
 
@@ -359,12 +359,12 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
 - **Round amounts, again:** no linked buyer, 2–5 SOL: round (x.00) **85.6%** (270) vs other amounts **67.2%** (314). Round launches drew ≥ 10 pts of unlinked
   fast buying 56% of the time vs 36%; with it both win ~95%. The round effect works through the fast buyers.
 - **Bots buy almost everything, and mostly lose:** wallets that buy early across ≥ 3 coins of ≥ 3 deployers (operators left out) entered 90% of these
-  coins, round or not; on 2,567 settled (bot, coin) pairs (`reports/bots-20261202-0842.md`, 4,292 of 14,514 pairs fetched so far) they won 35.7%,
+  coins, round or not; on 2,567 settled (bot, coin) pairs (`reports/bots/20261202-0842.md`, 4,292 of 14,514 pairs fetched so far) they won 35.7%,
   median return −3%, median hold **11 s**, one sell. They are the dev's exit liquidity in the first seconds. So it is not *whether*
   bots come but how much they buy that differs. Bundles, whole result (dev + linked wallets, 210 settled): 85.2% vs dev wallets alone 88.1%.
 - Next: the rest of the bot pairs and the 0.5–2 SOL control sample (do these bots also enter smaller dev buys? the trigger threshold).
 
-### Control sample and the trigger (2026-12-02 09:20 UTC, `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`) `early`
+### Control sample and the trigger (2026-12-02 09:20 UTC, `reports/early/20261202-0918.md`, `reports/bots/20261202-0918.md`) `early`
 300 coins at 0.5–2 SOL (Helius path: 29 requests per coin, was 305) + 7,527 more bot pairs (5,330 settled). Facts, no linked early buyer:
 
 | real dev buy | coins | others' unlinked buying in 15 s, median | ≥ 10 pts | real win (closed) |
@@ -389,7 +389,7 @@ txs, covered a median 9 s). **Who the fast buyers are, answered:**
   By number of sells: one sell 58%, 2–3 sells 91%, 4+ 98% (a consequence as much as a choice: more sells happen when buyers keep coming).
   Read: be out, at least in part, within ~5–10 s, while the bots (median hold 11 s) are still buying.
 
-### Which trigger, and the loss case (2026-12-02 22:12 IST, `reports/plan-20261202-2212.md`, same data as 20:50) `early` `ledger`
+### Which trigger, and the loss case (2026-12-02 22:12 IST, `reports/plan/20261202-2212.md`, same data as 20:50) `early` `ledger`
 Every trigger (+1…+10 pts of unlinked buying × within 2…15 s) scored on the same 324 Axiom round 2–5 SOL coins, chosen on the earlier half, scored on the
 later half (estimates from two facts each). **The spec's +3 pts within 5 s stays:** 95.4% on the later half; the earlier-half pick (+3 within 15 s, 97.5%)
 scored 95.0% later (selection bias 2.5 pts). +1 to +3 pts are flat (94–95% later, overlapping), +4 and up lose 2–3 pts, +10 loses ~10.
@@ -399,12 +399,12 @@ sell then; waiting doesn't bring the buyers. The playbook's "~−3%" is the loss
 Note: the "deployer's first coin" row moved 90.2% (35) → 92.1% (42) between 20:50 and 22:12 on the same early files and ledgers: it counts a deployer's
 earlier coins in the local run files, and the owner's local `data/` held extra files (a smoke run) that a fresh checkout doesn't.
 
-### Refresh 2026-12-02 20:50 IST: the 13:54 IST run's ledger and early buyers added (`reports/plan-20261202-2050.md`) `ledger` `early`
+### Refresh 2026-12-02 20:50 IST: the 13:54 IST run's ledger and early buyers added (`reports/plan/20261202-2050.md`) `ledger` `early`
 7 ledgers, 1,632 early coins, 324 coins of the spec. **The plan holds:** buying comes 96.7% (307), plan followers won 99.6% (230 of 231), estimate 96.3%;
 later half 95.4% / 100% (113 of 113); 2026-12-02 (IST) 95.0% / 100% (105). A deployer's first coin 90.2% (35). Top launch rule out of sample:
-"3.5–5 SOL + Axiom" 92.9% of later launches (113), 90.2% for new deployers (`reports/launch-rules-20261202-2050.md`). Model AUC 0.874.
+"3.5–5 SOL + Axiom" 92.9% of later launches (113), 90.2% for new deployers (`reports/launch-rules/20261202-2050.md`). Model AUC 0.874.
 
-### The launch tool: Axiom launches win, the pump.fun site's don't (2026-12-02 19:57 IST, `reports/launch-rules-20261202-1957.md`, `reports/launch-model-20261202-1955.md`) `ledger` `early`
+### The launch tool: Axiom launches win, the pump.fun site's don't (2026-12-02 19:57 IST, `reports/launch-rules/20261202-1957.md`, `reports/launch-model/20261202-1955.md`) `ledger` `early`
 Facts. The metadata URI's host tells which tool launched a coin (recorded since 2026-11-29 15:02 UTC): `j7m.io` = **Axiom** (its JSON's images sit on
 Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins), `meta.uxento.io` = Uxento. Closed 2–5 SOL launches, no co-buyers:
 
@@ -431,14 +431,14 @@ Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins),
   (133), plan followers won 101 of 102; **later half 95.3% (129), plan followers won 94 of 94**. It holds on the later half.
 - **Simulation of the spec** (`--tool "Axiom (j7m.io)" --amount round --launch-cost 0.02`, the fast-lane run): the 21 Axiom round 2–5 SOL coins seen within
   30 s win 100% at +2, +3 and +5 pts, also filled one poll (~2 s) late; mean 1.26 per SOL. Agrees with the facts; too few coins to rank triggers.
-- **A new deployer gets less (the caveat for us)** (`reports/plan-20261202-2008.md`): 88% of Axiom round launches come from deployers with earlier coins;
+- **A new deployer gets less (the caveat for us)** (`reports/plan/20261202-2008.md`): 88% of Axiom round launches come from deployers with earlier coins;
   they: buying 97.2% (252), plan followers 100% (192), estimate 97.2%. **A deployer's first coin in our data** (closest to ours): buying 93.9% (33),
   plan followers 95.2% (20 of 21), **estimate ≈ 90%** (wide: 33 coins). Serial launchers may have followers or tooling a first launch lacks.
 - **All at once or in parts after the trigger** (Axiom round, sold into ≥ 3 pts within 5 s): one sell 100% (27), mean +43.6%; 2+ sells 99.5% (186),
   mean +49.9%. Same win rate; selling the rest in parts after the first sell earned a little more on average.
-- **By preset** (`reports/plan-20261202-2007.md`): 3.00 SOL buying comes 95.6% (159), plan followers won 99.2% (120), estimate 94.8%; **5.00 SOL 97.9% (95), 100% (74),
+- **By preset** (`reports/plan/20261202-2007.md`): 3.00 SOL buying comes 95.6% (159), plan followers won 99.2% (120), estimate 94.8%; **5.00 SOL 97.9% (95), 100% (74),
   97.9%**, mean +51.5%; 4.00 SOL 100% (31), 100% (19). 5.00 looks slightly better; the intervals overlap.
-- **The bots' side (equilibrium check, facts, `reports/bots-20261202-2006.md`):** bots' total return on Axiom round 2–5 SOL coins **+0.2%** (3,335 settled
+- **The bots' side (equilibrium check, facts, `reports/bots/20261202-2006.md`):** bots' total return on Axiom round 2–5 SOL coins **+0.2%** (3,335 settled
   pairs: break even, no pressure to stop buying them), on Axiom other amounts −8.8% (394), other tools round +5.5% (253), other tools other amounts −1.4%.
   The spec rides an equilibrium the bots have no reason to leave; watch this row with each bots report.
 - **Stable and not an hour effect:** Axiom round launches won 91% / 96% / 91% on 2026-11-30 / 12-01 / 12-02 (IST days; 122 / 49 / 129), and 88–100% in
@@ -447,7 +447,7 @@ Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins),
 - **For our launches:** `token-launch` uploads its own metadata (Pinata/pump.fun IPFS), so its coins would look like the pump.fun-site row (~60%), not
   Axiom's. Launching from Axiom is the owner's choice (docs/owner-needs.md). Imitating Axiom's metadata from another tool is out (it would mislead buyers).
 
-### Selling into buying: the condition that decides a fast sell (2026-12-02 19:35 IST, `reports/early-20261202-1934.md`) `early` `ledger`
+### Selling into buying: the condition that decides a fast sell (2026-12-02 19:35 IST, `reports/early/20261202-1934.md`) `early` `ledger`
 Facts. Closed launches with one dev buy and no co-buyers in the create tx whose dev first sold inside the early window (856, all early files, 0.5–5 SOL).
 "Net buying" = every other wallet's Pump buys minus sells before the dev's first sell, in chain order, in curve points (+2 pts ≈ 0.54 SOL of others'
 buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
@@ -463,7 +463,7 @@ buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
 - **≥ 2 pts and the first sell within 5 s: 97.4% (609); selling everything in one sell there: 97.9% (144).** The simulation's rule holds in facts.
   Robust to bundles: on launches with **no linked early buyer at all** (operators' own wallets can't be the "others") the same rule won **97.3%**
   (451; 2–5 SOL 97.4% of 385), ≥ 10 pts 99.8% (440), below 2 pts 0–5%.
-- **Does the buying come?** (`reports/early-20261202-1937.md`, unlinked wallets only: a launch without a bundle has no linked buyers) net buying reaching +2 pts
+- **Does the buying come?** (`reports/early/20261202-1937.md`, unlinked wallets only: a launch without a bundle has no linked buyers) net buying reaching +2 pts
   within 10 s: **exactly 3.00 SOL 94.8%** (172), 4.00 94.7% (38), 5.00 90.8% (119), round 2–5 SOL 93.4% (332), 2.90–2.99 SOL 74.4% (86), other
   2–5 SOL amounts 61.4% (788: their early buying is mostly the operators' own wallets), 0.5–2 SOL 68.2%.
 - **Why buying doesn't come (round 2–5 SOL, facts, scratch analysis 19:45 IST):** not crowding: reach +2 pts 92.4% with no other round ≥ 2 SOL launch
@@ -483,7 +483,7 @@ buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
   the report's data quality: 359 SOL on 1,957 launches). On the same data: all closed plain SOL 36.1% → **38.0%** (114 losses became wins, 1 the other
   way); 2–5 SOL without co-buyers 78.1% → 78.6%. Earlier real-dev numbers were slightly low; the reports from 19:30 IST on include the fix.
 
-### The game with every bot pair (2026-12-02 17:05 IST, `reports/bots-20261202-1702.md`) `early` `ledger`
+### The game with every bot pair (2026-12-02 17:05 IST, `reports/bots/20261202-1702.md`) `early` `ledger`
 All bot pairs fetched now (14,657 of 14,659; 13,658 settled; the bots-only run 46844145943). Times from here on are IST (owner, 2026-12-02). Facts.
 
 | dev's first sell, relative to its bots' first sells | launches | real win rate | result per SOL spent |
@@ -501,7 +501,7 @@ All bot pairs fetched now (14,657 of 14,659; 13,658 settled; the bots-only run 4
   round lost), 11-30 90.5% vs 63.5% (116 / 137), 12-01 80.6% vs 70.2% (62 / 47), 12-02 89.1% vs 68.9% (64 / 90). Round wins on 3 of 4 days; the UTC-day
   split hid the first day's reversal. Not drift (the reversal is the oldest day), but the edge is not on every day: keep watching it per day.
 
-### The game: exit race, bots' payoff, drift (2026-12-02 10:25 UTC, `reports/bots-20261202-1023.md`; superseded 17:05 IST above) `early` `ledger`
+### The game: exit race, bots' payoff, drift (2026-12-02 10:25 UTC, `reports/bots/20261202-1023.md`; superseded 17:05 IST above) `early` `ledger`
 Closed launches with no linked early buyer; bot pairs settled so far (2,774 first sells in 431 launches with ≥ 2 settled bots). Facts; the dev's sell
 time is its own choice made while watching the coin, so these are associations, not a controlled test.
 
@@ -524,7 +524,7 @@ time is its own choice made while watching the coin, so these are associations, 
   every bots report.
 
 ## Backtest results (simulation)
-### Fast lane: selling ~2 s after the trigger (2026-12-02 19:05 IST, `reports/20261202-1903-real.md`, `-1904-real.md`) `backtest`
+### Fast lane: selling ~2 s after the trigger (2026-12-02 19:05 IST, `reports/backtest/20261202-1903-real.md`, `-1904-real.md`) `backtest`
 First run with 2 s samples for coins under 2 min old (`runs/20261202-0824`, 13:54–18:54 IST, 0 websocket gaps, 23 reconnects with another endpoint
 always up). 2–5 SOL plain coins: 162 (34 round). The first price change is now seen at a median **2 s** after the create (previous run: 9 s).
 **Paired test (simulation):** the same 162 coins, once as recorded (2 s) and once resampled to 15 s polls, so only the reaction time differs:
@@ -540,20 +540,20 @@ always up). 2–5 SOL plain coins: 162 (34 round). The first price change is now
   one-poll-late fill costs 3 points instead of 13. This matches the facts (round devs whose first sell came within 5 s won 88–95%).
 - **Not proven yet:** one 5-hour run (13:54–18:54 IST), 162 coins; round 34 (too few to separate round from other here: other amounts 89.8% late);
   the model still assumes nobody reacts to our sell. Each new fast-lane run adds ~160 coins; rerun with all fast-lane runs as they come.
-- 1 SOL on all 7 runs (8,752 plain coins, `reports/20261202-1900.md`): best `mkt-all-at +2pt` 40.6% (out of sample 41.9%): unchanged, size still the lever.
+- 1 SOL on all 7 runs (8,752 plain coins, `reports/backtest/20261202-1900.md`): best `mkt-all-at +2pt` 40.6% (out of sample 41.9%): unchanged, size still the lever.
 - **Seconds plans (game plan 5, 19:25 IST; engine now replays every poll of fast-lane runs, not only stored changes):** on the same 162 coins
   fixed-time slices (sell at 3 s, 5 s, 3/6/10 s, 2/5/10/15 s, …) win **86–88%**; `mkt-all-at +2pt` with a cap (sell the rest at 10 / 20 / 30 s) 90–93%;
   partial `mkt-ladder +2/+4/+6pt` 91%; `mkt-all-at +2pt` uncapped **95.1%** (93.2% filled one poll ≈ 2 s late). Others' buying reaches +2 pts in
   154 of 162 coins, at a median **2 s** after the create (90th pct 7 s); the 8 that never got there were all non-round amounts. Best response so far:
   **trigger on others' buying, sell everything at once, as fast as possible; no clock.** In practice that is "sell within ~2–3 s of the first buys".
 
-### Six runs (2026-12-02, `reports/20261202-0413.md`, like for like `reports/20261202-0414-real.md`) `backtest`
+### Six runs (2026-12-02, `reports/backtest/20261202-0413.md`, like for like `reports/backtest/20261202-0414-real.md`) `backtest`
 Added `runs/20261201-0443` (3,971 coins of every type) and `-2153` (6,962, the most so far: ~23 creates/min at 22–03 UTC), both recorded with the 3-endpoint
 pool (0 websocket gaps; the second had 1 reconnect that cost nothing, since the other endpoints' websockets stayed up). Plain SOL coins: 7,866.
 Nothing moved: best 1 SOL plan 31.4% (out of sample 31.3%), others ≥ bag 34.2%; like for like 2–5 SOL ladder 15%/20%/25% 77.8%, out of sample 76.2%, #1.
-Real devs (facts, `reports/deployers-20261202-0443.md`, 5 ledgers; the 21:53 run's ledger was still being fetched): 2–5 SOL 82.1%, without co-buyers 78.3%.
+Real devs (facts, `reports/deployers/20261202-0443.md`, 5 ledgers; the 21:53 run's ledger was still being fetched): 2–5 SOL 82.1%, without co-buyers 78.3%.
 
-### Four runs (2026-11-30, `reports/20261130-1949.md`): 4,548 plain SOL coins from `runs/20261129-0540`, `-1846`, `20261130-0224`, `-1205`, 1 SOL dev buy `backtest`
+### Four runs (2026-11-30, `reports/backtest/20261130-1949.md`): 4,548 plain SOL coins from `runs/20261129-0540`, `-1846`, `20261130-0224`, `-1205`, 1 SOL dev buy `backtest`
 Coverage: 00–24 UTC except 08–12 (158 coins). The 1205 run had 2 ws gaps (12 s in all); all runs healthy.
 
 | run | coins | others ≥ bag | all-at 10% mean / P(profit)* | trail arm 20% drop 5pt mean | hindsight ceiling* |
@@ -572,9 +572,9 @@ Coverage: 00–24 UTC except 08–12 (158 coins). The 1205 run had 2 ws gaps (12
   (ladder 30%/50%/70% + trail arm 10% drop 5pt: rank 2), others fall (ranks 48–150).
 - The backtest now also ranks by **P(profit)** (the goal metric) with its own out-of-sample check, since the mean leaders win only 19–24% of the time.
 
-### First backtest (2026-11-29, `reports/20261129-1345.md`): 806 coins from `runs/20261129-0540`, 1 SOL dev buy, 281 strategies `backtest`
+### First backtest (2026-11-29, `reports/backtest/20261129-1345.md`): 806 coins from `runs/20261129-0540`, 1 SOL dev buy, 281 strategies `backtest`
 SOL back per 1 SOL dev buy, creator fees excluded. The two 10-minute test runs (0510, 0526) are left out: they followed each coin for only 5 minutes.
-Run with both of them included (`reports/20261129-1344.md`, 863 coins), the results are the same within 0.01.
+Run with both of them included (`reports/backtest/20261129-1344.md`, 863 coins), the results are the same within 0.01.
 
 | strategy | mean (90% CI) | median | P(profit) | 90th pct | out-of-sample rank* |
 |---|---|---|---|---|---|

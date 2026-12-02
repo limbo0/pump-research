@@ -26,26 +26,26 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 - `src/curve.ts` matches the SDK exactly (`npm run curve`: 5 buys, 196 sells).
 - GitHub Actions verified end to end (2026-11-29): a public-RPC run (`runs/20261129-0510`) and a Helius run (`runs/20261129-0526`, host
   `mainnet.helius-rpc.com`, 0 ws reconnects). `SOLANA_RPC_URL` is set as a full URL; the collector accepts https:// or wss:// and derives the other.
-- First full run done: `runs/20261129-0540` (5.0 h, 806 kept coins, 0 ws gaps). First backtest written to FINDINGS.md (`reports/20261129-1345.md`).
-- 2026-11-30: 4 full runs (`0540`, `1846`, `20261130-0224`, `-1205`; 4,548 plain SOL coins, 13,468 of every type). Latest reports: `reports/20261130-1949.md` (1 SOL)
-  and `reports/20261130-1948-real.md` (like for like, 2–5 SOL: ~80% P(profit) out of sample, pending "early buyers" in `docs/roadmap.md`).
-  First `ledger` workflow run: 2026-11-30 17:05–22:01 UTC, 146,111 calls, ledgers of all 4 runs on `data` (13,018 launches). Real-dev report: `reports/deployers-20261130-2210.md`
+- First full run done: `runs/20261129-0540` (5.0 h, 806 kept coins, 0 ws gaps). First backtest written to FINDINGS.md (`reports/backtest/20261129-1345.md`).
+- 2026-11-30: 4 full runs (`0540`, `1846`, `20261130-0224`, `-1205`; 4,548 plain SOL coins, 13,468 of every type). Latest reports: `reports/backtest/20261130-1949.md` (1 SOL)
+  and `reports/backtest/20261130-1948-real.md` (like for like, 2–5 SOL: ~80% P(profit) out of sample, pending "early buyers" in `docs/roadmap.md`).
+  First `ledger` workflow run: 2026-11-30 17:05–22:01 UTC, 146,111 calls, ledgers of all 4 runs on `data` (13,018 launches). Real-dev report: `reports/deployers/20261130-2210.md`
   (plain SOL 2–5 SOL devs won 81.0% of closed launches; 76.2% without co-buyers in the create tx; 3–3.5 SOL's 90% is bundles).
-- 2026-12-02: 6 full runs (+ `20261201-0443`, `-2153`: first with the 3-endpoint pool), 7,866 plain SOL coins; reports `reports/20261202-0413.md`,
-  `-0414-real.md`, `deployers-20261202-0443.md` (2–5 SOL real devs 82.1%, 78.3% without co-buyers). Early buyers: full 2–5 SOL run started on GitHub 04:13 UTC.
-- 2026-12-02 05:00: 6 ledgers (21,880 launches; `reports/deployers-20261202-0458.md`: 2–5 SOL real devs 81.0%, 77.8% without co-buyers). Bag-relative sell plans:
-  `mkt-all-at +2pt` 87.2% like for like at 2–5 SOL (simulation; 71.8% if filled one poll later), `reports/20261202-0500.md`, `-0501-real.md`, `-0501-real-2.md` (> 5 SOL).
-  `--fill-delay N` (2026-12-02) fills sells N polls late; with 1, "sell everything at the first poll (~9 s)" wins 84.1% (`reports/20261202-0508-real-delay1.md`).
+- 2026-12-02: 6 full runs (+ `20261201-0443`, `-2153`: first with the 3-endpoint pool), 7,866 plain SOL coins; reports `reports/backtest/20261202-0413.md`,
+  `-0414-real.md`, `deployers/20261202-0443.md` (2–5 SOL real devs 82.1%, 78.3% without co-buyers). Early buyers: full 2–5 SOL run started on GitHub 04:13 UTC.
+- 2026-12-02 05:00: 6 ledgers (21,880 launches; `reports/deployers/20261202-0458.md`: 2–5 SOL real devs 81.0%, 77.8% without co-buyers). Bag-relative sell plans:
+  `mkt-all-at +2pt` 87.2% like for like at 2–5 SOL (simulation; 71.8% if filled one poll later), `reports/backtest/20261202-0500.md`, `-0501-real.md`, `-0501-real-2.md` (> 5 SOL).
+  `--fill-delay N` (2026-12-02) fills sells N polls late; with 1, "sell everything at the first poll (~9 s)" wins 84.1% (`reports/backtest/20261202-0508-real-delay1.md`).
   Scheduled research agent: what each run did is in `docs/log.md`.
-- 2026-12-02 08:20: early-buyers 2–5 SOL done (1,183 coins, `reports/early-20261202-0842.md`): early SOL 6% linked, 18% serial operators (3.46/3.49 SOL series),
-  ~54% no link; no linked buyer: 75.7% wins, round amounts 85.6% vs 67.2%. Bots hold a median 11 s and lose 3% (`reports/bots-20261202-0842.md`).
-- 2026-12-02 07:10: `npm run launch-rules` (`reports/launch-rules-20261202-0708.md`): the only rule that held out of sample: dev buy > 2 SOL in a round amount
+- 2026-12-02 08:20: early-buyers 2–5 SOL done (1,183 coins, `reports/early/20261202-0842.md`): early SOL 6% linked, 18% serial operators (3.46/3.49 SOL series),
+  ~54% no link; no linked buyer: 75.7% wins, round amounts 85.6% vs 67.2%. Bots hold a median 11 s and lose 3% (`reports/bots/20261202-0842.md`).
+- 2026-12-02 07:10: `npm run launch-rules` (`reports/launch-rules/20261202-0708.md`): the only rule that held out of sample: dev buy > 2 SOL in a round amount
   (x.00) 86.8% on the later half (205), 83% for new deployers; round 2–5 SOL launches draw fast buying 72% vs 53%. Simulation (`--amount round`, 1 poll late):
-  "sell immediately" 87.5% for round 2–5 SOL vs 82.3% other amounts (`reports/20261202-0711-real-*-delay1.md`). Collector fast lane (2 s polls, first 2 min).
-- 2026-12-02 19:05 IST: 7 full runs (8,752 plain SOL coins, `reports/20261202-1900.md`). First fast-lane run `runs/20261202-0824`: first change seen at a median 2 s;
-  paired simulation (same 162 coins at 2 s vs resampled 15 s): `mkt-all-at +2pt` 95.1% vs 87.0% like for like at 2–5 SOL (`reports/20261202-1903-real.md`). All bot pairs fetched (`reports/bots-20261202-1702.md`).
+  "sell immediately" 87.5% for round 2–5 SOL vs 82.3% other amounts (`reports/backtest/20261202-0711-real-*-delay1.md`). Collector fast lane (2 s polls, first 2 min).
+- 2026-12-02 19:05 IST: 7 full runs (8,752 plain SOL coins, `reports/backtest/20261202-1900.md`). First fast-lane run `runs/20261202-0824`: first change seen at a median 2 s;
+  paired simulation (same 162 coins at 2 s vs resampled 15 s): `mkt-all-at +2pt` 95.1% vs 87.0% like for like at 2–5 SOL (`reports/backtest/20261202-1903-real.md`). All bot pairs fetched (`reports/bots/20261202-1702.md`).
 - 2026-12-02 22:12 IST: `npm run plan` adds a trigger grid (chosen on the earlier half, scored on the later) and the loss case: +3 pts within 5 s holds (95.4% later half,
-  estimate); where it hadn't come by 5 s it didn't come by 10 s (0 of 10): sell at 5 s (`reports/plan-20261202-2212.md`).
+  estimate); where it hadn't come by 5 s it didn't come by 10 s (0 of 10): sell at 5 s (`reports/plan/20261202-2212.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
@@ -70,21 +70,25 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run refresh [-- --no-fetch]` | After a run: fetch, health-check the full runs, backtest them, build the real-dev report if ledgers exist, name the reports to compare with (`/new-run` builds on it) |
 | `npm run fetch-data` | Copy all run files and ledgers from the `data` branch into `./data`, `./data/ledgers` (SSH, falls back to public HTTPS) |
 | `npm run push-data -- [--dry-run] [--include-unfinished] [--min-collect 30]` | Upload finished local runs (`data/*.json`) to the `data` branch as `runs/local-YYYYMMDD-HHMM.json.gz`, and local ledgers (merged per coin) as `ledgers/<id>.json.gz` |
-| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--tick-until 1800] [--launch-cost 0] [--tool "Axiom (j7m.io)"] [--amount any\|round\|other] [--no-report]` | Backtest (simulation) → `reports/<ts>.md` (`-real.md` for like for like) |
+| `npm run backtest -- [files/dirs] [--dev-buy 1\|real] [--min-dev-sol 0] [--max-dev-sol X] [--max-lag 30] [--top 25] [--seed 1] [--fill-delay 0] [--tick-until 1800] [--launch-cost 0] [--tool "Axiom (j7m.io)"] [--amount any\|round\|other] [--no-report]` | Backtest (simulation) → `reports/backtest/<ts>.md` (`-real.md` for like for like) |
 | `npm run ledger -- [run files] [--since-days 2] [--settle-days 30] [--concurrency N] [--limit N] [--max-minutes M] [--refetch]` | Fetch the real devs' own transactions per coin (RPC with history) → `data/ledgers/<run id>.json` |
-| `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers-<ts>.md` + `data/deployers.json` |
-| `npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]` | Launch choices (dev buy, round amount, …) scored on real devs' closed outcomes: chosen on the earlier half, scored on the later (facts, offline) → `reports/launch-rules-<ts>.md` |
-| `npm run launch-model -- [ledger files/dirs] [--runs data] [--train 0.7] [--l2 1] [--no-report]` | P(win \| launch choices): L2 logistic regression on real devs' closed outcomes, fitted on the earlier 70%, scored on the rest (log-loss, AUC, calibration), P(win) per candidate dev buy (model estimate) → `reports/launch-model-<ts>.md` |
+| `npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]` | Real devs' wins and losses (on-chain facts, offline) → `reports/deployers/<ts>.md` + `data/deployers.json` |
+| `npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]` | Launch choices (dev buy, round amount, …) scored on real devs' closed outcomes: chosen on the earlier half, scored on the later (facts, offline) → `reports/launch-rules/<ts>.md` |
+| `npm run launch-model -- [ledger files/dirs] [--runs data] [--train 0.7] [--l2 1] [--no-report]` | P(win \| launch choices): L2 logistic regression on real devs' closed outcomes, fitted on the earlier 70%, scored on the rest (log-loss, AUC, calibration), P(win) per candidate dev buy (model estimate) → `reports/launch-model/<ts>.md` |
 | `npm run early-buyers -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12] [--min-buy-sol 0.05] [--mint X]… [--max-minutes M] [--estimate] [--no-gtfa]` | Every trade in each coin's first seconds + the big buyers' funding (RPC with history, heavy) → `data/early/<run id>.json` |
-| `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early-<ts>.md` |
-| `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots-<ts>.md` |
+| `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early/<ts>.md` |
+| `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots/<ts>.md` |
 | `npm run metadata -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--concurrency 3] [--limit N]` | Each coin's public metadata JSON (socials, createdOn, image host) via HTTPS, no RPC; IPFS through gateways that answer scripts → `data/meta/metadata.json` (cache, local) |
-| `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"] [--pts 3] [--sec 5] [--no-report]` | The current launch spec scored on facts: does the buying come (unlinked +pts within sec), did devs who sold into it win, the estimate, time split, per IST day (drift) → `reports/plan-<ts>.md` |
+| `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"] [--pts 3] [--sec 5] [--no-report]` | The current launch spec scored on facts: does the buying come (unlinked +pts within sec), did devs who sold into it win, the estimate, time split, per IST day (drift) → `reports/plan/<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run rpc-usage` | Helius/Alchemy plan usage (used, left, cycle end) per endpoint → `data/usage/history.json`; bulk jobs read it and keep a budget (`--no-budget` to skip) |
 | `npm run rpc-check` | Test every configured RPC endpoint (HTTP, transaction history, websocket) and the pool's load sharing; prints hosts only |
 | `npm run typecheck` | `tsc` (`noEmit`; scripts always run through `tsx`, nothing is built) |
 | `npm run check [-- --update]` | Verify everything offline (~1 min): typecheck, guard tests, curve vs SDK, backtest regressions, ledger parser, deployers and early-buyers regressions, RPC pool |
+
+**Reports** (2026-12-02, owner): one folder per type, `reports/<kind>/<IST stamp>[suffix].md` (`plan`, `deployers`, `launch-rules`, `launch-model`, `early`, `bots`, `backtest`),
+written through `writeReport()` in `src/reports.ts`, which also puts a "Report type" line (facts / simulation / estimate) under each title (files only, not stdout).
+`reports/README.md` is the index: what each type answers, what it is based on, reading order. A new report type gets its kind in `REPORT_KINDS` and a row there.
 
 **Before committing, run `npm run check`** (offline, no secrets). It runs (1) `tsc`, (2) the guard hook tests, (3) `curve.ts` vs the SDK on the
 accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest on `test/fixtures/runs/` (259 real coins: every 5th plain coin of

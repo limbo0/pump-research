@@ -1,14 +1,15 @@
 // `npm run deployers`: what real devs won and lost, from the on-chain ledger (offline, deterministic).
 //   npm run deployers -- [ledger files/dirs] [--runs data] [--min-launches 3] [--no-report]
 // Default input: data/ledgers (fetch: `npm run fetch-data`; extend: `npm run ledger`). Run files (--runs, file or dir, repeatable) add
-// each coin's type, name and launch features. Writes reports/deployers-<IST ts>.md and data/deployers.json, both rebuilt from the facts every time.
+// each coin's type, name and launch features. Writes reports/deployers/<IST ts>.md and data/deployers.json, both rebuilt from the facts every time.
 // Facts only: outcomes come from ledger-core.ts `summarize` (balances and Pump event logs); nothing is estimated or simulated here.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Features } from "./features";
 import { FAILED_FETCH_MAX, type Launch, PUMP_PROGRAM, tradeNet } from "./ledger-core";
 import { closed, loadLaunches, wilson as wilsonCI } from "./launches";
-import { istStamp, istTime } from "./time";
+import { istTime } from "./time";
+import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, "min-launches": { type: "string", default: "3" },
@@ -219,10 +220,8 @@ log(`Formula check (clean txs with one dev trade, sent straight to Pump: exact w
 for (const l of launches.filter((x) => x.status === "unresolved").slice(0, 10)) log(`- ${short(l.mint)}: ${l.reason}`);
 
 if (!a["no-report"]) {
-  const ts = istStamp();
-  mkdirSync("reports", { recursive: true });
-  writeFileSync(`reports/deployers-${ts}.md`, out.join("\n") + "\n");
+  const p = writeReport("deployers", out);
   mkdirSync("data", { recursive: true });
   writeFileSync("data/deployers.json", JSON.stringify({ builtAt: new Date().toISOString(), launches: launches.map(({ f, ...l }) => l), deployers: deps }, null, 1));
-  console.error(`→ reports/deployers-${ts}.md, data/deployers.json`);
+  console.error(`→ ${p}, data/deployers.json`);
 }

@@ -2,12 +2,18 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 22:58 IST (the owner's local session, not the scheduled agent)
+- **Reports filed by type** (owner's request): `reports/<type>/<IST time>.md`, with folders `plan`, `deployers`, `launch-rules`, `launch-model`, `early`, `bots`
+  and `backtest`. The existing 67 reports were moved with `git mv` and every link was rewritten. `reports/README.md` is the index: what each type answers,
+  whether it is facts, a simulation or an estimate, and the order to read them in. Each report now has a "Report type" line under its title.
+  `src/reports.ts` holds `writeReport()`; `refresh` finds the new and previous reports per folder.
+
 ## 2026-12-02 22:15 IST (scheduled research agent)
 - **Data:** nothing new since 20:50 IST (same 7 runs, 7 ledgers, 7 early files, bots file). Collect 46894941138 (first 1 s / 5 s lanes) still running,
   ends ~00:30 IST; its ledger follows automatically. No failed workflow runs; no dispatch needed (early-buyers already covered the 0824 run).
   The refresh reproduced the 20:50 reports except the deployer-history rows (fresh checkout lacks the owner's local smoke files; noted in FINDINGS).
 - **Built:** `npm run plan` → trigger grid (+1…+10 pts × 2…15 s; chosen on the earlier half, scored on the later, selection bias shown) and the loss case.
-- **Facts/estimate** (`reports/plan-20261202-2212.md`): spec +3 pts within 5 s 95.4% on the later half (estimate); earlier-half pick +3 within 15 s 97.5% → 95.0%
+- **Facts/estimate** (`reports/plan/20261202-2212.md`): spec +3 pts within 5 s 95.4% on the later half (estimate); earlier-half pick +3 within 15 s 97.5% → 95.0%
   (bias 2.5 pts); +1…+3 flat, ≥ +4 worse. Trigger missed by 5 s: came within 10 s on 0 of 10, those real devs lost a mean 13% (noise-size group, one-sided).
   Spec now: sell at 5 s if the trigger hasn't fired (playbook, owner-needs).
 - **Next:** the 1 s / 5 s run (~00:30 IST) → its ledger → early-buyers on its 2–5 SOL coins (dispatch at the 09:00 IST run if no one has) → plan grid on a 4th day.
@@ -36,11 +42,11 @@ What each run of the scheduled research agent did, newest first. Short and factu
 - Also today 19:35–19:45: does the buying come (94.8% at 3.00 SOL); crowding no effect; 12–14 IST a lead; robustness without linked buyers 97.3%.
 
 ## 2026-12-02 19:35 IST (the owner's local session, not the scheduled agent)
-- **Facts** (`reports/early-20261202-1934.md`, new section "Selling into buying"): win rate by others' net buying before the real dev's first sell:
+- **Facts** (`reports/early/20261202-1934.md`, new section "Selling into buying"): win rate by others' net buying before the real dev's first sell:
   < 0.5 pt 5.8%, 0.5–2 pt 15%, 2–5 pt 76%, 5–10 pt 94%, ≥ 10 pt 99.8% (569). ≥ 2 pts and first sell ≤ 5 s: 97.4% (609); one sell there 97.9% (144).
   The ledger's "one sell at 0–2 s = 58%" was devs dumping before anyone bought.
 - **Ledger fix:** txs that touch a dev's token account without trading the coin (wallet sweeps) no longer count in full (`sweptOut`). Same data:
-  all closed plain SOL 36.1% → 38.0%, 2–5 SOL no co-buyers 78.1% → 78.6%. Rebuilt: `deployers-20261202-1930`, `launch-rules/-model/bots-…-1931`.
+  all closed plain SOL 36.1% → 38.0%, 2–5 SOL no co-buyers 78.1% → 78.6%. Rebuilt: `deployers/20261202-1930`, `launch-rules/-model/bots-…-1931`.
 - **Costs:** real 2–5 SOL devs pay a median 0.020 SOL outside Pump trades (p75 0.081). Backtest `--launch-cost`: at 0.02 the +2 pt plan holds 94.6%,
   at 0.05–0.08 +3 pts is best (91.3%). Launch spec in owner-needs updated (sell at ~0.55 SOL of others' buying after a 3.00 SOL buy).
 - **Facts (does the buying come?):** unlinked wallets' net buying reaches +2 pts within 10 s on 94.8% of exactly-3.00-SOL coins (172), round 2–5 SOL
@@ -50,7 +56,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
 - **Owner:** "keep going until i say stop". Game plan 5 (best response in seconds):
 - **Built:** engine `pollTicks` (fast-lane runs replay every poll, not only stored changes: a quiet poll = same state; `--tick-until 1800`), and the
   `seconds` strategy family (19: fixed-time slices 3–30 s, `mkt-*` with a 10–30 s cap). Regression: only the new rows (old runs have no lanes).
-- **Simulation** (`reports/20261202-1925-real.md`, 162 coins of `runs/20261202-0824`, 2–5 SOL like for like): fixed-time slices 86–88%, capped +2pt 90–93%,
+- **Simulation** (`reports/backtest/20261202-1925-real.md`, 162 coins of `runs/20261202-0824`, 2–5 SOL like for like): fixed-time slices 86–88%, capped +2pt 90–93%,
   `mkt-all-at +2pt` uncapped 95.1% (one poll ≈ 2 s late: 93.2%). Others reach +2 pts at a median 2 s (90th pct 7 s). Trigger on buying, not the clock.
 - **Running:** collect 46894941138 (first with 1 s / 5 s lanes, ends ~00:30 IST); ledger 46891253619 (the 0824 run).
 
@@ -66,7 +72,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
 - **Data:** collect run 46840984557 finished 18:55 IST: `runs/20261202-0824` (3,256 coins of every type, 886 plain SOL, 0 websocket gaps, 23 reconnects
   covered by the other endpoints; flagged "many reconnects" by refresh, checked: no gap). First run with the fast lane: first change at a median 2 s
   (was 9 s). Its ledger (run 46891253619) is still running, so the real-dev reports don't include it yet.
-- **Simulation** (`reports/20261202-1903-real.md`, round `-1904-real.md`): paired test on the same 162 2–5 SOL coins, 2 s vs resampled 15 s polls:
+- **Simulation** (`reports/backtest/20261202-1903-real.md`, round `-1904-real.md`): paired test on the same 162 2–5 SOL coins, 2 s vs resampled 15 s polls:
   `mkt-all-at +2pt` 95.1% vs 87.0%, one poll late 92.0% vs 73.5%; out of sample 95.1%. Round alone 34 coins: too few to separate. 1 SOL on 7 runs: 40.6%.
 - **Built:** the backtest's "filled one poll later" text names the real poll gap (2 s in fast-lane runs) instead of a fixed 15 s.
 - **Next:** the ledger of the 0824 run → refresh the real-dev reports; a sell-in-parts plan timed to the bots' first sells (game plan 5); more fast-lane runs.
@@ -77,7 +83,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
   docs, this log and `docs/owner-needs.md`. New `src/time.ts`. Unchanged on purpose: stored data (unix seconds), run ids (`runs/YYYYMMDD-HHMM` = UTC
   start; they key ledgers and early files), GitHub cron lines (UTC only; IST added as comments). Entries above this one say UTC and stay as written.
   The cloud agent's prompt says the same; it runs at 09:00 and 22:00 IST.
-- **Data:** bots-only run 46844145943 finished: 16,583 pairs saved, every bot pair fetched (14,657 of 14,659). **Facts** (`reports/bots-20261202-1702.md`):
+- **Data:** bots-only run 46844145943 finished: 16,583 pairs saved, every bot pair fetched (14,657 of 14,659). **Facts** (`reports/bots/20261202-1702.md`):
   exit race holds (first bot < dev's first sell < median bot: 89.0% of 326; after the median bot 61.0% of 105); bots' total return round −0.1% vs other
   −2.1%; by IST day round beat other on 3 of 4 days (2026-11-29: 67.9% vs 73.2%, 28 vs 41 launches): the "every day" claim is corrected in FINDINGS.
 - **Next:** collect run 46840984557 (first with the 2 s fast lane) ends ~19:00 IST → simulate the best response; Helius credit pacing for the collector.
@@ -87,7 +93,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
   keep it current), roadmap "Game plan" (exit race, stability of the round edge, crowding, when bots are richest, simulate the best response, model).
 - **Helius budget live:** `HELIUS_PROJECT_ID` was set as a repository variable; workflows read secret or variable (`46ea2ca`). Free plan: 421,076 of
   1,000,000 credits used (42.1%) by 10:15 UTC, cycle ends 2026-12-29; jobs get ~43k each.
-- **Built:** bots report → the game (exit race, bots' payoff round vs other, round effect per day). **Facts** (`reports/bots-20261202-1023.md`): devs that
+- **Built:** bots report → the game (exit race, bots' payoff round vs other, round effect per day). **Facts** (`reports/bots/20261202-1023.md`): devs that
   first sold after the first bot but before the median bot won 91.5% (189), before any bot 87.1%, after the median 68.6%; bots' first sell median 11 s;
   bots' total return on round coins +1.4% vs +1.8% (no pressure to stop: an equilibrium); round > other on each of 3 days.
 - **Built (2):** `npm run launch-model` (L2 logistic regression, Newton, no dependency; check step 6c; in refresh). **Estimate:** out of sample AUC 0.855
@@ -99,14 +105,14 @@ What each run of the scheduled research agent did, newest first. Short and factu
 - **Workflows:** 0.5–2 SOL control sample (run 46840386086): 300 coins, all via Helius getTransactionsForAddress, 29 requests/coin (was 305); bots step
   7,527 pairs (9,406 left). Queued: bots-only run 46844145943 (`bots_only` input; time left of the job). Collect run 46840984557 started by hand at 08:24
   (the 07:00 schedule never fired).
-- **Facts** (`reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`): the trigger is the **exact round amount**: no linked buyer, 3.00 SOL →
+- **Facts** (`reports/early/20261202-0918.md`, `reports/bots/20261202-0918.md`): the trigger is the **exact round amount**: no linked buyer, 3.00 SOL →
   median 14 pts unlinked buying, 87% wins; 2.90–2.99 → 3.5 pts, 70%; 5.00 → 15 pts, 82%; 4.50–4.99 → 2.7 pts, 69%; 0.5–2 SOL 46.9%. Bots: 11.8 vs 8.1
   entries per coin, median 0.48 vs 0.30 SOL, round vs other. In FINDINGS, playbook.
 - **Next:** remaining bot pairs; launch plan "3.00 / 5.00 SOL, sell into the bots within ~10 s" scored in the like-for-like backtest on the fast-lane run.
 
 ## 2026-12-02 08:25 UTC (the owner's local session, not the scheduled agent)
 - **Workflow finished:** early-buyers 2–5 SOL, run 46808057895: 1,183 coins saved and pushed (`early/*.json.gz`), 361,004 requests (305/coin; Chainstack
-  served getTransaction but refused getSignaturesForAddress). Report `reports/early-20261202-0842.md`.
+  served getTransaction but refused getSignaturesForAddress). Report `reports/early/20261202-0842.md`.
 - **Built:** label "operator pattern (one exact dev buy)" (`operatorWallets` in early-core.ts): wallets in ≥ 5 coins, ≥ 80% at one exact non-round dev buy,
   in ≥ 30% of all coins at it. Counted as linked in early-report and excluded from bots. Pass 2: wallets with ≥ 90% of coins in those series. Found 84 wallets on the 3.46 SOL series (112 deployers), 62 on 3.49 (largely the same).
 - **Facts:** early SOL: 6.1% linked per coin, 18.1% operator pattern, 54.0% no link, 20.8% not checked. No linked buyer at 2–5 SOL: 75.7% wins; round 85.6%
@@ -117,13 +123,13 @@ What each run of the scheduled research agent did, newest first. Short and factu
 
 ## 2026-12-02 07:15 UTC (the owner's local session, not the scheduled agent)
 - **Built:** `npm run launch-rules` (`src/launch-rules.ts`; shared loader `src/launches.ts`, deployers.ts uses it; check step 6b; runs in `refresh`).
-- **Facts** (`reports/launch-rules-20261202-0708.md`, 6 ledgers, 4,896 closed plain SOL launches without co-buyers): rules chosen on the earlier half lose
+- **Facts** (`reports/launch-rules/20261202-0708.md`, 6 ledgers, 4,896 closed plain SOL launches without co-buyers): rules chosen on the earlier half lose
   ~11 points on the later half (top 10: 91.0% → 80.3%). Held: **dev buy > 2 SOL in a round amount (x.00)**: 87.8% → 86.8% (205), 83.3% for new deployers;
   round 2–5 SOL 86.5% vs 72.8% other amounts; round launches drew fast buying 72% vs 53%. In FINDINGS, playbook.
 - **Running:** early-buyers 2–5 SOL (GitHub run 46808057895, ends ~08:35 UTC; started before the Bots step existed, so no bot registry from it).
   Then: the 0.5–2 SOL control sample (its Bots step builds the registry from all early data). Collector 07:00 UTC run uses the fast lane.
 - **Built (2):** `npm run backtest -- --amount round|other`. **Simulation:** 2–5 SOL like for like, sells one poll late: "sell immediately" 87.5% round
-  (424 coins; out of sample 92.0%) vs 82.3% other amounts (819). Reports `reports/20261202-0711-real-{round,other}-delay{0,1}.md`.
+  (424 coins; out of sample 92.0%) vs 82.3% other amounts (819). Reports `reports/backtest/20261202-0711-real-{round,other}-delay{0,1}.md`.
 - **Built (3):** early-buyers and bots reports split 2–5 SOL coins into round (x.00) and other amounts (bots' entry share, win rate with/without).
 - **Built (4):** early-buyers on Helius: one `getTransactionsForAddress` per coin for the window and per linked buyer for its outcome (10 credits per
   100 txs); the pool drops "unsupported method" endpoints at once (new pool test). Live comparison queued (same coins, with and without `--no-gtfa`).
@@ -143,7 +149,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
   Ledgers: 6 (new: `20261201-2153`, from the ledger workflow of 02:53 UTC). Early-buyer files: none on `data` yet. Bots: none.
 - **GitHub Actions:** last 15 runs all succeeded except two early collect failures on 2026-11-29 (already fixed then). `early-buyers` (2–5 SOL, started
   04:11 UTC by the owner's session) still in progress; not restarted.
-- **Facts** (`reports/deployers-20261202-0458.md`, 21,880 launches): plain SOL 2–5 SOL real devs 81.0% (was 82.1%), 77.8% without co-buyers (was 78.3%);
+- **Facts** (`reports/deployers/20261202-0458.md`, 21,880 launches): plain SOL 2–5 SOL real devs 81.0% (was 82.1%), 77.8% without co-buyers (was 78.3%);
   others < 10 pts by ~11 s 52.7%, ≥ 10 pts 92–96%. The new run's launches are partly still open (ledger ~3 h after its end).
 - **Built:** bag-relative sell families `mkt-single`, `mkt-ladder`, `value-ladder` (43 plans, 324 total). **Simulation:** `mkt-all-at +2pt` is #1 by P(profit)
   everywhere, out of sample too: 2–5 SOL like for like 87.2% (out of sample 87.8%; previous best 77.8%), > 5 SOL 73.4%, 1 SOL 39.5% (was 31.4%).

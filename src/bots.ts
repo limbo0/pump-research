@@ -7,7 +7,7 @@
 // Fetch (read-only): for each (bot, coin), every transaction of the bot's token account for that mint → its trades of that coin (early-core `outcomeOf`):
 // SOL in and out, sells, first buy / first and last sell times, whether it still holds. ~2–5 requests per pair. Saved to <bots-dir>/bots.json (merged per pair;
 // `npm run push-data` → bots/bots.json.gz on the data branch). Already fetched pairs are skipped unless --refetch, or the bot still held tokens then.
-// Report (offline): reports/bots-<ts>.md: how much early buying bots do and on which coins (their trigger), the registry (each bot's entries, exits, win
+// Report (offline): reports/bots/<ts>.md: how much early buying bots do and on which coins (their trigger), the registry (each bot's entries, exits, win
 // rate, P&L), what their strategies have in common, and operators (bots sharing a funder). Facts only; "bot" is this behavioural definition, not a proof.
 import { existsSync, mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +19,8 @@ import { applyBudgets } from "./rpc-usage";
 import { readJson } from "./runs";
 import { toolOf } from "./features";
 import type { RunFile } from "./types";
-import { istDay, istStamp, istTime } from "./time";
+import { istDay, istTime } from "./time";
+import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   ledgers: { type: "string", multiple: true, default: ["data/ledgers"] }, "bots-dir": { type: "string", default: "data/bots" }, runs: { type: "string", default: "data" },
@@ -236,8 +237,7 @@ function report() {
   else { log("| funder | bots | coins entered |"); log("|---|---|---|"); for (const [f, ws] of ops.slice(0, 15)) log(`| ${short(f)} | ${ws.size} | ${[...ws].reduce((s, w) => s + bots.get(w)!.length, 0)} |`); }
 
   if (!a["no-report"]) {
-    const ts = istStamp();
-    mkdirSync("reports", { recursive: true }); writeFileSync(`reports/bots-${ts}.md`, out.join("\n") + "\n"); console.error(`→ reports/bots-${ts}.md`);
+    console.error(`→ ${writeReport("bots", out)}`);
   }
 }
 

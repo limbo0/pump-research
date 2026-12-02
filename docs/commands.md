@@ -25,13 +25,13 @@ GitHub Actions: collect ──► runs/<id>.json.gz ──► (triggers) ledger 
 your terminal:  npm run collect ──► data/<start>.json ──► npm run push-data ──► runs/local-<id>.json.gz
 
 npm run fetch-data   data branch ──► ./data/*.json.gz and ./data/ledgers/*.json.gz
-npm run backtest     ./data runs ──► reports/<ts>.md            (SIMULATION of our strategies)
-npm run deployers    ./data/ledgers + runs ──► reports/deployers-<ts>.md, data/deployers.json   (ON-CHAIN FACTS about real devs)
-npm run launch-rules ./data/ledgers + runs ──► reports/launch-rules-<ts>.md   (ON-CHAIN FACTS: launch choices scored out of sample)
-npm run launch-model ./data/ledgers + runs ──► reports/launch-model-<ts>.md   (MODEL ESTIMATE: P(win | launch choices), checked out of sample)
+npm run backtest     ./data runs ──► reports/backtest/<ts>.md            (SIMULATION of our strategies)
+npm run deployers    ./data/ledgers + runs ──► reports/deployers/<ts>.md, data/deployers.json   (ON-CHAIN FACTS about real devs)
+npm run launch-rules ./data/ledgers + runs ──► reports/launch-rules/<ts>.md   (ON-CHAIN FACTS: launch choices scored out of sample)
+npm run launch-model ./data/ledgers + runs ──► reports/launch-model/<ts>.md   (MODEL ESTIMATE: P(win | launch choices), checked out of sample)
 npm run early-buyers runs ──► data/early/<id>.json ──► push-data ──► early/<id>.json.gz   (by hand or the manual workflow: RPC-heavy)
-npm run early-report ./data/early + ledgers ──► reports/early-<ts>.md   (ON-CHAIN FACTS: who bought in the first seconds)
-npm run bots         ./data/early ──► data/bots/bots.json ──► reports/bots-<ts>.md   (ON-CHAIN FACTS: bots' entries, exits, P&L)
+npm run early-report ./data/early + ledgers ──► reports/early/<ts>.md   (ON-CHAIN FACTS: who bought in the first seconds)
+npm run bots         ./data/early ──► data/bots/bots.json ──► reports/bots/<ts>.md   (ON-CHAIN FACTS: bots' entries, exits, P&L)
 npm run refresh      fetch-data + health check + backtest + deployers + launch-rules (+ early-report and bots if early data exists), in one go
 ```
 
@@ -68,7 +68,7 @@ Example, a shorter 2 h + 1 h run in the evening: `npm run local -- --collect-min
 
 ### `npm run refresh` (RPC-free, needs network for git): after a run finished
 **Does:** fetches the `data` branch, picks the full runs (finished, ≥ 30 min of discovery), prints a health table (websocket gaps, short runs, no coins),
-backtests them → `reports/<ts>.md`, builds the real-dev report if ledgers exist → `reports/deployers-<ts>.md`, and names the previous reports to compare with.
+backtests them → `reports/backtest/<ts>.md`, builds the real-dev report if ledgers exist → `reports/deployers/<ts>.md`, and names the previous reports to compare with.
 **When:** each time a collect run finishes (GitHub or local). `/new-run` runs it for you and then updates `FINDINGS.md`.
 **Options:** `--no-fetch` (use what is already in `./data`), `--min-collect 30` (minimum discovery minutes for a run to count as full).
 
@@ -112,7 +112,7 @@ sooner or to backfill; then `push-data` so the workflow and you share them.
 
 ### `npm run deployers` (offline): what real devs actually won and lost
 **Does:** from the ledgers, the outcome of every launch (win, loss, open, moved, no trade, unresolved, skipped), how winners and losers traded,
-win rate by launch feature, and the most and least profitable deployers. Writes `reports/deployers-<ts>.md` and `data/deployers.json` (rebuilt every time).
+win rate by launch feature, and the most and least profitable deployers. Writes `reports/deployers/<ts>.md` and `data/deployers.json` (rebuilt every time).
 Facts only: nothing estimated or simulated.
 **When:** after new ledgers arrived (`refresh` runs it for you), or to look at a subset.
 **Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data` (run files for coin type and features; repeatable), `--min-launches 3`
@@ -122,7 +122,7 @@ Facts only: nothing estimated or simulated.
 **Does:** tries every rule of one or two choices made before launching (dev buy size bands, a round amount, launching again within an hour, a ticker used in
 the last hour, hour, name features) on the closed plain SOL launches without co-buyers in the create tx. Rules are chosen on the earlier half of launches (by
 create time) and scored on the later half, also on deployers not seen in the earlier half; a table shows how much the pick overstates (selection bias).
-Writes `reports/launch-rules-<ts>.md`. Facts only (the real devs' outcomes, with their own selling); correlations, not causes.
+Writes `reports/launch-rules/<ts>.md`. Facts only (the real devs' outcomes, with their own selling); correlations, not causes.
 **When:** after new ledgers (`refresh` runs it for you).
 **Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data`, `--min-n 40` (launches a rule needs on the earlier half), `--top 20`,
 `--within round-2-5` (search only among round 2–5 SOL dev buys, for a second condition), `--no-report`.
@@ -131,14 +131,14 @@ Writes `reports/launch-rules-<ts>.md`. Facts only (the real devs' outcomes, with
 **Does:** fits a logistic regression (L2 penalty) of the real devs' closed outcomes on the choices made before launching (dev buy band, round amount
 above/below 2 SOL, deployer's and ticker's coins in the previous hour, hour, name features, launch tool), on the earlier 70% of launches; scores it on the rest
 (log-loss, Brier, AUC, calibration) against the base rate and the round rule; prints the coefficients and P(win) for candidate dev buys, also per launch tool (Axiom, pump.fun site).
-Writes `reports/launch-model-<ts>.md`. A **model estimate**: the calibration table says how far to trust its top predictions.
+Writes `reports/launch-model/<ts>.md`. A **model estimate**: the calibration table says how far to trust its top predictions.
 **When:** after new ledgers (`refresh` runs it). **Options:** `[ledger files/dirs]`, `--runs data`, `--train 0.7`, `--l2 1`, `--no-report`.
 
 ### `npm run plan` (offline): the current launch spec, scored on facts
 **Does:** for the spec (launch tool `--tool`, default Axiom; round 2–5 SOL dev buy; no bundle; sell everything once unlinked wallets' net buying reaches
 `--pts` (3) curve points within `--sec` (5) s), from the early-buyer files, ledgers and run files: (1) how often that buying comes, (2) how real devs did who
 sold into it, their product (an estimate), and the same for the earlier/later half and each IST day (the drift check); then a trigger grid (+1…+10 pts × 2…15 s, chosen on the earlier half, scored on the later, with the selection bias)
-and the loss case (coins where the trigger didn't come: does it come later, what did those devs get). Writes `reports/plan-<ts>.md`.
+and the loss case (coins where the trigger didn't come: does it come later, what did those devs get). Writes `reports/plan/<ts>.md`.
 **When:** after new early-buyer data or ledgers (`refresh` runs it). This is the number to watch before a live launch.
 
 ### `npm run metadata` (HTTPS, no RPC): what each coin's metadata says
@@ -166,7 +166,7 @@ per coin, and prints what the full fetch would cost; writes nothing).
 **Does:** joins the early-buyer files with the ledgers: who bought in the window by label (in the create tx, signed/paid by a dev wallet, funded by a dev
 wallet, same funder as the deployer, sharing a funder with another early buyer, no link found, not checked), by slot after the create; the real devs'
 win rate for bundled launches vs launches with no linked early buyer (and by how much unlinked buying they got); the whole bundle's result vs the dev
-wallets' alone; repeat early buyers across unrelated deployers (likely bots that would buy ours too); fresh wallets. Writes `reports/early-<ts>.md`.
+wallets' alone; repeat early buyers across unrelated deployers (likely bots that would buy ours too); fresh wallets. Writes `reports/early/<ts>.md`.
 "No link found" is not proof of independence (one hop, the newest few transactions).
 **Options:** `[early files/dirs]` (default `data/early`), `--ledgers data/ledgers` (repeatable), `--no-report`.
 
@@ -181,7 +181,7 @@ budget is used: they keep 20% of the plan for the collector and pace the rest ov
 ### `npm run bots` (RPC with history; `--report-only` offline): the early-buying bots
 **Does:** finds the wallets that bought in the first seconds of ≥ 3 coins of ≥ 3 different deployers and were never linked to a deployer (bots that would
 likely buy our coin too), fetches each one's trades of each coin (~2–5 requests per bot and coin; saved to `data/bots/bots.json`, pushed by `push-data`),
-and writes `reports/bots-<ts>.md`: bots' share of early buying by dev-buy size (their trigger) and the real devs' win rate with and without a bot entry,
+and writes `reports/bots/<ts>.md`: bots' share of early buying by dev-buy size (their trigger) and the real devs' win rate with and without a bot entry,
 the registry (each bot's coins, entry timing and size, win rate, net SOL, return, hold time, selling in parts or at once), how bots trade by entry speed,
 and operators (bots sharing a funder). Facts only.
 **When:** after `early-buyers` (the workflow runs it right after); `refresh` builds the report offline.
@@ -190,11 +190,11 @@ and operators (bots sharing a funder). Facts only.
 
 ### `npm run backtest` (offline): simulate our own sell strategies
 **Does:** replays the recorded coins with our dev in place of the real one, for all 344 strategies: mean, median, P(profit), bootstrap CI, out-of-sample rank,
-and win rate by launch feature → `reports/<ts>.md`. A **simulation** (others don't react to our sells), not facts.
+and win rate by launch feature → `reports/backtest/<ts>.md`. A **simulation** (others don't react to our sells), not facts.
 **When:** after adding a strategy or feature, or to try another dev-buy size. Pass the full runs explicitly: a bare `npm run backtest` also reads
 the 10-minute test runs in `./data` (`refresh` picks the full ones for you).
 **Options:** `[files/dirs]`, `--dev-buy 1` (SOL) or `--dev-buy real` (like for like: our dev buys what each coin's real dev bought; results per 1 SOL spent;
-report `reports/<ts>-real.md`), `--min-dev-sol 0`, `--max-dev-sol X` (score one band of real dev buys), `--max-lag 30` (s between create and first sighting),
+report `reports/backtest/<ts>-real.md`), `--min-dev-sol 0`, `--max-dev-sol X` (score one band of real dev buys), `--max-lag 30` (s between create and first sighting),
 `--top 25`, `--seed 1`, `--fill-delay 0` (polls: every sell is filled at the price of the poll N later; a poll is ~15 s, or ~1–5 s early in a coin's life in fast-lane runs; execution time), `--tool "Axiom (j7m.io)"` (only coins launched with that tool; names as in the reports' "launch tool" rows), `--launch-cost 0` (SOL per launch outside the Pump trades: create rent, tx and priority fees, tips; real 2–5 SOL devs median 0.02, 75th pct 0.08; results net of it), `--tick-until 1800` (fast-lane runs: replay every poll, not only stored changes, up to this many seconds after create), `--amount any|round|other` (only coins whose real
 dev bought a round amount, x.00 SOL ≥ 1, or only other amounts), `--no-report`.
 The report ranks strategies by mean and by P(profit) (the goal metric), each with an out-of-sample check; the top 10 by P(profit) also show the
@@ -231,7 +231,7 @@ All need the `SOLANA_RPC_URL` secret (`SOLANA_RPC_URL_2`, `_3`: optional extra e
 ## A typical week
 
 1. GitHub `collect` runs on schedule; `ledger` follows it automatically.
-2. When both are done: `/new-run` (or `npm run refresh`) → read the new `reports/`, `FINDINGS.md` gets updated.
+2. When both are done: `/new-run` (or `npm run refresh`) → read the new `reports/` (one folder per type, start with `reports/plan/`; `reports/README.md` explains each), `FINDINGS.md` gets updated.
 3. Optional, or when GitHub isn't running: `npm run local` at another time of day, then `/new-run`.
 4. Code changes: `npm run check` before each commit; `-- --update` only for intended result changes.
 5. Daily 17:30 IST: `ledger` re-checks recent and still-open coins, so outcomes settle over the following days; the next `/new-run` picks them up.

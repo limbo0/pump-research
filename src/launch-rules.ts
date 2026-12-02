@@ -3,17 +3,17 @@
 //   npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]
 // --within round-2-5: search only among launches with a round dev buy (x.00) of 2–5 SOL (the rule that held), for a second condition.
 // Facts only: outcomes come from the ledger (ledger-core.ts `summarize`). The rule search itself is a selection, so its in-sample (earlier half)
-// rates are optimistic by construction; the later half is the honest number. Writes reports/launch-rules-<IST ts>.md.
+// rates are optimistic by construction; the later half is the honest number. Writes reports/launch-rules/<IST ts>.md.
 //
 // A rule is one or two conditions on what is known and chosen at launch: dev buy size (contiguous bands), a round amount, other wallets buying
 // inside the create tx (a bundle), the deployer's / ticker's coins in the previous 60 min, hour, name features. Never anything seen after the
 // create (first-poll buying, copycats, completion). Population: closed (win/loss) plain SOL launches **without other wallets buying inside the
 // create tx**: in a bundle those co-buyers sign the create, so they are the operator's own wallets, and the dev wallet's result leaves out theirs
 // (a dev-wallet "win" can be an operator loss). Bundles are shown apart until the early-buyers data gives the co-buyers' own results.
-import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { closed, type FullLaunch, loadLaunches, wilson } from "./launches";
-import { istStamp, istTime } from "./time";
+import { istTime } from "./time";
+import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, "min-n": { type: "string", default: "40" }, top: { type: "string", default: "20" },
@@ -134,8 +134,5 @@ log(`${BUNDLES.length} closed plain SOL launches had other wallets buying inside
   + " not in it. The early-buyers report (\"bundles' whole result\") adds them where fetched.");
 
 if (!a["no-report"]) {
-  const ts = istStamp();
-  mkdirSync("reports", { recursive: true });
-  writeFileSync(`reports/launch-rules-${ts}.md`, out.join("\n") + "\n");
-  console.error(`→ reports/launch-rules-${ts}.md`);
+  console.error(`→ ${writeReport("launch-rules", out)}`);
 }

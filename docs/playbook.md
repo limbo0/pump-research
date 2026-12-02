@@ -4,8 +4,8 @@ The current answer in one place, rewritten as the data grows (by `/new-run`). Th
 Every number says whether it is an **on-chain fact** (what real deployers actually got, from the ledger) or a **simulation** (our dev replayed into
 recorded coins, `npm run backtest`). Facts outrank simulations; neither is a promise for the next launch. A **win** = more SOL back than the dev buy cost.
 
-**Last updated:** 2026-12-02 22:12 IST (trigger grid out of sample: +3 pts within 5 s stays; sell at 5 s if it hasn't come, `reports/plan-20261202-2212.md`); 20:00 IST (the plan measured on Axiom launches: 99.5% / ≈ 96%); 19:57 IST (launch tool: Axiom, `reports/launch-rules-20261202-1957.md`); 19:41 IST (answer rewritten as a plan); 19:35 IST (selling into buying, facts: `reports/early-20261202-1934.md`; ledger sweep fix: `reports/deployers-20261202-1930.md`); 19:05 IST (fast lane: `reports/20261202-1903-real.md`); 17:05 IST (exit race with every bot pair, `reports/bots-20261202-1702.md`; times are IST from here on); 10:30 UTC (exit race, `reports/bots-20261202-1023.md`); 09:25 UTC (round-amount trigger: `reports/early-20261202-0918.md`, `reports/bots-20261202-0918.md`); (early buyers: `reports/early-20261202-0842.md`; launch rules: `reports/launch-rules-20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
-reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
+**Last updated:** 2026-12-02 22:12 IST (trigger grid out of sample: +3 pts within 5 s stays; sell at 5 s if it hasn't come, `reports/plan/20261202-2212.md`); 20:00 IST (the plan measured on Axiom launches: 99.5% / ≈ 96%); 19:57 IST (launch tool: Axiom, `reports/launch-rules/20261202-1957.md`); 19:41 IST (answer rewritten as a plan); 19:35 IST (selling into buying, facts: `reports/early/20261202-1934.md`; ledger sweep fix: `reports/deployers/20261202-1930.md`); 19:05 IST (fast lane: `reports/backtest/20261202-1903-real.md`); 17:05 IST (exit race with every bot pair, `reports/bots/20261202-1702.md`; times are IST from here on); 10:30 UTC (exit race, `reports/bots/20261202-1023.md`); 09:25 UTC (round-amount trigger: `reports/early/20261202-0918.md`, `reports/bots/20261202-0918.md`); (early buyers: `reports/early/20261202-0842.md`; launch rules: `reports/launch-rules/20261202-0708.md`; the rest 05:10 UTC) · 6 runs (7,866 plain SOL coins of 24,401 recorded), 6 ledgers (21,880 real launches) ·
+reports: `reports/deployers/20261202-0458.md` (facts), `reports/backtest/20261202-0500.md`, `-0501-real.md` and `-0501-real-2.md` (simulation, 324 plans).
 
 ## The answer so far (rewritten 2026-12-02 19:41 IST; the history is in FINDINGS.md)
 **The plan**
@@ -14,7 +14,7 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
 2. **Watch other wallets' net buying and sell everything at once when it reaches +3 curve points** (≈ 0.82 SOL after a 3.00 SOL buy; +2 pts ≈ 0.54 SOL
    also works when costs are low). That is usually **2–3 s** after the create. Not on a clock, not in parts.
 3. **If the buying hasn't come by 5 s, sell then:** that is the loss case (fees and costs, about −3%). Waiting doesn't help: on the 10 Axiom round coins
-   where +3 pts hadn't come within 5 s, it came within 10 s on none; their real devs held and lost a mean 13% (facts, 10 coins; `reports/plan-20261202-2212.md`).
+   where +3 pts hadn't come within 5 s, it came within 10 s on none; their real devs held and lost a mean 13% (facts, 10 coins; `reports/plan/20261202-2212.md`).
 
 **Expected:** ≈ **96%** wins via Axiom (estimate from two facts: +3 pts of unlinked buying arrive within 5 s on 96.4% of Axiom round launches, and
 Axiom round devs who sold into it within 5 s won 99.5%, 213 of 214, mean +49%; ~65–70% from the pump.fun site). **For a deployer's first
@@ -23,7 +23,7 @@ exact rule gives 91–95% (one fast-lane run, 162 coins). Not yet 100%: the miss
 at that hour, not the hour). Not a promise for your launches: bots could adapt, and only a live test shows your own numbers (`docs/owner-needs.md`).
 
 **Why (evidence)**
-1. **Size: 2–5 SOL.** Real plain SOL devs who bought 2–5 SOL won 81.3% of closed launches (78.6% without co-buyers in the create tx), 47.8% at 0.5–2 SOL (`reports/deployers-20261202-1930.md`). *(facts)*
+1. **Size: 2–5 SOL.** Real plain SOL devs who bought 2–5 SOL won 81.3% of closed launches (78.6% without co-buyers in the create tx), 47.8% at 0.5–2 SOL (`reports/deployers/20261202-1930.md`). *(facts)*
 2. **The exact round amount triggers the bots.** Dev buy > 2 SOL in a round amount was the only launch rule that held out of sample (86.8% of later
    launches, 83% for new deployers). With no linked buyer, exactly 3.00 SOL drew a median 14 pts of unlinked buying in 15 s; 2.90–2.99 SOL 3.5 pts.
    Independent buying of ≥ 2 pts within 10 s: **3.00 SOL 94.8%** (172), 4.00 94.7%, 5.00 90.8%, other 2–5 SOL amounts 61%. *(facts)*
@@ -44,7 +44,7 @@ at that hour, not the hour). Not a promise for your launches: bots could adapt, 
 exactly 3.00 or 5.00 SOL scores ~92% for "win" with real devs' own selling. *(estimate)*
 
 ## Profitable deployers: what they look like (facts)
-From `reports/deployers-<latest>.md` → "What successful deployers do" (deployers with ≥ 3 closed launches):
+From `reports/deployers/<latest>.md` → "What successful deployers do" (deployers with ≥ 3 closed launches):
 
 | | successful (net > 0) | not successful | top 10% by net SOL |
 |---|---|---|---|
@@ -68,10 +68,10 @@ PumpSwap AMM at once, then sold there in dozens of pieces: +615, +1,380 and +1,4
 ## Strategies: which sell plans work (simulation)
 | scenario | best plan by win rate | win rate | out of sample | report |
 |---|---|---|---|---|
-| copy a 2–5 SOL dev buy | mkt-all-at +2pt (sell all once others hold ≥ 2 pts) | 87.2% (86–89%); 71.8% if filled ~15 s later | 87.8%, #1 | `reports/20261202-0501-real.md` |
-| same, absolute levels | ladder 15%/20%/25% | 77.8% (76–80%) | 76.2% | `reports/20261202-0414-real.md` |
-| copy a > 5 SOL dev buy | mkt-all-at +2pt | 73.4% (71–76%) | 81.0%, #1 | `reports/20261202-0501-real-2.md` |
-| 1 SOL dev buy on every coin | mkt-all-at +2pt | 39.5% (39–40%) | 39.2%, #1 | `reports/20261202-0500.md` |
+| copy a 2–5 SOL dev buy | mkt-all-at +2pt (sell all once others hold ≥ 2 pts) | 87.2% (86–89%); 71.8% if filled ~15 s later | 87.8%, #1 | `reports/backtest/20261202-0501-real.md` |
+| same, absolute levels | ladder 15%/20%/25% | 77.8% (76–80%) | 76.2% | `reports/backtest/20261202-0414-real.md` |
+| copy a > 5 SOL dev buy | mkt-all-at +2pt | 73.4% (71–76%) | 81.0%, #1 | `reports/backtest/20261202-0501-real-2.md` |
+| 1 SOL dev buy on every coin | mkt-all-at +2pt | 39.5% (39–40%) | 39.2%, #1 | `reports/backtest/20261202-0500.md` |
 | any plan, perfect hindsight, 1 SOL | best single sell | 46.3% (4 runs) | not achievable | – |
 
 Sell timing alone can't reach the goal (≤ 46% even with hindsight); the launch side (buy size, timing, the fast buyers) decides it. Full catalogue: `docs/strategies.md`.
@@ -82,7 +82,7 @@ Sell timing alone can't reach the goal (≤ 46% even with hindsight); the launch
 - **Why round amounts draw more fast buying** (a bot filter? the Pump UI's presets?): the bot registry (`npm run bots`) will show which bots enter
   round launches and what they buy.
 - **The bots themselves**: `npm run bots` keeps a registry of wallets that buy early across unrelated deployers: what triggers them (dev-buy size),
-  how fast they enter, how they exit and what they make (`reports/bots-<latest>.md`). A launch rule that reliably attracts profitable-for-us bots is the
+  how fast they enter, how they exit and what they make (`reports/bots/<latest>.md`). A launch rule that reliably attracts profitable-for-us bots is the
   most promising path above ~80%.
 - **Selling as fast as real devs**: our 15 s samples can't simulate a 3 s sell; the fast lane (poll new coins every 2 s) is next on the roadmap.
 - **How much of the bag-relative 87% survives real execution**: it lies between 72% (sell filled one 15 s poll late) and 87% (filled at the price seen).
