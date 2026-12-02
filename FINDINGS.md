@@ -212,6 +212,9 @@ used in the last hour, hour, name features), chosen on the earlier half of close
   it won 98.1% vs 91.8%; without it both ~52–56%. So the round amount mostly raises the chance of the fast buyers coming. A guess, not a fact yet: snipers
   filter on round dev buys, or round amounts mark UI launches that bots follow. The early-buyers data (bots registry) can test it.
 - Bundled launches (172) are left out: their co-buyers signed the create, so the dev wallet's result leaves out the operator's other wallets.
+- **A second condition on top of round 2–5 SOL** (`--within round-2-5`, `reports/launch-rules-20261202-0845.md`, 289 launches, base 86.5%): nothing clearly better out of sample. Best
+  later-half candidates: ticker derived from the name 88.3% (120), dev buy 2.5–4 SOL (i.e. 3.00 or 4.00) with a metadata URI 91.2% (91; new deployers 92.6%
+  of 54). Within noise of the base; recheck as ledgers grow. The top 10 picked on the earlier half averaged 92.9% there and 89.3% later.
 
 ### A newcomer's first coin: fast buying follows the dev buy size (2026-12-02, real-dev report "first coin in our data")
 Each deployer's first coin in our data only (plain SOL, no co-buyers in the create tx), so no repeat operator or its copy-traders weighs in. Facts; small groups.

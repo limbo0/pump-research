@@ -123,7 +123,8 @@ the last hour, hour, name features) on the closed plain SOL launches without co-
 create time) and scored on the later half, also on deployers not seen in the earlier half; a table shows how much the pick overstates (selection bias).
 Writes `reports/launch-rules-<ts>.md`. Facts only (the real devs' outcomes, with their own selling); correlations, not causes.
 **When:** after new ledgers (`refresh` runs it for you).
-**Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data`, `--min-n 40` (launches a rule needs on the earlier half), `--top 20`, `--no-report`.
+**Options:** `[ledger files/dirs]` (default `data/ledgers`), `--runs data`, `--min-n 40` (launches a rule needs on the earlier half), `--top 20`,
+`--within round-2-5` (search only among round 2–5 SOL dev buys, for a second condition), `--no-report`.
 
 ### `npm run early-buyers` (RPC with transaction history): who bought in the first seconds
 **Does:** for plain SOL coins whose real dev bought `--min-dev-sol`–`--max-dev-sol` SOL (default 2–5), every Pump trade in the first `--window-sec`

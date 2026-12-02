@@ -1,6 +1,7 @@
 // `npm run launch-rules`: which launch choices did real devs win with? Rules over choices a launcher makes before launching, scored on
 // the real devs' closed outcomes (on-chain facts), chosen on the earlier half of launches and scored on the later half (out of sample).
-//   npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--no-report]
+//   npm run launch-rules -- [ledger files/dirs] [--runs data] [--min-n 40] [--top 20] [--within round-2-5] [--no-report]
+// --within round-2-5: search only among launches with a round dev buy (x.00) of 2–5 SOL (the rule that held), for a second condition.
 // Facts only: outcomes come from the ledger (ledger-core.ts `summarize`). The rule search itself is a selection, so its in-sample (earlier half)
 // rates are optimistic by construction; the later half is the honest number. Writes reports/launch-rules-<UTC ts>.md.
 //
@@ -15,15 +16,18 @@ import { closed, type FullLaunch, loadLaunches, wilson } from "./launches";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
   runs: { type: "string", multiple: true, default: ["data"] }, "min-n": { type: "string", default: "40" }, top: { type: "string", default: "20" },
-  "no-report": { type: "boolean", default: false },
+  "no-report": { type: "boolean", default: false }, within: { type: "string" },
 } });
+if (a.within && a.within !== "round-2-5") { console.error("--within must be round-2-5"); process.exit(1); }
 const MIN_N = Number(a["min-n"]), TOP = Number(a.top);
 const { ledgerFiles, records, launches } = loadLaunches(positionals.length ? positionals : ["data/ledgers"], a.runs!);
 
 type L = FullLaunch;
 const devSol = (l: L) => records.get(l.mint)!.devSol0;
 const ALL = launches.filter((l) => closed(l) && l.type === "plain SOL" && records.has(l.mint) && l.f);
-const P = ALL.filter((l) => l.createTxOtherBuyers === 0), BUNDLES = ALL.filter((l) => l.createTxOtherBuyers > 0);
+const isRound = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
+const within = (l: L) => a.within !== "round-2-5" || (devSol(l) > 2 && devSol(l) <= 5 && isRound(devSol(l)));
+const P = ALL.filter((l) => l.createTxOtherBuyers === 0 && within(l)), BUNDLES = ALL.filter((l) => l.createTxOtherBuyers > 0);
 if (P.length < 4) { console.error(`only ${P.length} closed plain SOL launches with run records: nothing to score`); process.exit(1); }
 
 // ---------- conditions (each: a dimension, a label, a test) ----------
@@ -77,6 +81,7 @@ const sx = (x: number) => (Number.isFinite(x) ? (x >= 0 ? "+" : "") + x.toFixed(
 
 log(`# Launch rules scored on real devs (on-chain facts) — ${new Date().toISOString().slice(0, 16)}Z`);
 log();
+if (a.within) log(`Search **within round (x.00) dev buys of 2–5 SOL** only.`);
 log(`**${P.length} closed plain SOL launches without co-buyers in the create tx** (win or loss, from ${ledgerFiles.length} ledger file(s)), all wins: ${pc(wins(P) / P.length)}.`);
 log(`Earlier half (choose): ${train.length} launches created before ${iso(cut)}, win rate ${pc(wins(train) / Math.max(1, train.length))}.`
   + ` Later half (score): ${test.length}, win rate ${pc(wins(test) / Math.max(1, test.length))}.`);
