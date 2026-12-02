@@ -2,6 +2,14 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 19:35 IST (the owner's local session, not the scheduled agent)
+- **Owner:** "keep going until i say stop". Game plan 5 (best response in seconds):
+- **Built:** engine `pollTicks` (fast-lane runs replay every poll, not only stored changes: a quiet poll = same state; `--tick-until 1800`), and the
+  `seconds` strategy family (19: fixed-time slices 3–30 s, `mkt-*` with a 10–30 s cap). Regression: only the new rows (old runs have no lanes).
+- **Simulation** (`reports/20261202-1925-real.md`, 162 coins of `runs/20261202-0824`, 2–5 SOL like for like): fixed-time slices 86–88%, capped +2pt 90–93%,
+  `mkt-all-at +2pt` uncapped 95.1% (one poll ≈ 2 s late: 93.2%). Others reach +2 pts at a median 2 s (90th pct 7 s). Trigger on buying, not the clock.
+- **Running:** collect 46894941138 (first with 1 s / 5 s lanes, ends ~00:30 IST); ledger 46891253619 (the 0824 run).
+
 ## 2026-12-02 19:20 IST (the owner's local session, not the scheduled agent)
 - **Owner:** "Change the sampling from 15sec to faster". Collector lanes now: **1 s** for every coin's first 2 min (was 2 s), **5 s** for plain SOL
   coins until 30 min old (new; was 15 s), 15 s for the rest (other types, older coins). Each lane runs its own loop. ~60k requests per 5-hour run

@@ -15,7 +15,8 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
 4. **When bots are richest:** bot SOL per coin by hour and weekday → when to launch. Facts (needs more days of runs; first look 2026-12-02: no clear pattern).
 5. **Simulate the best response** on the fast-lane runs (2 s samples from 2026-12-02): "round 3.00/5.00 SOL, sell in parts into the bot wave".
    Simulation, labelled; compare with the facts above. **First run 2026-12-02 19:05 IST:** 2 s reaction lifts `mkt-all-at +2pt` from 87% to 95% on the same
-   162 coins (paired, resampled to 15 s); round alone too few (34). Next: repeat on every fast-lane run; a sell-in-parts plan timed to the bots' first sells.
+   162 coins (paired, resampled to 15 s); round alone too few (34). Seconds plans (19:30 IST): fixed-time slices 86–88%, caps 90–93%, uncapped +2pt 95%:
+   trigger on others' buying, not the clock. Next: repeat on every fast-lane run (1 s / 5 s lanes from the 19:15 IST run on).
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
    (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
    a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.

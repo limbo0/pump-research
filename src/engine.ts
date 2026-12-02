@@ -9,7 +9,7 @@
 // SOL counted = sell proceeds + the creator fee on our own sells (it goes to our own creator vault).
 import type { Curve } from "./curve";
 import type { Strategy, TickState } from "./strategies/types";
-import type { CoinRecord } from "./types";
+import type { CoinRecord, RunFile, Sample } from "./types";
 
 export interface RunResult { sol: number; sells: number; exit: "strategy" | "end-of-window" | "pre-completion"; lastProgress: number }
 
@@ -17,9 +17,9 @@ export interface RunResult { sol: number; sells: number; exit: "strategy" | "end
  * `fillDelay` (polls, default 0): a sell decided at a poll is filled at the price of the poll `fillDelay` later (the last pre-completion sample at most),
  * a pessimistic stand-in for execution time (~15 s per poll). While an order is pending the strategy sees only the tokens not yet ordered.
  */
-export function replay(coin: CoinRecord, strat: Strategy, curve: Curve, bag0: number, entrySol: number, fillDelay = 0): RunResult {
+export function replay(coin: CoinRecord, strat: Strategy, curve: Curve, bag0: number, entrySol: number, fillDelay = 0, ticks: Sample[] = coin.samples): RunResult {
   const R0 = curve.r0;
-  const pre = coin.samples.filter((x) => x[1] < 1);
+  const pre = ticks.filter((x) => x[1] < 1);
   let held = bag0, sol = 0, sells = 0, peak = 0, peakMarket = 0, progress = 0;
   const pending: { due: number; tokens: number }[] = []; // ordered, not yet filled (fillDelay > 0 only)
   let ordered = 0;
@@ -54,6 +54,26 @@ export function replay(coin: CoinRecord, strat: Strategy, curve: Curve, bag0: nu
   if (held <= 1) return { sol, sells, exit: "strategy", lastProgress: progress };
   sol += curve.devSellSol(progress, held);
   return { sol, sells: sells + 1, exit: coin.completeAt !== null ? "pre-completion" : "end-of-window", lastProgress: progress };
+}
+
+/**
+ * The polls a run made, not only the changes it stored: samples are kept only when progress or the dev's balance changed, but the collector polled
+ * the coin on a known schedule (its lanes), and a poll without a change means the state was the same. Between stored samples this inserts a copy of
+ * the previous sample at every poll time, up to `untilSec` after create, so time-based plans (sell at 3 s) and fill delays act at the real poll times.
+ * Only for runs that record their lanes (fast lane from 2026-12-02); older runs return their samples unchanged.
+ */
+export function pollTicks(coin: CoinRecord, run: RunFile["run"], plain: boolean, untilSec: number): Sample[] {
+  if (!run.fastSec) return coin.samples;
+  const fastEnd = (run.fastMin ?? 0) * 60, plainEnd = plain && run.plainSec ? (run.plainMin ?? 0) * 60 : 0;
+  const every = (t: number) => (t < fastEnd ? run.fastSec! : t < plainEnd ? run.plainSec! : run.pollSec);
+  const out: Sample[] = [];
+  const s = coin.samples;
+  for (let i = 0; i < s.length; i++) {
+    out.push(s[i]);
+    if (i + 1 >= s.length) break;
+    for (let t = s[i][0] + every(s[i][0]); t < s[i + 1][0] && t < untilSec; t += every(t)) out.push([t, s[i][1], s[i][2]]);
+  }
+  return out;
 }
 
 /** Lower bound of creator fees the dev would earn from other traders' volume (|Δ real SOL| between polls × bps). */

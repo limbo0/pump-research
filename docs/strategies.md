@@ -1,6 +1,6 @@
 # Strategies
 
-How a dev sell strategy is tested, and the 324 strategies in the registry today. Source of truth: `src/strategies/` (`basic.ts` building blocks,
+How a dev sell strategy is tested, and the 343 strategies in the registry today. Source of truth: `src/strategies/` (`basic.ts` building blocks,
 `index.ts` families and parameter grids). Results: `FINDINGS.md`. How to add one: `CLAUDE.md` → Adding a strategy.
 
 ## What a strategy is
@@ -28,8 +28,10 @@ and the recorded market still contains other traders' reaction to the *original*
 | `recoverCost(at)` | At progress `at`, sell just enough to get the dev buy back |
 | `marketLadder(levels)` | Bag-relative: sell equal parts as **others'** net buying (`peakMarket`) reaches each level in curve points; independent of our bag size |
 | `multipleLadder(multiples)` | Bag-relative: sell equal parts when the whole bag would fetch each multiple of its cost |
+| `secSlices(secs)` | Sell equal parts at fixed seconds after the create (into the bot wave) |
+| `secDeadline(sec)` | Sell everything `sec` seconds after the create (a cap for bag-relative plans) |
 
-## Families (324 strategies)
+## Families (343 strategies)
 Best mean SOL back per 1 SOL with a 1 SOL dev buy (simulation): on 6 runs (7,866 coins, `reports/20261202-0413.md`, 2026-12-02) and on 4 runs (4,548 coins,
 `reports/20261130-1949.md`). The top plans are within ~0.01 of each other and their 90% intervals overlap, so this is not a ranking: see FINDINGS.md for the
 out-of-sample checks. (The 806-coin leader of 2026-11-29, trail arm 20% drop 5pt at 1.331, was overfit: 1.204 on 4 runs.)
@@ -54,5 +56,9 @@ sensitive to fill timing (2–5 SOL: 71.8% if filled one poll later): FINDINGS.m
 | mkt-single | 6 | Sell all once others' net buying reaches +2 to +30 pts (bag-relative; added 2026-12-02) | mkt-all-at +5pt 1.264 | – |
 | mkt-ladder | 27 | Equal parts at others' net buying levels (start +2/+5/+10 pts, step 2–10, 2–4 parts) | mkt-ladder +5pt/+7pt 1.264 | – |
 | value-ladder | 10 | Equal parts when the whole bag is worth 1.1×–3× its cost | value-all-at 1.1x 1.263 | – |
+| seconds | 19 | Equal parts at fixed seconds (3–30 s), or `mkt-*` with a deadline of 10–30 s (added 2026-12-02 19:30 IST; needs fast-lane samples) | – | – |
+
+**Seconds family on the first fast-lane run** (simulation, 162 coins, 2–5 SOL like for like, 2026-12-02 19:30 IST): fixed-time slices 86–88%, `mkt-all-at +2pt`
+capped at 10/20/30 s 90–93%, `mkt-all-at +2pt` uncapped **95.1%**. Trigger on others' buying, not on the clock: FINDINGS.md → Fast lane.
 
 Strategy ideas not built yet are in `docs/roadmap.md`.

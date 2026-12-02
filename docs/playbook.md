@@ -20,6 +20,8 @@ reports: `reports/deployers-20261202-0458.md` (facts), `reports/20261202-0500.md
    the first buyers, as fast as you can", not "87% is reachable".
    **Update 2026-12-02 19:05 IST (first fast-lane run, 2 s samples):** on the same 162 coins, reacting ~2 s after the trigger instead of ~15 s lifts
    `mkt-all-at +2pt` from 87% to **95%** (92% if every sell fills 2 s late; out of sample 95%). One run so far. *(simulation)*
+   Others reach +2 pts at a median **2 s** after the create; selling on a clock (3/6/10 s) does worse (86–88%), and so does capping the wait
+   (90–93%). So: sell everything the moment others' buying shows up. *(simulation)*
 3. **The fast buyers are mostly not the deployer's** (1,183 coins, 2026-12-02): 6% of others' early SOL is tied to the deployer per coin, 18% to serial
    operators (the same wallets in every launch of one operator's exact dev buys: 3.46 and 3.49 SOL), ~54% has no link. With all linked buyers left out,
    2–5 SOL devs won **75.7%**, round amounts **85.6%** vs 67.2%; with ≥ 10 pts of unlinked buying in 15 s, 93–98%. *(facts)* The bots that buy early

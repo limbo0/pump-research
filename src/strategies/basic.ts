@@ -96,3 +96,19 @@ export function multipleLadder(multiples: number[]): Strategy {
     },
   };
 }
+
+/**
+ * Seconds family (2026-12-02, game plan "sell in parts into the bot wave"): bots buy in the first seconds and sell a median ~12 s after the create.
+ * Sell 1/n of the bag at each of `secs` seconds after the create. Needs sub-15 s samples to mean anything (fast-lane runs; the engine's poll ticks).
+ */
+export function secSlices(secs: number[]): Strategy {
+  return {
+    id: `sec-slices ${secs.map((x) => `${x}s`).join("/")}`, family: "seconds",
+    target: (s) => Math.min(s.held, s.bag0 * (1 - secs.filter((x) => s.t >= x).length / secs.length)),
+  };
+}
+
+/** Hard deadline in seconds: everything sold `sec` seconds after the create (a cap for bag-relative plans). */
+export function secDeadline(sec: number): Strategy {
+  return { id: `by ${sec}s`, family: "seconds", target: (s) => (s.t >= sec ? 0 : s.held) };
+}

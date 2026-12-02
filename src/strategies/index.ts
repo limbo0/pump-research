@@ -1,6 +1,6 @@
 // Strategy registry. To add a strategy: write a builder in basic.ts (or a new file), add a Family here with its param grid.
 // Ids must be unique and stable so results can be compared across backtests (see FINDINGS.md).
-import { deadline, holdToEnd, ladder, marketLadder, mcapLadder, multipleLadder, recoverCost, sellAtOnce, stopLoss, timeSlices, trailing } from "./basic";
+import { deadline, holdToEnd, ladder, marketLadder, mcapLadder, multipleLadder, recoverCost, secDeadline, secSlices, sellAtOnce, stopLoss, timeSlices, trailing } from "./basic";
 import { type Family, type Strategy, allOf, pct } from "./types";
 
 const range = (start: number, step: number, n: number) => Array.from({ length: n }, (_, i) => +(start + i * step).toFixed(3));
@@ -48,6 +48,12 @@ export const FAMILIES: Family[] = [
     grid: () => ladders([0.02, 0.05, 0.1], [0.02, 0.05, 0.1], [2, 3, 4]).map((L) => marketLadder(L)) },
   { name: "value-ladder", description: "Bag-relative ladder on value: sell equal parts when the whole bag would sell for each multiple of the dev buy cost.",
     grid: () => [[1.1], [1.2], [1.3], [1.5], [2], [1.1, 1.2, 1.3], [1.1, 1.25, 1.5], [1.2, 1.5, 2], [1.1, 1.3, 1.6, 2], [1.25, 1.5, 2, 3]].map((m) => multipleLadder(m)) },
+  { name: "seconds", description: "Into the bot wave: sell equal parts at fixed seconds after the create, or a bag-relative plan with a deadline in seconds (bots sell a median ~12 s after the create). Meaningful on fast-lane runs (1–2 s samples).",
+    grid: () => [
+      ...[[3], [5], [10], [20], [2, 5], [3, 8], [3, 10], [3, 6, 10], [2, 5, 10, 15], [5, 10, 20], [3, 10, 30]].map((t) => secSlices(t)),
+      ...[0.02, 0.04].flatMap((x) => [10, 20, 30].map((sec) => { const m = marketLadder([x]), d = secDeadline(sec); return allOf(`${m.id} or ${d.id}`, "seconds", m, d); })),
+      ...[15, 30].map((sec) => { const m = marketLadder([0.02, 0.04, 0.06]), d = secDeadline(sec); return allOf(`${m.id} or ${d.id}`, "seconds", m, d); }),
+    ] },
 ];
 
 export function allStrategies(): Strategy[] {
