@@ -154,6 +154,22 @@ for (const [dim, fn] of dims) {
     ["others' buying at the first poll ≥ 30 pts (after launch)", (l: L) => early(l) >= 0.3]] as const) {
     const g = B.filter(f); log(`| ${lab} | ${rate(g)} | ${perSol(g)} |`);
   }
+  // The closest thing to a newcomer: each deployer's first coin in our data, so no repeat operator (and no copy-traders following one) weighs in.
+  const firstOf = new Map<string, L>();
+  for (const l of launches) if (!firstOf.has(l.deployer)) firstOf.set(l.deployer, l); // launches are sorted by create time
+  const firsts = [...firstOf.values()].filter((l) => l.type === "plain SOL" && records.has(l.mint) && l.createTxOtherBuyers === 0);
+  log(); log("Each deployer's **first coin in our data**, plain SOL, no co-buyers in the create tx (closest to a newcomer: no operator or its followers weigh in).");
+  log("Fast buying = other wallets bought ≥ 10 pts of the curve by the first recorded change (~11 s; after launch, so it can't choose launches).");
+  log(); log("| real dev buy (SOL) | first coins | fast buying | closed | win rate | median result per SOL spent |"); log("|---|---|---|---|---|---|");
+  const fb = (ls: L[]) => { const k = ls.filter((l) => Number.isFinite(early(l))); return k.length ? pc(k.filter((l) => early(l) >= 0.1).length / k.length, 0) : "–"; };
+  for (const [lab, lo, hi] of [["0.5–2", 0.5, 2], ["2–2.5", 2, 2.5], ["2.5–3", 2.5, 3], ["3–3.5", 3, 3.5], ["3.5–4", 3.5, 4], ["4–4.5", 4, 4.5], ["4.5–5", 4.5, 5], ["> 5", 5, Infinity]] as [string, number, number][]) {
+    const g = firsts.filter((l) => devSol(l) > lo && devSol(l) <= hi), c = g.filter(closed);
+    if (g.length) log(`| ${lab} | ${g.length} | ${fb(g)} | ${rate(c)} | ${perSol(c)} |`);
+  }
+  const f25 = firsts.filter((l) => devSol(l) > 2 && devSol(l) <= 5), round = (l: L) => Math.abs(devSol(l) - Math.round(devSol(l))) < 0.005;
+  for (const [lab, g] of [["2–5, round amount (x.00)", f25.filter(round)], ["2–5, not round", f25.filter((l) => !round(l))],
+    ["2–5, fast buying", f25.filter((l) => early(l) >= 0.1)], ["2–5, no fast buying", f25.filter((l) => early(l) < 0.1)]] as [string, L[]][])
+    log(`| ${lab} | ${g.length} | ${fb(g)} | ${rate(g.filter(closed))} | ${perSol(g.filter(closed))} |`);
 }
 
 // Deployers: the wallet that signed the create.

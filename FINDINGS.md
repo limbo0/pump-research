@@ -139,7 +139,24 @@ What each coin's own dev wallets actually won and lost, from their finalized tra
 Facts only: a launch is a **win/loss** only once the dev holds none of the coin; still holding is **open** (never valued), transfers are **moved**.
 Results exclude creator fees (vault, claimed separately). A **successful deployer** is net positive over ≥ 3 closed launches.
 
-### What successful deployers do (2026-12-02, `reports/deployers-20261202-0430.md`, 5 ledgers)
+### A newcomer's first coin: fast buying follows the dev buy size (2026-12-02, real-dev report "first coin in our data")
+Each deployer's first coin in our data only (plain SOL, no co-buyers in the create tx), so no repeat operator or its copy-traders weighs in. Facts; small groups.
+
+| real dev buy | first coins | others bought ≥ 10 pts by ~11 s | real win rate (closed) |
+|---|---|---|---|
+| 0.5–2 SOL | 855 | 35% | 44.9% (787) |
+| 2–2.5 SOL | 55 | 33% | 57.4% (47) |
+| 2.5–3 SOL | 65 | 58% | 81.0% (58) |
+| 3–3.5 SOL | 35 | 77% | 69.2% (26) |
+| 4–4.5 / 4.5–5 SOL | 12 / 47 | 75% / 53% | 81.8% / 76.2% |
+| 2–5 SOL with / without fast buying | 134 / 109 | – | **88.4% / 50.0%** |
+| 2–5 SOL, round amount (x.00) / not | 53 / 190 | 64% / 53% | 76.5% / 68.3% |
+
+- Fast buying is far more likely from ~2.5–3 SOL up, for deployers we've never seen before: a size **trigger**, not reputation. Exactly 3.00 SOL comes from 75
+  deployers (none above 7% of those coins), so it isn't one operator either.
+- Who buys (bots that would buy ours, or hidden bundles) is the early-buyers question; the next step after it: a bot registry with their entries, exits and P&L.
+
+### What successful deployers do (2026-12-02, `reports/deployers-20261202-0443.md`, 5 ledgers)
 Deployers with ≥ 3 closed launches (all coin types), compared as groups (facts; correlations, not causes). The distilled version lives in `docs/playbook.md`.
 
 | | successful (net > 0) | not successful (net ≤ 0) | top 10% by net SOL |
@@ -232,7 +249,7 @@ the full 2–5 SOL run is next (cost estimate first). Facts established while bu
 Added `runs/20261201-0443` (3,971 coins of every type) and `-2153` (6,962, the most so far: ~23 creates/min at 22–03 UTC), both recorded with the 3-endpoint
 pool (0 websocket gaps; the second had 1 reconnect that cost nothing, since the other endpoints' websockets stayed up). Plain SOL coins: 7,866.
 Nothing moved: best 1 SOL plan 31.4% (out of sample 31.3%), others ≥ bag 34.2%; like for like 2–5 SOL ladder 15%/20%/25% 77.8%, out of sample 76.2%, #1.
-Real devs (facts, `reports/deployers-20261202-0430.md`, 5 ledgers; the 21:53 run's ledger was still being fetched): 2–5 SOL 82.1%, without co-buyers 78.3%.
+Real devs (facts, `reports/deployers-20261202-0443.md`, 5 ledgers; the 21:53 run's ledger was still being fetched): 2–5 SOL 82.1%, without co-buyers 78.3%.
 
 ### Four runs (2026-11-30, `reports/20261130-1949.md`): 4,548 plain SOL coins from `runs/20261129-0540`, `-1846`, `20261130-0224`, `-1205`, 1 SOL dev buy `backtest`
 Coverage: 00–24 UTC except 08–12 (158 coins). The 1205 run had 2 ws gaps (12 s in all); all runs healthy.

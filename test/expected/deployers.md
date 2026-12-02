@@ -105,6 +105,24 @@ Win rate with its 90% Wilson interval. Result per SOL spent = result / SOL into 
 | others' buying at the first poll 10–30 pts (after launch) | 3 | 100.0% (53%–100%) | 0.253 |
 | others' buying at the first poll ≥ 30 pts (after launch) | 4 | 75.0% (36%–94%) | 0.764 |
 
+Each deployer's **first coin in our data**, plain SOL, no co-buyers in the create tx (closest to a newcomer: no operator or its followers weigh in).
+Fast buying = other wallets bought ≥ 10 pts of the curve by the first recorded change (~11 s; after launch, so it can't choose launches).
+
+| real dev buy (SOL) | first coins | fast buying | closed | win rate | median result per SOL spent |
+|---|---|---|---|---|---|
+| 0.5–2 | 4 | 50% | 4 | 50.0% (18%–82%) | 0.447 |
+| 2–2.5 | 1 | 0% | 1 | 100.0% (27%–100%) | 0.152 |
+| 2.5–3 | 2 | 100% | 2 | 100.0% (42%–100%) | 0.609 |
+| 3–3.5 | 1 | 100% | 1 | 0.0% (0%–73%) | -0.016 |
+| 3.5–4 | 1 | 0% | 1 | 0.0% (0%–73%) | -0.045 |
+| 4–4.5 | 1 | 100% | 1 | 100.0% (27%–100%) | 0.764 |
+| 4.5–5 | 2 | 50% | 2 | 100.0% (42%–100%) | 0.489 |
+| > 5 | 2 | 50% | 1 | 100.0% (27%–100%) | 1.188 |
+| 2–5, round amount (x.00) | 3 | 33% | 3 | 66.7% (25%–92%) | 0.047 |
+| 2–5, not round | 5 | 80% | 5 | 80.0% (44%–95%) | 0.152 |
+| 2–5, fast buying | 5 | 100% | 5 | 80.0% (44%–95%) | 0.489 |
+| 2–5, no fast buying | 3 | 0% | 3 | 66.7% (25%–92%) | 0.047 |
+
 ## Deployers (the wallet that signed the create)
 
 48 deployers; 6 launched more than one coin; 1 have ≥ 3 closed launches.
