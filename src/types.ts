@@ -41,6 +41,7 @@ export interface RunFile {
   run: {
     startedAt: number; endedAt: number | null; collectMin: number; followMin: number; pollSec: number;
     fastSec?: number; fastMin?: number; // fast lane (from 2026-12-02): coins younger than fastMin minutes polled every fastSec s
+    plainSec?: number; plainMin?: number; // plain lane (from 2026-12-02 evening): plain SOL coins younger than plainMin minutes polled every plainSec s
     rpcHost: string; wsGaps: { from: number; to: number }[]; wsReconnects: number;
     counts: { creates: number; tracked: number; mayhem: number; nonSolQuote: number; holderReward: number; noDevBuy: number };
   };

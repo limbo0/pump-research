@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-02 17:05 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-02 19:20 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -24,6 +24,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
 - `HELIUS_PROJECT_ID` is a repository variable (2026-12-02); the workflows read the secret or the variable.
 
 ## Done (newest first)
+- 2026-12-02 19:20 IST: faster sampling (1 s first 2 min, 5 s plain SOL coins to 30 min, 15 s the rest); ~50% more RPC calls per run, kept within the credit budgets.
 - 2026-12-02 17:05 IST: the project uses IST (reports, logs, docs, the cloud agent); stored data and run ids stay UTC on purpose.
 - 2026-12-02: `HELIUS_PROJECT_ID` set (as a variable); budgets live for Helius and Alchemy.
 - 2026-12-02: GitHub token with the workflow scope (`gh auth refresh`); the scheduled research agent; 3 RPC endpoints.

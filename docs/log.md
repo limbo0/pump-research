@@ -2,6 +2,14 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-02 19:20 IST (the owner's local session, not the scheduled agent)
+- **Owner:** "Change the sampling from 15sec to faster". Collector lanes now: **1 s** for every coin's first 2 min (was 2 s), **5 s** for plain SOL
+  coins until 30 min old (new; was 15 s), 15 s for the rest (other types, older coins). Each lane runs its own loop. ~60k requests per 5-hour run
+  (was ~40k); the collector now keeps within each provider's credit share (`applyBudgets("collect")`; collect.yml passes the usage keys).
+  Smoke test on the public RPC (31 coins): plain coins sampled every 5 s after the fast lane, Mayhem/holder-reward every 15 s, 1 s in the fast lane.
+- **Why it matters (simulation, 19:05 entry):** on the same coins, 2 s vs 15 s sampling moved the best plan from 87% to 95%.
+- **Started:** a collect run now (first with the new lanes) instead of waiting for tomorrow's 16:00 IST schedule.
+
 ## 2026-12-02 19:05 IST (the owner's local session, not the scheduled agent)
 - **Data:** collect run 46840984557 finished 18:55 IST: `runs/20261202-0824` (3,256 coins of every type, 886 plain SOL, 0 websocket gaps, 23 reconnects
   covered by the other endpoints; flagged "many reconnects" by refresh, checked: no gap). First run with the fast lane: first change at a median 2 s
