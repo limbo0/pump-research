@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 00:28 IST (local session)
+- **Simulation on both fast-sampled runs** (446 coins 2–5 SOL; 98 Axiom round): `mkt-all-at +2pt` 96.9% on Axiom round (93–99%), 92.8% on all;
+  agrees with the facts. Reports `reports/backtest/20261203-0027-real*.md`. Ledger of `20261202-1351`: waiting for the workflow trigger.
+
 ## 2026-12-03 00:25 IST (local session)
 - **First run with 1 s / 5 s lanes done** (`runs/20261202-1351`, 19:21 IST start, 5 h): 6,055 coins (33.6 creates a minute: the evening is busier,
   the 13:54 IST run had 18.1), 0 websocket gaps (155 reconnects, always one endpoint up), 86.8k requests (Helius 21.6k, Alchemy 34.8k, Chainstack 30.3k;

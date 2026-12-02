@@ -403,6 +403,18 @@ earlier coins in the local run files, and the owner's local `data/` held extra f
 
 
 
+
+### Simulation on both fast-sampled runs: the spec 96–97% (2026-12-03 00:28 IST, `reports/backtest/20261203-0027-real-axiom-round.md`, `-0027-real.md`) simulation
+Runs `20261202-0824` (2 s lane) and `20261202-1351` (first 1 s / 5 s run), like for like at 2–5 SOL, 0.02 SOL launch cost per coin, poll ticks.
+| coins | `mkt-all-at +2pt` | `+3pt` | filled 1 poll later (+2pt) |
+|---|---|---|---|
+| Axiom round 2–5 SOL (98) | **96.9%** (90% CI 93–99%) | 95.9% | 96.9% |
+| all 2–5 SOL (446) | 92.8% (91–95%) | 90.4% | 91.0% |
+
+Agrees with the facts (Axiom round devs who sold into the buying: 99.5%; spec estimate 96%); one poll late (~1 s) costs nothing here, unlike the
+trade-level facts (~1.5 pts per second, Reaction time below): the samples see the curve once a second, the facts every trade. These coins mix
+one-off and repeat wallets; for a one-off launch the facts say ≈ 91%.
+
 ### Who the spec's deployers are: repeat, automated wallets; a one-off launch ≈ 91% (2026-12-03 00:09 IST, `npm run plan`) `early` facts
 The deployer wallet's history before each create (new `deployerHistory`, backfilled for all 1,632 early coins; ~3,100 Helius credits):
 - The 324 Axiom round 2–5 SOL launches came from **117 wallets**; 23 launched the spec 5+ times (the most 23).
