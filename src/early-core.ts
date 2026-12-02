@@ -126,7 +126,7 @@ const isRound = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005
  * dev buy of exactly 3.46 SOL, from 59 different deployer wallets; funding more than one hop back, so no per-coin link). Rule, over all coins given:
  * a wallet bought (not a dev wallet) in ≥ `minCoins` coins, ≥ 80% of them share one exact, non-round dev buy (0.01 SOL), and it bought in ≥ 30% of all
  * coins with that amount. Round amounts (3.00, 5.00…) are left out: many unrelated deployers choose them, so a wallet that follows one is a bot's filter,
- * not an operator. Returns "<wallet> <amount key>": the label applies only to its coins at that amount. A pattern, not a per-coin fact: shown apart.
+ * not an operator. Pass 2 adds wallets with ≥ 90% of their coins in such series (one operator, several amounts). Returns "<wallet> <amount key>": the label applies only to its coins at that amount. A pattern, not a per-coin fact: shown apart.
  */
 export function operatorWallets(coins: EarlyCoin[], minCoins = 5): Set<string> {
   const byAmt = new Map<string, number>(), per = new Map<string, Map<string, number>>();
@@ -139,6 +139,14 @@ export function operatorWallets(coins: EarlyCoin[], minCoins = 5): Set<string> {
     const total = [...m.values()].reduce((s, x) => s + x, 0); if (total < minCoins) continue;
     const [k, n] = [...m].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0];
     if (!isRound(Number(k)) && n >= minCoins && n / total >= 0.8 && n / byAmt.get(k)! >= 0.3) out.add(`${w} ${k}`);
+  }
+  // Pass 2: one operator can run several series (the same wallets bought in both the 3.46 and the 3.49 SOL series, 2026-12-02). A wallet with
+  // ≥ minCoins coins, ≥ 90% of them at amounts that pass 1 found to be operator series, is that operator's in all of those coins.
+  const opAmts = new Set([...out].map((x) => x.slice(x.indexOf(" ") + 1)));
+  for (const [w, m] of per) {
+    const total = [...m.values()].reduce((s, x) => s + x, 0); if (total < minCoins) continue;
+    const at = [...m].filter(([k]) => opAmts.has(k));
+    if (at.reduce((s, [, x]) => s + x, 0) / total >= 0.9) for (const [k] of at) out.add(`${w} ${k}`);
   }
   return out;
 }

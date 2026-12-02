@@ -318,28 +318,31 @@ the full 2–5 SOL run is next (cost estimate first). Facts established while bu
   the bundle wallets lost (e.g. −1.50, −0.47, −0.13 SOL on this coin). In the 2 bundled test coins: dev wallets +4.47 SOL in total (2 wins), the whole
   bundle +2.70 SOL (1 win, 1 loss). This is why a bundled dev's "win" can't be copied, and why the report also counts the bundle's own wallets.
 
-### Full 2–5 SOL run (2026-12-02 08:20 UTC, `reports/early-20261202-0817.md`): 1,183 coins, 935 closed launches
+### Full 2–5 SOL run (2026-12-02 08:20 UTC, `reports/early-20261202-0842.md`): 1,183 coins, 935 closed launches
 GitHub run 46808057895 (04:11–08:10 UTC, 361,004 requests over Helius, Alchemy and Chainstack; 10 coins skipped: > 20,000 curve txs; 105 capped at 600
 txs, covered a median 9 s). **Who the fast buyers are, answered:**
 
 | | share of others' early SOL (15 s) |
 |---|---|
 | linked to the deployer by a per-coin fact (in the create tx, dev signed/paid/funded, same funder) | 6.1% |
-| **operator pattern** (new label: the same wallets in every coin of one exact non-round dev buy) | **11.2%** (27.5% at 3–4 SOL) |
-| no link found | 59.6% |
-| not checked (smaller buyers) | 21.2% |
+| **operator pattern** (new label: the same wallets in the coins of one operator's exact non-round dev buys) | **18.1%** (42.2% at 3–4 SOL) |
+| no link found | 54.0% |
+| not checked (smaller buyers) | 20.8% |
 
-- **Hidden bundles exist and are serial:** 11 wallets bought early in 94 of the 128 coins with a dev buy of exactly **3.46 SOL**, from 94 different
-  deployer wallets (6 of them in the create's own slot of all 59 coins they were seen in); 22 wallets in all 68 coins at **3.49 SOL**. Their funding is more
+- **Hidden bundles exist and are serial:** 84 wallets bought early in 113 of the 128 coins with a dev buy of exactly **3.46 SOL**, from 112 different
+  deployer wallets (6 of them in the create's own slot of every coin they were seen in); 62 wallets in all 68 coins at **3.49 SOL**; largely the same
+  wallets in both series (one operator, two amounts; they buy small, sell all at once ~1 min later and lose 40–60%: paid volume). Their funding is more
   than one hop back, so no per-coin check links them; the cross-coin pattern does. Real dev wallets "won" 97–100% of those launches: an operator's
-  machine, not something a newcomer can copy. Earlier "3–3.5 SOL wins 90%" was this. In the create slot, 36% of early SOL is linked once they count.
-- **With every linked buyer (incl. the operator pattern) left out**, 2–5 SOL real devs won **75.9%** (597 closed). By others' unlinked buying in 15 s:
-  < 10 pts **59.1%** (323), 10–30 pts 93.0% (143), ≥ 30 pts **98.5%** (131).
-- **Round amounts, again:** no linked buyer, 2–5 SOL: round (x.00) **85.6%** (270) vs other amounts **67.9%** (327). Round launches drew ≥ 10 pts of unlinked
-  fast buying 56% of the time vs 38%; with it both win ~95%. The round effect works through the fast buyers.
-- **Bots buy almost everything:** wallets that buy early across ≥ 3 coins of ≥ 3 deployers entered 93% of these coins, round or not. So it is not *whether*
+  machine, not something a newcomer can copy. Earlier "3–3.5 SOL wins 90%" was this. In the create slot, 48% of early SOL is linked once they count.
+- **With every linked buyer (incl. the operator pattern) left out**, 2–5 SOL real devs won **75.7%** (584 closed). By others' unlinked buying in 15 s:
+  < 10 pts **59.2%** (321), 10–30 pts 93.3% (135), ≥ 30 pts **98.4%** (128).
+- **Round amounts, again:** no linked buyer, 2–5 SOL: round (x.00) **85.6%** (270) vs other amounts **67.2%** (314). Round launches drew ≥ 10 pts of unlinked
+  fast buying 56% of the time vs 36%; with it both win ~95%. The round effect works through the fast buyers.
+- **Bots buy almost everything, and mostly lose:** wallets that buy early across ≥ 3 coins of ≥ 3 deployers (operators left out) entered 90% of these
+  coins, round or not; on 2,567 settled (bot, coin) pairs (`reports/bots-20261202-0842.md`, 4,292 of 14,514 pairs fetched so far) they won 35.7%,
+  median return −3%, median hold **11 s**, one sell. They are the dev's exit liquidity in the first seconds. So it is not *whether*
   bots come but how much they buy that differs. Bundles, whole result (dev + linked wallets, 210 settled): 85.2% vs dev wallets alone 88.1%.
-- Next: the bot registry (`npm run bots`: their entries, exits, P&L) runs with the 0.5–2 SOL control sample.
+- Next: the rest of the bot pairs and the 0.5–2 SOL control sample (do these bots also enter smaller dev buys? the trigger threshold).
 
 ## Backtest results (simulation)
 ### Six runs (2026-12-02, `reports/20261202-0413.md`, like for like `reports/20261202-0414-real.md`) `backtest`

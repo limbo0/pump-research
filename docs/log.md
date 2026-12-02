@@ -4,11 +4,13 @@ What each run of the scheduled research agent did, newest first. Short and factu
 
 ## 2026-12-02 08:25 UTC (the owner's local session, not the scheduled agent)
 - **Workflow finished:** early-buyers 2–5 SOL, run 46808057895: 1,183 coins saved and pushed (`early/*.json.gz`), 361,004 requests (305/coin; Chainstack
-  served getTransaction but refused getSignaturesForAddress). Report `reports/early-20261202-0817.md`.
+  served getTransaction but refused getSignaturesForAddress). Report `reports/early-20261202-0842.md`.
 - **Built:** label "operator pattern (one exact dev buy)" (`operatorWallets` in early-core.ts): wallets in ≥ 5 coins, ≥ 80% at one exact non-round dev buy,
-  in ≥ 30% of all coins at it. Counted as linked in early-report and excluded from bots. Found 11 wallets on the 3.46 SOL series (94 deployers), 22 on 3.49.
-- **Facts:** early SOL: 6.1% linked per coin, 11.2% operator pattern, 59.6% no link, 21.2% not checked. No linked buyer at 2–5 SOL: 75.9% wins; round 85.6%
-  vs other 67.9%; unlinked buying < 10 pts 59.1%, ≥ 30 pts 98.5%. In FINDINGS, playbook.
+  in ≥ 30% of all coins at it. Counted as linked in early-report and excluded from bots. Pass 2: wallets with ≥ 90% of coins in those series. Found 84 wallets on the 3.46 SOL series (112 deployers), 62 on 3.49 (largely the same).
+- **Facts:** early SOL: 6.1% linked per coin, 18.1% operator pattern, 54.0% no link, 20.8% not checked. No linked buyer at 2–5 SOL: 75.7% wins; round 85.6%
+  vs other 67.2%; unlinked buying < 10 pts 59.2%, ≥ 30 pts 98.4%. Bots (2,567 settled pairs): win 35.7%, median −3%, hold 11 s. In FINDINGS, playbook.
+- **Helius path verified live** (run 46832005884): the 4 fixture coins came back identical (39/344, 4/6, 32/25, 130/490 trades/txs) at 9–44 requests per coin
+  (before ~120–600). Chainstack answers it with HTTP 403 and is dropped for it.
 - **Next:** 0.5–2 SOL control sample with the bots step (registry) once the Helius comparison run has started.
 
 ## 2026-12-02 07:15 UTC (the owner's local session, not the scheduled agent)

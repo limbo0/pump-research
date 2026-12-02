@@ -37,8 +37,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   `mkt-all-at +2pt` 87.2% like for like at 2–5 SOL (simulation; 71.8% if filled one poll later), `reports/20261202-0500.md`, `-0501-real.md`, `-0501-real-2.md` (> 5 SOL).
   `--fill-delay N` (2026-12-02) fills sells N polls late; with 1, "sell everything at the first poll (~9 s)" wins 84.1% (`reports/20261202-0508-real-delay1.md`).
   Scheduled research agent: what each run did is in `docs/log.md`.
-- 2026-12-02 08:20: early-buyers 2–5 SOL done (1,183 coins, `reports/early-20261202-0817.md`): early SOL 6% linked, 11% serial operators (3.46/3.49 SOL series),
-  ~60% no link; no linked buyer: 75.9% wins, round amounts 85.6% vs 67.9%.
+- 2026-12-02 08:20: early-buyers 2–5 SOL done (1,183 coins, `reports/early-20261202-0842.md`): early SOL 6% linked, 18% serial operators (3.46/3.49 SOL series),
+  ~54% no link; no linked buyer: 75.7% wins, round amounts 85.6% vs 67.2%. Bots hold a median 11 s and lose 3% (`reports/bots-20261202-0842.md`).
 - 2026-12-02 07:10: `npm run launch-rules` (`reports/launch-rules-20261202-0708.md`): the only rule that held out of sample: dev buy > 2 SOL in a round amount
   (x.00) 86.8% on the later half (205), 83% for new deployers; round 2–5 SOL launches draw fast buying 72% vs 53%. Simulation (`--amount round`, 1 poll late):
   "sell immediately" 87.5% for round 2–5 SOL vs 82.3% other amounts (`reports/20261202-0711-real-*-delay1.md`). Collector fast lane (2 s polls, first 2 min).
@@ -154,7 +154,8 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   endpoints answer "unsupported method" and are dropped for it at once; without Helius or after one failure the two-step fetch runs (`--no-gtfa` forces it). Labels are derived in the report, never stored (`labelBuyers`): linked = in the create
   tx / dev wallet signed or paid / funded by a dev wallet / same funder as the deployer; "shares a funder with another early buyer" is shown apart (exchanges);
   "no link found" is not proof of independence. **Operator pattern** (2026-12-02, also linked): wallets that buy early in ≥ 5 coins, ≥ 80% at one exact
-  non-round dev buy and in ≥ 30% of all coins at it (`operatorWallets`; e.g. 11 wallets across the 3.46 SOL series of 94 deployer wallets). Files: `early/<run id>.json.gz` on `data` (merged per coin like ledgers; manual workflow `early-buyers.yml`).
+  non-round dev buy and in ≥ 30% of all coins at it, plus wallets with ≥ 90% of their coins in such series (`operatorWallets`; e.g. 84 wallets across the
+  3.46 SOL series of 112 deployer wallets, mostly the same as the 3.49 series). Files: `early/<run id>.json.gz` on `data` (merged per coin like ledgers; manual workflow `early-buyers.yml`).
 - **Bots (facts only)** (`src/bots.ts`, 2026-12-02): a bot = a wallet that bought in the early window of ≥ 3 coins of ≥ 3 deployers and was never linked to
   a deployer. For each (bot, coin): all transactions of its token account for the mint → `outcomeOf` (SOL in/out, sells, first buy / first and last sell
   times, holds). Stored in `bots/bots.json.gz` on `data` (merged per pair). Report: bots' share of early buying and the real devs' win rate with/without a
