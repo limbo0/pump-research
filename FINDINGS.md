@@ -6,23 +6,26 @@ Goal (owner, 2026-11-29): record live Pump.fun deployments, learn from other dep
 ## How close we are to the goal
 All numbers here are **simulation** (`backtest`), except where marked. "Incl. creator fees" adds the *estimated* creator fees from others' volume (lower bound).
 
-| 1 SOL dev buy on every plain SOL coin | 2026-11-30: 4,548 coins, 4 runs | 2026-11-29: 806 coins, 1 run (superseded) |
-|---|---|---|
-| Sell immediately (incl. creator fees) | 29.1% | 30.9% |
-| Best sell strategy (`all-at 10%`): without / incl. creator fees | 31.0% / 36.0% | – / 38.2% |
-| Same, out of sample (picked on the earlier half of coins, scored on the later half) | 28.4% (27–30%) | – |
-| **Ceiling for any sell strategy:** perfect-hindsight single sell (incl. creator fees; not achievable) | **46.3%** | 45.8% |
-| Others' net buying ever beat our bag (a win was possible at all) | 34.2% | 39.2% |
+| 1 SOL dev buy on every plain SOL coin | 2026-12-02: 7,866 coins, 6 runs | 2026-11-30: 4,548 coins, 4 runs | 2026-11-29: 806 coins, 1 run (superseded) |
+|---|---|---|---|
+| Sell immediately (incl. creator fees) | – | 29.1% | 30.9% |
+| Best sell strategy (`all-at 10%`), without creator fees | 31.4% (31–32%) | 31.0% (36.0% incl. fees) | 38.2% incl. fees |
+| Same, out of sample (picked on the earlier half of coins, scored on the later half) | 31.3% (30–33%) | 28.4% (27–30%) | – |
+| **Ceiling for any sell strategy:** perfect-hindsight single sell (incl. creator fees; not achievable) | (not recomputed) | **46.3%** | 45.8% |
+| Others' net buying ever beat our bag (a win was possible at all) | 34.2% | 34.2% | 39.2% |
 
 **Sell timing alone can't reach the goal** (confirmed on 5.6× the data). The launch side decides it. The strongest lead so far is *what size of dev buy* to make
-(next section), now checked against **on-chain facts** (2026-12-01, "Real devs: wins and losses"):
+(next section), now checked against **on-chain facts** ("Real devs: wins and losses"). 2026-12-02: 6 runs, 5 ledgers (17,003 launches); 2026-12-01 in brackets:
 
 | plain SOL, real dev buy 2–5 SOL (closed launches) | simulation (ladder 15%/20%/25%) | real devs (facts) |
 |---|---|---|
-| all launches | 79.4% | 81.0% (78–84%) |
-| without co-buyers in the create tx (no bundle in that tx) | – | 76.2% (73–79%) |
-| same, deployers with a single 2–5 SOL launch (closest to our case) | – | 66.9% (60–73%) |
-| others bought < 10 points of the curve by ~11 s (no co-buyers) | 35% | 51.7% (46–58%) |
+| all launches | 77.8% (76–80%), 1,243 coins [79.4%] | **82.1% (80–84%)**, 765 closed [81.0%] |
+| out of sample (rank on earlier coins, score on later) | 76.2% (73–79%), still #1 [78–80%] | – |
+| without co-buyers in the create tx (no bundle in that tx) | – | **78.3% (75–81%)**, 621 [76.2%] |
+| same, deployer launched nothing in the previous 60 min (known at launch) | – | 72.8% (67–78%), 169 [71.9%] |
+| same, deployers with a single 2–5 SOL launch in the data (hindsight grouping) | – | [66.9% (60–73%), 2026-12-01 only] |
+| others bought < 10 points of the curve by ~11 s (no co-buyers) | [35%] | 54.7% (49–60%), 247 [51.7%] |
+| others bought 10–30 / ≥ 30 points by ~11 s (no co-buyers) | – | 95.5% / 90.8% [95.3% / 88.2%] |
 
 So a 2–5 SOL dev buy wins about **2 in 3 to 3 in 4** for devs like us: real, but not near 100%, and the remainder depends on fast buyers we can't yet identify.
 
@@ -206,6 +209,12 @@ the full 2–5 SOL run is next (cost estimate first). Facts established while bu
   bundle +2.70 SOL (1 win, 1 loss). This is why a bundled dev's "win" can't be copied, and why the report also counts the bundle's own wallets.
 
 ## Backtest results (simulation)
+### Six runs (2026-12-02, `reports/20261202-0413.md`, like for like `reports/20261202-0414-real.md`) `backtest`
+Added `runs/20261201-0443` (3,971 coins of every type) and `-2153` (6,962, the most so far: ~23 creates/min at 22–03 UTC), both recorded with the 3-endpoint
+pool (0 websocket gaps; the second had 1 reconnect that cost nothing, since the other endpoints' websockets stayed up). Plain SOL coins: 7,866.
+Nothing moved: best 1 SOL plan 31.4% (out of sample 31.3%), others ≥ bag 34.2%; like for like 2–5 SOL ladder 15%/20%/25% 77.8%, out of sample 76.2%, #1.
+Real devs (facts, `reports/deployers-20261202-0413.md`, 5 ledgers; the 21:53 run's ledger was still being fetched): 2–5 SOL 82.1%, without co-buyers 78.3%.
+
 ### Four runs (2026-11-30, `reports/20261130-1949.md`): 4,548 plain SOL coins from `runs/20261129-0540`, `-1846`, `20261130-0224`, `-1205`, 1 SOL dev buy `backtest`
 Coverage: 00–24 UTC except 08–12 (158 coins). The 1205 run had 2 ws gaps (12 s in all); all runs healthy.
 
