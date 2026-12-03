@@ -84,6 +84,9 @@ log(); log("| group | 1. the buying comes (no linked buyer) | 2. devs who did it
 line("all", rows);
 const sorted = [...rows].sort((x, y) => x.t0 - y.t0), mid = sorted.length ? sorted[Math.floor(sorted.length / 2)].t0 : 0;
 line("earlier half (by create time)", rows.filter((x) => x.t0 < mid)); line("later half", rows.filter((x) => x.t0 >= mid));
+// Deployers not seen in the earlier half (2026-12-03): a wallet that repeats the spec could carry its own luck from one half to the other.
+{ const seen = new Set(rows.filter((x) => x.t0 < mid).map((x) => x.deployer));
+  line("later half, wallets not seen in the earlier half", rows.filter((x) => x.t0 >= mid && !seen.has(x.deployer))); }
 for (const d of [...new Set(rows.map((x) => istDay(x.t0)))].sort()) line(`${d} (IST)`, rows.filter((x) => istDay(x.t0) === d));
 for (const v of [...new Set(rows.map((x) => Math.round(x.dev)))].sort()) line(`dev buy ${v}.00 SOL`, rows.filter((x) => Math.round(x.dev) === v));
 line("deployer's first coin in our data (like ours)", rows.filter((x) => x.prior === 0)); line("deployer with earlier coins", rows.filter((x) => x.prior > 0));
@@ -132,10 +135,13 @@ log("Each cell: estimate (the buying comes × devs who did it won) on the earlie
 log("can't be picked (shown in brackets). Facts in both factors; the product is an estimate.");
 log(); log(`| pts \\ within | ${GRID_SEC.map((s) => `${s} s`).join(" | ")} |`); log(`|---|${GRID_SEC.map(() => "---").join("|")}|`);
 const fmt = (v: number) => (Number.isFinite(v) ? `${(100 * v).toFixed(1)}%` : "–");
-let best: { pts: number; sec: number; est: number } | undefined;
+// the best cell on a set of coins (≥ 20 devs who did it), first in grid order on ties
+const pick = (g: Row[]) => { let b: { pts: number; sec: number; est: number } | undefined;
+  for (const p of GRID_PTS) for (const sec of GRID_SEC) { const e = cell(g, p, sec); if (e.nf >= 20 && Number.isFinite(e.est) && (!b || e.est > b.est + 1e-12)) b = { pts: p, sec, est: e.est }; }
+  return b; };
+const best = pick(early1);
 for (const p of GRID_PTS) {
   const cells = GRID_SEC.map((sec) => { const e = cell(early1, p, sec), l = cell(later1, p, sec);
-    if (e.nf >= 20 && Number.isFinite(e.est) && (!best || e.est > best.est + 1e-12)) best = { pts: p, sec, est: e.est };
     const txt = `${fmt(e.est)} → ${fmt(l.est)}`; return e.nf >= 20 ? txt : `(${txt})`; });
   log(`| +${p} | ${cells.join(" | ")} |`);
 }
@@ -145,6 +151,23 @@ if (best) {
   log(`Earlier-half pick: **+${best.pts} pts within ${best.sec} s**, ${fmt(best.est)} on the earlier half → **${fmt(l.est)} on the later half** (selection bias ${Number.isFinite(l.est) ? `${(100 * (best.est - l.est)).toFixed(1)} pts` : "–"}).`);
   log(`The spec's trigger (+${a.pts} pts within ${SEC} s) on the later half: ${fmt(d.est)}. A pick that doesn't beat the spec on the later half is no reason to change it.`);
 } else log("No cell has ≥ 20 devs who did it on the earlier half: too few coins to choose.");
+
+// Leave one IST day out (2026-12-03): one time split is one draw; here every day is held out once, the trigger is picked on the other days and
+// scored on the held-out one, next to the spec's fixed trigger. A day the spec does badly on is drift; a pick that keeps losing to the spec is overfit.
+const days = [...new Set(all.map((x) => istDay(x.t0)))].sort();
+if (days.length >= 3) {
+  log(); log(`## Which trigger, leave one day out (${days.length} IST days)`);
+  log("Each row: the trigger picked on the other days (≥ 20 devs who did it), and both it and the spec scored on the held-out day (estimate from facts).");
+  log(); log(`| held-out day | coins | pick on the other days | pick on the held-out day | spec (+${a.pts} pts within ${SEC} s) on the held-out day |`); log("|---|---|---|---|---|");
+  let wins = 0, losses = 0;
+  for (const d of days) {
+    const test = all.filter((x) => istDay(x.t0) === d), b = pick(all.filter((x) => istDay(x.t0) !== d)), s0 = cell(test, PTS * 100, SEC);
+    const t = b ? cell(test, b.pts, b.sec) : undefined, small = s0.nr < 20 ? " (under 20 coins: noise)" : "";
+    if (t && Number.isFinite(t.est) && Number.isFinite(s0.est) && Math.abs(t.est - s0.est) > 1e-12) t.est > s0.est ? wins++ : losses++;
+    log(`| ${d}${small} | ${test.length} | ${b ? `+${b.pts} pts within ${b.sec} s (${fmt(b.est)})` : "–"} | ${t ? fmt(t.est) : "–"} | ${fmt(s0.est)} |`);
+  }
+  log(); log(`The pick beat the spec on ${wins} held-out day(s) and lost on ${losses} (ties not counted).`);
+}
 
 // The loss case: the buying doesn't reach the trigger in time. Does it come later, and what did those real devs get?
 const miss = rows.filter((x) => x.noLinked && !x.reach);

@@ -8,6 +8,7 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | all | – | – | – | – |
 | earlier half (by create time) | – | – | – | – |
 | later half | – | – | – | – |
+| later half, wallets not seen in the earlier half | – | – | – | – |
 | deployer's first coin in our data (like ours) | – | – | – | – |
 | deployer with earlier coins | – | – | – | – |
 | wallet with one launch of the spec here (one-off) | – | – | – | – |
