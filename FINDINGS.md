@@ -471,6 +471,22 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
 
+### Run `20261203-0834` and shadow session 3 added; risk per IST day (2026-12-03 22:12 IST, `reports/plan/20261203-2212.md`, `reports/shadow/20261203-2213.md`, `reports/backtest/20261203-2210-real.md`, `-2211-real.md`) facts + estimate + simulation
+Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was still running, its early buyers dispatched), 9 ledgers, early facts of the 09:01 IST run and all 3 shadow sessions.
+- **Shadow, 3 sessions joined (facts about our own view, 103 spec launches, public RPC):** live trigger fired on 93 (90.3%) at +0.3 s (slot +2); live and
+  fact triggers agree on **101 of 103** (93 both, 8 neither; 2 where only the facts fired). At the live trigger + 0.4 / 1 / 2 s the facts' unlinked buying
+  was still ≥ +2 pts on 93 / 93 / 90 of 93. Creates seen 203 ms after their slot (p90 399), curve updates 190 ms (p90 348).
+- **Plan (facts, 456 spec coins):** the buying comes 96.3% (417 of 433 without a linked buyer); later half 94.9%; wallets not seen in the earlier half
+  86.7% (72 of 83); devs who sold into it won 305 of 306. **Today (2026-12-03 IST) 91.5% (65 of 71; 90% CI 84–96%)** vs 96–100% on earlier days: still
+  inside the intervals, still the lowest day.
+- **New: risk per IST day and for later-half new wallets** (estimate built from facts, k = 3 slots): 11-30 94.1% (118), 12-01 100% (48), 12-02 94.9% (196),
+  **12-03 90.1% (71; 83–95%)**; earlier half 96.3% vs later half 92.6%; **later-half wallets not seen in the earlier half 81.6% (71 of 87; 90% CI 74–87%)**;
+  one-off wallets 87.5% (56). The last two are the closest to a launch of ours: **≈ 82–88% (estimate), lower than the 86–92% of 15:25 IST.**
+  The loss stays capped (worst −4.8%, mean when losing −4.0%). Overlapping intervals: a downward drift to watch, not yet a proven change.
+- **Round edge per day (facts, bots report, real devs 2–5 SOL, no linked buyer):** 12-03 round 86.0% (50) vs other amounts 49.3% (71): the edge holds.
+- **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
+  0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
+
 ### Shadow session 2, both sessions joined, and the 09:01 IST run added (2026-12-03 15:25 IST, `reports/shadow/20261203-1525.md`, `reports/plan/20261203-1525.md`) facts + estimate
 - **Shadow, 2 sessions (facts about our own view; 66 spec launches, 280 minutes, public RPC):** trigger fired on 59 (89.4%; 90% CI 82–94%) at slot +2
   (+0.4 s), its update seen 202 ms after its slot (p90 335, max 428). The live curve held ≥ +2 pts at the trigger + 0.4 / 1 / 2 s on **59 of 59** (lowest +2.4 pts).

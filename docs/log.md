@@ -2,6 +2,19 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 22:15 IST (scheduled research agent)
+- **Data:** new collect run `20261203-0834` (16:00 IST cron, success; health: 0 ws gaps, reconnects only); its ledger 47117231529 still running (a
+  scheduled ledger 47129443092 waits behind it), so deployers/launch-rules/model cover 9 ledgers. Early file of shadow session 3 (`shadow-20261203-0957`) added.
+- **Reports:** `backtest/20261203-2207.md`, `-2210-real.md` (10 runs, 2–5 SOL like for like: `mkt-all-at +2pt` 89.3%, out of sample 91.0%; simulation),
+  `-2211-real.md` (4 fast-sampled runs, 790 coins: 92.5%, out of sample 91.9%; simulation), `deployers/`, `launch-rules/`, `launch-model/`, `early/`,
+  `bots/20261203-2208.md`, `plan/20261203-2212.md`, `shadow/20261203-2213.md`.
+- **Facts:** shadow, 3 sessions: live and fact triggers agree 101 of 103; still ≥ +2 pts 1 s after the live trigger on 93 of 93. Plan: buying 96.3%,
+  today 91.5% (71); sellers 305 of 306. Round edge 12-03: 86.0% vs 49.3%: holds.
+- **Built:** risk table in `npm run plan` gains per-IST-day rows and "later half, wallets not seen in the earlier half" (regression updated).
+  **Estimate:** k = 3 today 90.1% (71), new wallets 81.6% (87), one-off 87.5% (56) → ours ≈ 82–88% (was 86–92%): downward drift to watch.
+- **Workflows:** early-buyers dispatched (default args) for the 0834 run's 2–5 SOL coins; bots all fetched (23,203 of 23,205). No failures.
+- **Next:** the 0834 ledger + early facts → plan again; check whether 12-03's lower day repeats on 12-04 (Friday 19:30 IST collect).
+
 ## 2026-12-03 17:14 IST (local session)
 - **Ledger 47067418140 done** (collect `20261203-0331`, success; 9 ledgers). Plan `reports/plan/20261203-1714.md`: devs who sold into the buying won 305 of 306;
   today's 27 of 27. Third shadow session running (15:27–17:57 IST) beside the scheduled collect 47067677854.

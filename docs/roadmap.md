@@ -34,6 +34,8 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    dev sells), the launch overhead measured (≈ 1.2% of SOL traded), execution facts and a bankroll. Loss per launch capped at ~5%; mean +30%. Next: watch
    the edge (per-day rows, daily shadow sessions); the send-to-land time needs a real send (token-launch); a lead to test out of sample: triggers that fire
    in a later slot than the create's (84%, 19 coins) are weaker than create-slot fires (98.8%).
+   **2026-12-03 22:12 IST:** the risk table has per-IST-day rows and "later half, wallets not seen in the earlier half" (81.6%, 87; today 90.1%):
+   the drift check of the estimate itself. Watch whether 12-03's lower day repeats on 12-04 with the 0834 run's early facts.
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
    (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
    a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.

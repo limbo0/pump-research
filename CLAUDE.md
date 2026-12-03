@@ -56,6 +56,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   95.3% wins, mean +29.6% per SOL, worst −4.9% (no buyers: fees + overhead); one-off wallets 89.8% (59); the loss per launch is capped at ~5%.
 - 2026-12-03 15:26 IST: shadow session 2 + both joined (`reports/shadow/20261203-1525.md`): 66 live spec launches, live and fact triggers agree on 65 of 66;
   plan with the 09:01 IST run's early facts (`reports/plan/20261203-1525.md`, 412 coins): risk k = 3 94.4%, one-off wallets 86.4%; today's buying 90.0% (50): watch.
+- 2026-12-03 22:12 IST: 10 full runs (+ `20261203-0834`, ledger pending), 3 shadow sessions joined (103 spec launches, live and fact triggers agree 101 of 103,
+  `reports/shadow/20261203-2213.md`); plan risk now per IST day + later-half new wallets (`reports/plan/20261203-2212.md`): today 90.1%, new wallets 81.6% (87) → ours ≈ 82–88% (estimate; drift to watch).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
