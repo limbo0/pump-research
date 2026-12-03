@@ -915,5 +915,71 @@
     "error": "no usage API for this provider"
    }
   ]
+ },
+ {
+  "at": "2026-12-03T16:42:22.444Z",
+  "usage": [
+   {
+    "host": "mainnet.helius-rpc.com",
+    "provider": "helius",
+    "unit": "credits",
+    "used": 715927,
+    "remaining": 284073,
+    "limit": 1000000,
+    "plan": "free",
+    "cycleEnd": "2026-12-29"
+   },
+   {
+    "host": "solana-mainnet.g.alchemy.com",
+    "provider": "alchemy",
+    "unit": "CU",
+    "used": 9385240,
+    "limit": 30000000,
+    "remaining": 20614760,
+    "cycleEnd": "2027-01-01"
+   },
+   {
+    "host": "solana-mainnet.core.chainstack.com",
+    "provider": "other",
+    "unit": "credits",
+    "used": null,
+    "limit": null,
+    "remaining": null,
+    "error": "no usage API for this provider"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-03T16:47:30.115Z",
+  "usage": [
+   {
+    "host": "mainnet.helius-rpc.com",
+    "provider": "helius",
+    "unit": "credits",
+    "used": 720403,
+    "remaining": 279597,
+    "limit": 1000000,
+    "plan": "free",
+    "cycleEnd": "2026-12-29"
+   },
+   {
+    "host": "solana-mainnet.g.alchemy.com",
+    "provider": "alchemy",
+    "unit": "CU",
+    "used": 9397220,
+    "limit": 30000000,
+    "remaining": 20602780,
+    "cycleEnd": "2027-01-01"
+   },
+   {
+    "host": "solana-mainnet.core.chainstack.com",
+    "provider": "other",
+    "unit": "credits",
+    "used": null,
+    "limit": null,
+    "remaining": null,
+    "error": "no usage API for this provider"
+   }
+  ]
  }
 ]
