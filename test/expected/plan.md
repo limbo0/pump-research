@@ -56,3 +56,32 @@ Devs who sold into ≥ 2 pts won ~97–99% (above); below ~0.5 pts the fees and 
 | 3 s | 0 | – | – | – | – |
 | 5 s | 0 | – | – | – | – |
 | 10 s | 0 | – | – | – | – |
+
+## Reaction in slots: the others' net buying 0–25 slots after the trigger slot (0 coins where it fired)
+The same as above, by slot (~0.4 s each): what a sell landing that many slots after the trigger's slot would sell into. Facts. A sell sent after seeing the
+trigger lands in a later slot, so after those buys; a sell landing in the trigger's own slot may land before them (see the devs' table below).
+
+| sell lands after the trigger slot | coins covered | still ≥ +2 pts | below +0.5 pts | median net (pts) |
+|---|---|---|---|---|
+| 1 (~0.4 s) | 0 | – | – | – |
+| 2 (~0.8 s) | 0 | – | – | – |
+| 3 (~1.2 s) | 0 | – | – | – |
+| 5 (~2.0 s) | 0 | – | – | – |
+| 8 (~3.2 s) | 0 | – | – | – |
+| 13 (~5.2 s) | 0 | – | – | – |
+| 25 (~10.0 s) | 0 | – | – | – |
+
+## Real devs' first sell, in slots after the trigger slot (0 closed launches, one buy, no co-buyers, no linked buyer)
+How soon after the buying crossed the trigger the real devs' sells landed, and how they did. Facts; they chose their own timing (later sellers may have
+watched the buying grow, so the later rows are not a safe plan for everyone). "Before the buying": the sell landed earlier in the trade order than
+the trades that took the others' net to the trigger (same slot), i.e. it sold into less.
+
+| first sell landed | devs (after the buying) | won | median result per SOL | worst | before the buying: devs, won |
+|---|---|---|---|---|---|
+| 0–3 slots (≤ ~1.2 s) | 0 | – | – | – | 0, 0 |
+| 4–7 (~1.6–2.8 s) | 0 | – | – | – | 0, 0 |
+| 8–12 (~3.2–4.8 s) | 0 | – | – | – | 0, 0 |
+| 13–25 (~5–10 s) | 0 | – | – | – | 0, 0 |
+| 26+ (> 10 s) | 0 | – | – | – | 0, 0 |
+
+Share of these devs whose sell landed within 3 slots of the trigger: –; within 5: –.

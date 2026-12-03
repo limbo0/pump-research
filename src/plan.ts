@@ -43,7 +43,7 @@ const log = (s = "") => { console.log(s); out.push(s); };
 const pc = (k: number, n: number) => (n ? `${((100 * k) / n).toFixed(1)}% (${k} of ${n}; 90% CI ${wilson(k, n).map((v) => (100 * v).toFixed(0)).join("–")}%)` : "–");
 
 const ops = operatorWallets([...early.values()]);
-interface Row { t0: number; deployer: string; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; sellT: number; atSell: number;
+interface Row { t0: number; deployer: string; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; slots: [number, number][]; sellT: number; sellSlot: number; atSell: number;
   win: boolean; closed: boolean; result: number; reach: boolean; followed: boolean }
 // unlinked net buying (curve points) after each trade, the dev's first sell: enough to score any trigger (pts, sec) on the same coins
 const reachBy = (x: Row, pts: number, sec: number) => x.path.some(([t, n]) => t <= sec && n >= pts);
@@ -52,7 +52,7 @@ const GRID_SEC = [2, 3, 5, 10, 15], GRID_PTS = [1, 2, 3, 4, 5, 7, 10];
 const all: Row[] = [];
 for (const c of early.values()) {
   if (!isSpecLaunch(c.devSol0, uri.get(c.mint), TOOL) || c.coveredSec < Math.min(SEC, ...GRID_SEC)) continue;
-  const W = new Set(c.wallets), { linked, path } = unlinkedPath(c, ops);
+  const W = new Set(c.wallets), { linked, path, slots } = unlinkedPath(c, ops);
   const lc = ledger.get(c.mint), l = lc ? summarize(lc) : undefined;
   const k = c.trades.findIndex((t) => W.has(t.user) && !t.buy);
   const atSell = k < 0 ? 0 : c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / c.r0;
@@ -60,7 +60,7 @@ for (const c of early.values()) {
   const x: Row = { t0: c.t0, deployer: c.deployer, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size,
     ...(c.deployerHistory ? { wTxs: c.deployerHistory.txs, wMore: c.deployerHistory.more,
       wAgeDays: c.deployerHistory.oldest ? (c.createTime - c.deployerHistory.oldest) / 86400 : 0 } : {}), cov: c.coveredSec, noLinked: linked.size === 0,
-    eligible, path, sellT: k < 0 ? Infinity : c.trades[k].t, atSell, win: l?.status === "win", closed: !!l && closed(l), result: l && l.devBuySol ? l.result / l.devBuySol : 0, reach: false, followed: false };
+    eligible, path, slots, sellT: k < 0 ? Infinity : c.trades[k].t, sellSlot: k < 0 ? Infinity : c.trades[k].slot, atSell, win: l?.status === "win", closed: !!l && closed(l), result: l && l.devBuySol ? l.result / l.devBuySol : 0, reach: false, followed: false };
   x.reach = reachBy(x, PTS, SEC); x.followed = followedBy(x, PTS, SEC);
   all.push(x);
 }
@@ -185,6 +185,33 @@ for (const d of [0, 1, 2, 3, 5, 10]) {
   const g = fired.filter(({ x, t }) => x.cov >= t + d), v = g.map(({ x, t }) => 100 * netAt(x, t + d)).sort((p, q) => p - q);
   log(`| ${d} s | ${g.length} | ${pc(v.filter((n) => n >= 2).length, g.length)} | ${pc(v.filter((n) => n >= 1).length, g.length)} | ${pc(v.filter((n) => n < 0.5).length, g.length)} | ${g.length ? v[Math.floor(v.length / 2)].toFixed(1) : "–"} |`);
 }
+
+// Reaction in slots (2026-12-03): block times are whole seconds, which blurs the first second; every trade also has its slot (~0.4 s).
+// The trigger slot = the slot of the unlinked trade that crossed --pts within --sec s. Facts.
+const firedS = fired.map(({ x }) => { const i = x.path.findIndex(([t, n]) => t <= SEC && n >= PTS); return { x, s: x.slots[i][0], t: x.path[i][0] }; });
+log(); log(`## Reaction in slots: the others' net buying 0–25 slots after the trigger slot (${firedS.length} coins where it fired)`);
+log("The same as above, by slot (~0.4 s each): what a sell landing that many slots after the trigger's slot would sell into. Facts. A sell sent after seeing the");
+log("trigger lands in a later slot, so after those buys; a sell landing in the trigger's own slot may land before them (see the devs' table below).");
+log(); log("| sell lands after the trigger slot | coins covered | still ≥ +2 pts | below +0.5 pts | median net (pts) |"); log("|---|---|---|---|---|");
+for (const k of [1, 2, 3, 5, 8, 13, 25]) {
+  const g = firedS.filter(({ x, t }) => x.cov >= t + Math.ceil(k * 0.5)), v = g.map(({ x, s: s0 }) => 100 * netAtPath(x.slots, s0 + k)).sort((p, q) => p - q);
+  log(`| ${k} (~${(k * 0.4).toFixed(1)} s) | ${g.length} | ${pc(v.filter((n) => n >= 2).length, g.length)} | ${pc(v.filter((n) => n < 0.5).length, g.length)} | ${g.length ? v[Math.floor(v.length / 2)].toFixed(1) : "–"} |`);
+}
+// How fast real devs' sells landed after the trigger, and what they got: what others already achieve live, send-to-land included. Facts.
+const B: [string, number, number][] = [["0–3 slots (≤ ~1.2 s)", 0, 3], ["4–7 (~1.6–2.8 s)", 4, 7], ["8–12 (~3.2–4.8 s)", 8, 12], ["13–25 (~5–10 s)", 13, 25], ["26+ (> 10 s)", 26, Infinity]];
+const devS = firedS.filter(({ x, s: s0 }) => x.eligible && Number.isFinite(x.sellSlot) && x.sellSlot >= s0);
+log(); log(`## Real devs' first sell, in slots after the trigger slot (${devS.length} closed launches, one buy, no co-buyers, no linked buyer)`);
+log("How soon after the buying crossed the trigger the real devs' sells landed, and how they did. Facts; they chose their own timing (later sellers may have");
+log("watched the buying grow, so the later rows are not a safe plan for everyone). \"Before the buying\": the sell landed earlier in the trade order than");
+log("the trades that took the others' net to the trigger (same slot), i.e. it sold into less.");
+log(); log("| first sell landed | devs (after the buying) | won | median result per SOL | worst | before the buying: devs, won |"); log("|---|---|---|---|---|---|");
+const med = (v: number[]) => { const q = [...v].sort((p, q2) => p - q2); return q.length ? q[Math.floor(q.length / 2)] : NaN; };
+for (const [name, lo, hi] of B) {
+  const g = devS.filter(({ x, s: s0 }) => x.sellSlot - s0 >= lo && x.sellSlot - s0 <= hi), ok = g.filter(({ x }) => x.atSell >= PTS), early = g.filter(({ x }) => x.atSell < PTS);
+  log(`| ${name} | ${ok.length} | ${pc(ok.filter(({ x }) => x.win).length, ok.length)} | ${ok.length ? `${(100 * med(ok.map(({ x }) => x.result))).toFixed(1)}%` : "–"} | ${ok.length ? `${(100 * Math.min(...ok.map(({ x }) => x.result))).toFixed(1)}%` : "–"} | ${early.length}, ${early.filter(({ x }) => x.win).length} |`);
+}
+const within = (k: number) => devS.filter(({ x, s: s0 }) => x.sellSlot - s0 <= k).length;
+log(); log(`Share of these devs whose sell landed within 3 slots of the trigger: ${pc(within(3), devS.length)}; within 5: ${pc(within(5), devS.length)}.`);
 
 if (!a["no-report"]) {
   console.error(`→ ${writeReport("plan", out)}`);

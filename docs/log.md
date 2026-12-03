@@ -2,6 +2,13 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 09:54 IST (local session)
+- **Built:** `npm run plan` → "Reaction in slots" (others' net buying 1–25 slots after the trigger slot) and "Real devs' first sell, in slots after the
+  trigger slot" (`unlinkedPath` returns a slot path too). Report `reports/plan/20261203-0954.md`. Regression `test/expected/plan.md` updated (new sections, 0 coins).
+- **Facts:** still ≥ +2 pts 1 slot after the trigger 99.4%, 3 slots 98.6%, 5 slots 98.0%; real devs who sold after the buying won 279 of 280 at every
+  delay; 11% landed within 3 slots (so ~1 s is achievable); sells landing in the trigger's slot before the buys won 1 of 11. Ours ≈ 90–92% (estimate).
+- **Running:** shadow session (09:45 IST, 130 min, public RPC) beside collect 47028293812 (09:01 IST).
+
 ## 2026-12-03 09:36 IST (local session)
 - **Devnet vs shadow mode (owner chose shadow mode only):** devnet can't test the win rate (no mainnet bots or Axiom traders there; 0.3 SOL virtual
   curves) and sending needs signing (token-launch). Built `npm run shadow` (live, read-only: spec launches' curve accounts + logs + slot times) and

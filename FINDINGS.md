@@ -471,6 +471,27 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
 
+### Reaction in slots, and how fast real devs' sells land (2026-12-03 09:54 IST, `npm run plan` → "Reaction in slots", `reports/plan/20261203-0954.md`) `early` + `ledger` facts
+Block times are whole seconds; each trade's slot (~0.4 s) times the first second properly. Axiom round 2–5 SOL coins where the trigger fired (352):
+
+| sell lands after the trigger slot | still ≥ +2 pts | below +0.5 pts |
+|---|---|---|
+| 1 slot (~0.4 s) | 99.4% | 0.6% |
+| 3 (~1.2 s) | 98.6% | 1.1% |
+| 5 (~2.0 s) | 98.0% | 1.4% |
+| 13 (~5 s) | 95.9% | 3.2% |
+| 25 (~10 s) | 94.5% | 4.5% |
+
+Real devs (closed, one buy, no co-buyers, no linked buyer) by when their first sell landed after the trigger slot, counting only sells after the
+buying in trade order: 0–3 slots won 31 of 31 (median +25% per SOL), 4–7 slots 65 of 66 (+28%), 8–12 slots 83 of 83 (+36%), 13–25 slots 100 of 100 (+42%).
+- **~1 s is achievable:** 11% of these devs' sells landed within 3 slots of the trigger, 23% within 5. Other people already do it live.
+- **Sell only after seeing the buying:** 11 sells landed in the trigger's slot *before* the buys that crossed it (trade order); they won 1. A sell sent on
+  seeing the trigger lands in a later slot, so this can't happen to ours; a pre-sent or timed sell could.
+- **Speed vs size:** selling at ~5 s instead of ~1 s gains median result (+42% vs +25% per SOL, devs who chose to wait) but the buying is gone
+  more often by then (95.9% vs 98.6% still ≥ +2 pts). For the win-rate goal: sell at the first slot after seeing the trigger.
+- The earlier per-second table (1 s: 97.7%) was pessimistic by up to ~1 pt; with a ~1 s reaction the "less ~1.5 pts" in our estimate is ~1 pt,
+  so **ours ≈ 90–92%** (estimate; the reaction itself is being measured, shadow mode).
+
 ### Fourth run of early buyers: the spec holds (2026-12-03 02:44 IST, `reports/plan/20261203-0243.md`) `early` + `ledger` facts
 Run `20261202-1351` (19:21 IST, 1 s / 5 s lanes) added 57 spec launches (381 from 129 wallets) and its ledger 48 devs who sold into the buying: all 48 won.
 
