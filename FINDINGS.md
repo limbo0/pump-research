@@ -471,7 +471,7 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
 
-### Shadow mode, first session: our trigger fires ~0.5 s after the create (2026-12-03 11:57 IST, session `shadow/20261203-0410`, `reports/shadow/20261203-1158.md`) facts about our own view
+### Shadow mode, first session: our trigger fires ~0.5 s after the create and matches the facts 44 of 44 (2026-12-03 11:57 IST, joined 12:24 IST, session `shadow/20261203-0410`, `reports/shadow/20261203-1158.md`) facts about our own view
 130 minutes live (09:40–11:50 IST), read-only, public RPC (`api.mainnet-beta.solana.com`), `processed`, 0 websocket gaps: 2,758 creates, **44 spec launches**
 (Axiom, round 2–5 SOL, no bundle) watched for 15 s each. Lags are measured from when this machine first saw each slot (the node's view):
 
@@ -492,7 +492,11 @@ wallet costs little and matches the winners, but is not a tested rule.
 - Real devs' first sell arrived +2.7 s after the create (median; 10th–90th pct 1.7–6.5 s); 43 of 44 sold within 15 s.
 - **For the estimate:** the "1–2 s reaction" was ~0.5 s detection (measured) + send-to-land (assumed). With 1–3 slots to land, the "3 slots: 98.6%"
   row below applies (~1 pt below an instant sell), so **ours ≈ 90–92% stands** (estimate). The fire rate here (88.6%) is under the facts' 96.9%; 44 coins
-  is a small sample (CIs overlap) and the facts join (early-buyers on the session, running) will show which buyers were linked.
+  is a small sample (CIs overlap).
+- **Joined with the facts (12:24 IST, `reports/shadow/20261203-1224.md`; early-buyers on the session file, linked buyers labelled):** live and fact
+  triggers **agree on 44 of 44** (39 fired on both, 5 on neither; no live fire carried by linked buyers). The facts' unlinked net buying at the live
+  trigger + 0.4 / 1 / 2 s: still ≥ +2 pts on **39 / 39 / 38 of 39** (median +17.6 / +17.3 / +21.5 pts). So the live trigger, read from the curve
+  account alone, is a faithful stand-in for the fact-based one on this sample.
 
 ### Reaction in slots, and how fast real devs' sells land (2026-12-03 09:54 IST, `npm run plan` → "Reaction in slots", `reports/plan/20261203-0954.md`) `early` + `ledger` facts
 Block times are whole seconds; each trade's slot (~0.4 s) times the first second properly. Axiom round 2–5 SOL coins where the trigger fired (352):

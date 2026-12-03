@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 12:24 IST (local session)
+- **Facts join** of shadow session `20261203-0410` (early-buyers 47049571464 on the session file, success; `reports/shadow/20261203-1224.md`): live and
+  fact triggers agree on 44 of 44 (39 / 5; none carried by linked buyers); unlinked net buying ≥ +2 pts at trigger + 0.4 / 1 / 2 s on 39 / 39 / 38 of 39.
+- **Running:** second shadow session (12:00 IST, 150 min); collect 47028293812 ends ~14:00 IST.
+
 ## 2026-12-03 11:57 IST (local session)
 - **Shadow session** `20261203-0410` (09:40–11:50 IST, public RPC, processed, 0 ws gaps): 2,758 creates, 44 spec launches watched. Facts about our view:
   trigger fired on 39 (88.6%) at slot +1 (median, +0.3 s), its update seen 206 ms after its slot (p90 346, max 428); creates seen 214 ms after.
