@@ -471,6 +471,29 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
 
+### Shadow mode, first session: our trigger fires ~0.5 s after the create (2026-12-03 11:57 IST, session `shadow/20261203-0410`, `reports/shadow/20261203-1158.md`) facts about our own view
+130 minutes live (09:40–11:50 IST), read-only, public RPC (`api.mainnet-beta.solana.com`), `processed`, 0 websocket gaps: 2,758 creates, **44 spec launches**
+(Axiom, round 2–5 SOL, no bundle) watched for 15 s each. Lags are measured from when this machine first saw each slot (the node's view):
+
+| what | median / 90th pct / max after its slot |
+|---|---|
+| the create | 214 / 393 / 600 ms |
+| each curve-account update | 181 / 382 / 1,100 ms (1,050 updates) |
+| each trade's logs | 192 / 400 / 1,124 ms (2,612 trades) |
+| the update that fired the trigger | 206 / 346 / 428 ms (39) |
+
+- **The trigger fired on 39 of 44 (88.6%; 90% CI 78–94%)** at slot +1 after the create (median; +0.3 s), at +21.9 pts: the buying comes in the
+  first slot or two, far above +3 pts. So **we see the trigger ~0.5 s after the create**; what's left of the reaction is the sell's send-to-land time
+  (not measured: this repo never sends; ~1–3 slots is what the 11% of real devs who land within 3 slots achieve).
+- **The live curve after the trigger** (the session's own account updates; the real dev's sells added back, since ours replaces it; linked buyers
+  included): others' net buying still ≥ +2 pts at the trigger + 0.4 s, 1 s and 2 s on **39 of 39** (median +22 pts; lowest +6.8 / +4.6 / +2.4).
+- The 5 that didn't fire: 3 are one deployer wallet's 5.00 SOL coins nobody bought (≤ +0.3 pts at 15 s); the sell-at-5 s rule covers them.
+- **The sample is repeat launchers:** 17 deployer wallets, 6 of them launched 3 or more (31 of 44 coins; two wallets 8 each). Not the one-off launch we'd be.
+- Real devs' first sell arrived +2.7 s after the create (median; 10th–90th pct 1.7–6.5 s); 43 of 44 sold within 15 s.
+- **For the estimate:** the "1–2 s reaction" was ~0.5 s detection (measured) + send-to-land (assumed). With 1–3 slots to land, the "3 slots: 98.6%"
+  row below applies (~1 pt below an instant sell), so **ours ≈ 90–92% stands** (estimate). The fire rate here (88.6%) is under the facts' 96.9%; 44 coins
+  is a small sample (CIs overlap) and the facts join (early-buyers on the session, running) will show which buyers were linked.
+
 ### Reaction in slots, and how fast real devs' sells land (2026-12-03 09:54 IST, `npm run plan` → "Reaction in slots", `reports/plan/20261203-0954.md`) `early` + `ledger` facts
 Block times are whole seconds; each trade's slot (~0.4 s) times the first second properly. Axiom round 2–5 SOL coins where the trigger fired (352):
 

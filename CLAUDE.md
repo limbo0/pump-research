@@ -50,6 +50,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   sell within ~1 s) holds: later half 96.1% buying, 142 of 142 sellers won; one-off launchers 93.2% → ours ≈ 91–92% (estimate; `reports/plan/20261203-0243.md`).
 - 2026-12-03 09:10 IST: 8 runs / 8 ledgers (33,712 launches) / 8 early files (1,907 coins); spec 96.9% on 381 coins (later half 142 of 142 sellers won);
   `npm run plan` adds leave-one-IST-day-out trigger choice (the spec never beaten) and "later half, wallets not seen in the earlier half" (90.9%, 77) (`reports/plan/20261203-0909.md`).
+- 2026-12-03 11:57 IST: first shadow session (44 live spec launches, public RPC): trigger fired on 39 at slot +1, seen ~0.5 s after the create; live curve ≥ +2 pts
+  2 s after the trigger on 39 of 39 (`reports/shadow/`, FINDINGS "Shadow mode, first session"). Facts join pending (early-buyers on the session file).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 

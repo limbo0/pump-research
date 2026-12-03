@@ -26,6 +26,10 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    which needs signing (token-launch's job, not this repo's). Instead `npm run shadow` watches live spec launches read-only and times our trigger.
    First 8-minute smoke test: trigger update arrived ~260 ms after its slot (public RPC), fired at slot +1…+2. Next: sessions during collect runs → joined
    with the facts (`npm run shadow-report`), then replace the "1–2 s reaction" assumption with the measured lag + an assumed send time.
+   **First session 2026-12-03 09:40–11:50 IST (44 spec launches, public RPC, processed):** trigger fired on 39 at slot +1 (median), its update seen
+   206 ms after the slot (p90 346 ms); the live curve held ≥ +2 pts 2 s after the trigger on 39 of 39. Detection ≈ 0.5 s after the create; the rest is
+   send-to-land (unmeasured). Next: the facts join (early-buyers on the session file), a session on the owner's keyed endpoints (Helius websocket lag),
+   and sessions until ~100 coins.
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
    (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
    a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.

@@ -2,6 +2,13 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 11:57 IST (local session)
+- **Shadow session** `20261203-0410` (09:40–11:50 IST, public RPC, processed, 0 ws gaps): 2,758 creates, 44 spec launches watched. Facts about our view:
+  trigger fired on 39 (88.6%) at slot +1 (median, +0.3 s), its update seen 206 ms after its slot (p90 346, max 428); creates seen 214 ms after.
+  The live curve (real dev's sells added back, linked buyers included) held ≥ +2 pts at trigger + 0.4 / 1 / 2 s on 39 of 39. 31 of 44 coins came from 6 repeat wallets.
+- **Built:** `shadow-report` adds the live-curve-after-trigger table, deployer concentration and the real devs' first sell (regression updated).
+- **Pushed** the session to `data` (`shadow/20261203-0410.json.gz`); early-buyers workflow 47049571464 dispatched on it (args: the session file) for the facts join.
+
 ## 2026-12-03 10:13 IST (local session)
 - **Built:** `early-buyers` takes shadow session files (→ `early/shadow-<session>.json`); shadow coins now record `creator`. Tested on the smoke
   session with the public RPC: 1 of 2 coins in 15 min (648 requests; stopped by my timeout), joined: live and fact triggers agree. Regression 7c now covers the join
