@@ -46,6 +46,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   paired simulation (same 162 coins at 2 s vs resampled 15 s): `mkt-all-at +2pt` 95.1% vs 87.0% like for like at 2–5 SOL (`reports/backtest/20261202-1903-real.md`). All bot pairs fetched (`reports/bots/20261202-1702.md`).
 - 2026-12-02 22:12 IST: `npm run plan` adds a trigger grid (chosen on the earlier half, scored on the later) and the loss case: +3 pts within 5 s holds (95.4% later half,
   estimate); where it hadn't come by 5 s it didn't come by 10 s (0 of 10): sell at 5 s (`reports/plan/20261202-2212.md`).
+- 2026-12-03 02:44 IST: 8 full runs (+ `20261202-1351`, first with 1 s / 5 s lanes), 8 ledgers, 4 early-buyer runs. The spec (Axiom, 5.00 SOL, +3 pts within 5 s,
+  sell within ~1 s) holds: later half 96.1% buying, 142 of 142 sellers won; one-off launchers 93.2% → ours ≈ 91–92% (estimate; `reports/plan/20261203-0243.md`).
 - 2026-12-03 09:10 IST: 8 runs / 8 ledgers (33,712 launches) / 8 early files (1,907 coins); spec 96.9% on 381 coins (later half 142 of 142 sellers won);
   `npm run plan` adds leave-one-IST-day-out trigger choice (the spec never beaten) and "later half, wallets not seen in the earlier half" (90.9%, 77) (`reports/plan/20261203-0909.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
@@ -82,6 +84,8 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots/<ts>.md` |
 | `npm run metadata -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--concurrency 3] [--limit N]` | Each coin's public metadata JSON (socials, createdOn, image host) via HTTPS, no RPC; IPFS through gateways that answer scripts → `data/meta/metadata.json` (cache, local) |
 | `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"] [--pts 3] [--sec 5] [--no-report]` | The current launch spec scored on facts: does the buying come (unlinked +pts within sec), did devs who sold into it win, the estimate, time split, per IST day (drift) → `reports/plan/<ts>.md` |
+| `npm run shadow -- [--min 120] [--commitment processed\|confirmed] [--pts 3] [--sec 5] [--watch-sec 15] [--tool "Axiom (j7m.io)"] [--out data/shadow/x.json]` | Watch live spec launches and run our trigger on them, timing every update (read-only) → `data/shadow/<UTC>.json` |
+| `npm run shadow-report -- [shadow files/dirs] [--early data/early] [--no-report]` | Shadow sessions: lags, live trigger, joined with the early-buyers facts → `reports/shadow/<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
 | `npm run rpc-usage` | Helius/Alchemy plan usage (used, left, cycle end) per endpoint → `data/usage/history.json`; bulk jobs read it and keep a budget (`--no-budget` to skip) |
 | `npm run rpc-check` | Test every configured RPC endpoint (HTTP, transaction history, websocket) and the pool's load sharing; prints hosts only |
@@ -98,7 +102,7 @@ accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest 
 (and with `--dev-buy real`, `test/expected/backtest-real.md`),
 (5) `parseTx` on 5 real raw transactions (`test/fixtures/txs.json.gz`) against `test/expected/ledger-txs.json`, (6) `npm run deployers` on the real ledgers
 of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md` (and `npm run launch-rules --min-n 3` / `npm run launch-model` against `test/expected/launch-rules.md` / `launch-model.md`), (7) `npm run early-report` on 5 real coins' first 15 s (`test/fixtures/early/`: a bundle, a quiet coin, busy ones; fetched 2026-12-01) against
-`test/expected/early.md` (and `npm run plan` against `test/expected/plan.md`, a smoke test), (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
+`test/expected/early.md` (and `npm run plan` against `test/expected/plan.md`, a smoke test; `npm run shadow-report` on one real session, `test/fixtures/shadow/`, against `test/expected/shadow.md`), (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
 A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
 commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
 The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.
@@ -181,6 +185,12 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   times, holds). Stored in `bots/bots.json.gz` on `data` (merged per pair). Report: bots' share of early buying and the real devs' win rate with/without a
   bot entry by dev-buy size (trigger), the registry, trading by entry speed, the game (2026-12-02: the dev's first sell against its bots' sells,
   the bots' payoff on round vs other amounts, the round effect per day as a drift check), operators (shared funder). Runs after `early-buyers` in its workflow.
+- **Shadow mode (2026-12-03, owner chose it over a devnet test)** (`src/shadow.ts`, `src/shadow-report.ts`): read-only, live. Discovery as the collector
+  (shared decoder `src/create-decode.ts`); the spec as `plan` (shared `src/spec.ts`: round dev buy > 2 and ≤ 5 SOL, launch tool; bundles counted, not watched).
+  Per spec coin, for 15 s, one websocket per endpoint (`WsHub`, subscriptions added/removed live): `accountSubscribe` on the curve (the trigger: tokens sold
+  − the dev's buy + the dev's sells, in points; linked buyers can't be told apart live) and `logsSubscribe` on the curve (per-trade lag; misses the first slot
+  or two, which already hold the buying), plus `slotSubscribe` (when each slot was first seen here: lags are relative to the node's view). Measures our
+  reaction lag, the one assumed input of the estimate; the send-to-land time stays an assumption (this repo never sends). Report joins `data/early`.
 - **Real-dev ledger (facts only)** (`src/ledger-core.ts`, `src/ledger.ts`, `src/deployers.ts`): what each coin's own dev wallets (devWallet, deployer, creator)
   actually did, from finalized transactions, with every fetched signature kept. `ledger.ts` calls `getSignaturesForAddress` on each dev wallet's **token account for that mint**
   (only that coin's buys, sells, transfers and closes touch it; cheap even for bots with thousands of txs) plus the create tx, then `getTransaction`
@@ -231,6 +241,7 @@ Use `peakMarket`/`market` (not `progress`) for trailing stops, so our own sells 
   (after every collect run, daily at 17:30 IST (12:00 UTC) for coins < 2 days old or still open < 30 days, and by hand; needs RPCs with history) or by the owner's
   `npm run ledger` + `npm run push-data`. Incremental: each token account keeps its newest fetched signature. Copies are merged per coin, the most recently checked wins,
   so pushes never replace newer facts. `npm run fetch-data` copies them to `data/ledgers/`. `data/deployers.json` is derived: rebuilt by every `npm run deployers`, never edited.
+- **Shadow sessions:** `data/shadow/<UTC start>.json` → `shadow/<name>.json.gz` on `data` (`push-data`, finished sessions only; header checked for URLs).
 - **Early-buyer files:** `early/<run id>.json.gz` on the `data` branch, from `npm run early-buyers` + `npm run push-data` or the manual `early-buyers` workflow;
   merged per coin (most recently checked wins); `npm run fetch-data` copies them to `data/early/`.
 - `legacy/` on the `data` branch: attempt-1 file from token-launch (HTTP discovery, mostly late-seen coins; not v1 format — completion stats only).

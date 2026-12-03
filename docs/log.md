@@ -2,6 +2,16 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 09:36 IST (local session)
+- **Devnet vs shadow mode (owner chose shadow mode only):** devnet can't test the win rate (no mainnet bots or Axiom traders there; 0.3 SOL virtual
+  curves) and sending needs signing (token-launch). Built `npm run shadow` (live, read-only: spec launches' curve accounts + logs + slot times) and
+  `npm run shadow-report` (lags, live trigger, join with early facts) → `reports/shadow/`; `push-data`/`fetch-data` carry `shadow/` on `data`.
+  Shared code: `src/create-decode.ts` (collector's create decoder, unchanged behaviour: smoke-tested, same record fields), `src/spec.ts` (`plan` unchanged).
+- **Smoke test (8 min, public RPC, processed):** 157 creates, 2 spec launches; updates arrived a median ~200 ms after their slot (max ~650 ms);
+  the trigger fired at slot +1…+2 (+0.2…+0.5 s) with +9…+14 pts. The first slot after a create often already holds the buying, before a per-coin
+  log subscription is open: the trigger reads the curve account. Regression: `test/fixtures/shadow/` → `test/expected/shadow.md` (check 7c).
+- **Next:** a 2-hour session during today's 16:00 IST collect run, then its early-buyers job → the join.
+
 ## 2026-12-03 09:12 IST (scheduled research agent)
 - **Data:** nothing new since the 02:43 IST refresh (8 runs to `20261202-1351`, 8 ledgers, 8 early files, bots fetched 19,845 of 19,848). The ledger
   re-check moved 18 launches from open to closed (33,712 launches). The 02:45 IST commit had added that refresh's reports without the write-up:
@@ -14,6 +24,13 @@ What each run of the scheduled research agent did, newest first. Short and factu
 - **Workflows:** all recent runs succeeded. A collect was dispatched at 09:01 IST (47028293812, not by this agent; ends ~14:00 IST); Thursday's
   cron (16:00 IST) follows. No early-buyers/bots dispatch needed (all covered). Nothing started by this agent.
 - **Next:** the 09:01 IST run → its ledger (workflow_run; check it fired) → early-buyers on its 2–5 SOL coins at the 22:00 IST run → plan on a 4th day.
+
+## 2026-12-03 02:44 IST (local session)
+- **Run `20261202-1351` processed:** early buyers (46945923360: 275 coins, 14.1k requests; bots 21,792 pairs, 1 failed) and the hand-dispatched ledger
+  (46947365963: 6,055 coins, win 2,126 / loss 2,398 / open 380). Refresh: `reports/plan/20261203-0243.md`, `deployers/20261203-0242.md`,
+  `launch-rules/20261203-0242.md`, `early/` and `bots/20261203-0243.md`, `backtest/20261203-0241.md`. Flags: reconnects only (0 ws gaps).
+- **Facts:** the spec holds: later half the buying came on 96.1%, devs who sold into it won 142 of 142; one-off launchers 93.2% (59, was 91.2%);
+  dev buy 4.00 / 5.00 SOL 100% / 98.4% vs 3.00 95.9%; top launch rule (later half) dev buy 3.5–5 SOL + Axiom 93.9%. **Ours ≈ 91–92%** (estimate).
 
 ## 2026-12-03 00:37 IST (local session)
 - **Ledger of `20261202-1351`:** GitHub's `workflow_run` trigger didn't fire after the collect run (it did after the 13:54 run; same config). The

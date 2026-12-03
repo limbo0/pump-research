@@ -33,13 +33,17 @@ export function copyRuns(): string[] {
   if (early.length) mkdirSync("data/early", { recursive: true });
   for (const f of early) writeFileSync(join("data/early", basename(f)), git("show", `FETCH_HEAD:${f}`));
   copied.early = early.length;
+  const shadow = all.filter((f) => /^shadow\/.+\.json\.gz$/.test(f));
+  if (shadow.length) mkdirSync("data/shadow", { recursive: true });
+  for (const f of shadow) writeFileSync(join("data/shadow", basename(f)), git("show", `FETCH_HEAD:${f}`));
+  copied.shadow = shadow.length;
   if (all.includes("usage/history.json")) { mkdirSync("data/usage", { recursive: true }); writeFileSync("data/usage/history.json", git("show", "FETCH_HEAD:usage/history.json")); }
   if (all.includes("bots/bots.json.gz")) { mkdirSync("data/bots", { recursive: true }); writeFileSync("data/bots/bots.json.gz", git("show", "FETCH_HEAD:bots/bots.json.gz")); }
   return files.map((f) => basename(f));
 }
-export const copied = { ledgers: 0, early: 0 };
+export const copied = { ledgers: 0, early: 0, shadow: 0 };
 
 if (require.main === module) {
   const via = fetchDataBranch();
-  console.log(`${copyRuns().length} run files → ./data, ${copied.ledgers} ledger files → ./data/ledgers, ${copied.early} early-buyer files → ./data/early (fetched via ${via})`);
+  console.log(`${copyRuns().length} run files → ./data, ${copied.ledgers} ledger files → ./data/ledgers, ${copied.early} early-buyer files → ./data/early, ${copied.shadow} shadow sessions → ./data/shadow (fetched via ${via})`);
 }

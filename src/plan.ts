@@ -11,8 +11,8 @@ import { join } from "node:path";
 import { pickFullRuns, readJson } from "./runs";
 import { closed, wilson } from "./launches";
 import { type LedgerFile, summarize } from "./ledger-core";
-import { type EarlyCoin, type EarlyFile, LINKED, labelBuyers, operatorWallets } from "./early-core";
-import { toolOf } from "./features";
+import { type EarlyCoin, type EarlyFile, operatorWallets } from "./early-core";
+import { isSpecLaunch, netAt as netAtPath, unlinkedPath } from "./spec";
 import type { RunFile } from "./types";
 import { istDay, istTime } from "./time";
 import { writeReport } from "./reports";
@@ -41,7 +41,6 @@ for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
 const out: string[] = [];
 const log = (s = "") => { console.log(s); out.push(s); };
 const pc = (k: number, n: number) => (n ? `${((100 * k) / n).toFixed(1)}% (${k} of ${n}; 90% CI ${wilson(k, n).map((v) => (100 * v).toFixed(0)).join("–")}%)` : "–");
-const round = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
 
 const ops = operatorWallets([...early.values()]);
 interface Row { t0: number; deployer: string; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; sellT: number; atSell: number;
@@ -52,11 +51,8 @@ const followedBy = (x: Row, pts: number, sec: number) => x.eligible && x.sellT <
 const GRID_SEC = [2, 3, 5, 10, 15], GRID_PTS = [1, 2, 3, 4, 5, 7, 10];
 const all: Row[] = [];
 for (const c of early.values()) {
-  if (!(c.devSol0 > 2 && c.devSol0 <= 5 && round(c.devSol0)) || toolOf(uri.get(c.mint)) !== TOOL || c.coveredSec < Math.min(SEC, ...GRID_SEC)) continue;
-  const labels = labelBuyers(c, ops), W = new Set(c.wallets);
-  const linked = new Set([...labels].filter(([, l]) => LINKED.has(l)).map(([w]) => w));
-  let net = 0; const path: [number, number][] = [];
-  for (const t of c.trades) { if (W.has(t.user) || linked.has(t.user)) continue; net += t.buy ? t.tok : -t.tok; path.push([t.t, net / c.r0]); }
+  if (!isSpecLaunch(c.devSol0, uri.get(c.mint), TOOL) || c.coveredSec < Math.min(SEC, ...GRID_SEC)) continue;
+  const W = new Set(c.wallets), { linked, path } = unlinkedPath(c, ops);
   const lc = ledger.get(c.mint), l = lc ? summarize(lc) : undefined;
   const k = c.trades.findIndex((t) => W.has(t.user) && !t.buy);
   const atSell = k < 0 ? 0 : c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / c.r0;
@@ -179,7 +175,7 @@ if (miss.length < 20) log(`- under 20 coins: noise, shown for the record.`);
 
 // Reaction time (2026-12-02): after the trigger fires, how long does the buying stay? Our sell lands some time after we see it (websocket, signing,
 // the next slot); the others' net buying at that later moment is what we sell into. Facts (others' trades; one-second block times).
-const netAt = (x: Row, T: number) => { let n = 0; for (const [t, v] of x.path) { if (t > T) break; n = v; } return n; };
+const netAt = (x: Row, T: number) => netAtPath(x.path, T);
 const fired = rows.filter((x) => x.noLinked && x.reach).map((x) => ({ x, t: x.path.find(([t, n]) => t <= SEC && n >= PTS)![0] }));
 log(); log(`## Reaction time: the others' net buying 0–10 s after the trigger (+${a.pts} pts within ${SEC} s; ${fired.length} coins where it fired)`);
 log("What a sell landing that late would sell into. Facts: the other (unlinked) wallets' net buying in curve points, block times in whole seconds.");

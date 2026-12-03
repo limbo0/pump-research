@@ -9,6 +9,7 @@
 //   6b. launch-rules regression: the rule search on the same fixture (--min-n 3) must reproduce test/expected/launch-rules.md exactly
 //   6c. launch-model regression: the model on the same fixture must reproduce test/expected/launch-model.md exactly
 //   7. early-buyers regression: the early-buyer report on test/fixtures/early (8 real coins) must reproduce test/expected/early.md exactly
+//   7c. shadow regression: the shadow report on test/fixtures/shadow (one real session) must reproduce test/expected/shadow.md exactly
 //   8. bots regression: the bot report on the same fixture (+ test/fixtures/early/bots) must reproduce test/expected/bots.md exactly
 //   9. RPC endpoint pool (test/rpc-pool.ts): load sharing, failover, cooldown, missing-tx retry, against local fake servers (no network)
 //
@@ -111,6 +112,12 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   const r = run("node_modules/.bin/tsx", ["src/plan.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--runs", "test/fixtures/runs", "--no-report"]);
   if (r.status !== 0) results.push(["plan regression", false, `plan crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("plan regression", dropTitle(r.stdout, "# The launch plan"), "test/expected/plan.md");
+}
+// 7c. Shadow-mode report on a real 8-minute session (2 spec launches; their early facts aren't in the fixture, so the join section is empty)
+{
+  const r = run("node_modules/.bin/tsx", ["src/shadow-report.ts", "test/fixtures/shadow", "--early", "test/fixtures/early/coins", "--no-report"]);
+  if (r.status !== 0) results.push(["shadow regression", false, `shadow-report crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
+  else regress("shadow regression", dropTitle(r.stdout, "# Shadow mode"), "test/expected/shadow.md");
 }
 // 8. Bot report regression (offline: --report-only on the fixture's early coins and fetched bot pairs)
 {

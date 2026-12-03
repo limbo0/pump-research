@@ -62,6 +62,18 @@ for (const f of existsSync("data/early") ? readdirSync("data/early").filter((x) 
   if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error(`REFUSING ${src}: it contains a URL or "api-key"`); process.exit(1); }
   early.push({ src, dest: `early/${runId(f)}.json.gz`, ef });
 }
+// Shadow-mode sessions (`npm run shadow`, finished) → shadow/<name>.json.gz. Coins carry their metadata URI (public), so only the session
+// header is checked for a URL or key, as for run files.
+const shadows: { src: string; dest: string; gz: Buffer }[] = [];
+for (const f of existsSync("data/shadow") ? readdirSync("data/shadow").filter((x) => x.endsWith(".json")).sort() : []) {
+  const src = join("data/shadow", f);
+  let sf: { kind?: string; endedAt?: number | null; coins?: unknown[] };
+  try { sf = JSON.parse(readFileSync(src, "utf8")); } catch { console.log(`skip ${src}: not valid JSON (still being written?)`); continue; }
+  if (sf.kind !== "shadow" || !Array.isArray(sf.coins)) { console.log(`skip ${src}: not a shadow file`); continue; }
+  if (!sf.endedAt) { console.log(`skip ${src}: session not finished`); continue; }
+  if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(JSON.stringify({ ...sf, coins: undefined }))) { console.error(`REFUSING ${src}: its header contains a URL or "api-key"`); process.exit(1); }
+  shadows.push({ src, dest: `shadow/${f}.gz`, gz: gzipSync(JSON.stringify(sf), { level: 9 }) });
+}
 // The bot file written by `npm run bots` → bots/bots.json.gz, merged per (bot, coin).
 let botFile: BotFile | null = null;
 if (existsSync("data/bots/bots.json")) {
@@ -76,7 +88,7 @@ if (existsSync("data/usage/history.json")) {
   if (/api[-_]?key|https?:\/\/|wss?:\/\//i.test(text)) { console.error("REFUSING data/usage/history.json: it contains a URL or \"api-key\""); process.exit(1); }
   try { usageHist = JSON.parse(text); } catch { console.log("skip data/usage/history.json: not valid JSON"); }
 }
-if (!picked.length && !ledgers.length && !early.length && !botFile && !usageHist) { console.log("nothing to push"); process.exit(0); }
+if (!picked.length && !ledgers.length && !early.length && !shadows.length && !botFile && !usageHist) { console.log("nothing to push"); process.exit(0); }
 
 // 2. Check out the data branch in a temporary worktree.
 const repo = git(".", "rev-parse", "--show-toplevel");
@@ -118,6 +130,14 @@ function pushRuns() { // returns instead of exiting, so the worktree above is al
     if (same) continue;
     changed.push(e.dest);
     if (!a["dry-run"]) { mkdirSync(join(wt, "early"), { recursive: true }); writeFileSync(dest, gzipSync(text, { level: 9 })); }
+  }
+  for (const p of shadows) {
+    const dest = join(wt, p.dest);
+    const same = existsSync(dest) && gunzipSync(readFileSync(dest)).equals(gunzipSync(p.gz));
+    console.log(`${(same ? "unchanged" : existsSync(dest) ? "update" : "new").padEnd(9)} ${p.src} → ${p.dest}`);
+    if (same) continue;
+    changed.push(p.dest);
+    if (!a["dry-run"]) { mkdirSync(join(wt, "shadow"), { recursive: true }); writeFileSync(dest, p.gz); }
   }
   if (botFile) {
     const dest = join(wt, "bots/bots.json.gz");

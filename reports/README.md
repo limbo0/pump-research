@@ -21,6 +21,7 @@ Read them in this order:
 | [`launch-model/`](launch-model/) | Launch model | estimate | P(win) for each candidate launch (dev buy, tool, …) from a model fitted on the facts, with its accuracy on later launches. | `npm run launch-model` (in `refresh`) |
 | [`early/`](early/) | Early buyers | facts | Who bought in a coin's first seconds (linked to the dev or not, serial operators). Does buying arrive, and how did devs who sold into it do? | `npm run early-report` (in `refresh`) |
 | [`bots/`](bots/) | Early-buying bots | facts | Wallets that buy early across unrelated deployers: who they are, when they enter and exit, their profit, and the game between the dev's first sell and theirs. | `npm run bots` (in `refresh`) |
+| [`shadow/`](shadow/) | Shadow mode (our trigger, live) | facts about our own view; send times assumed | How late we see a spec launch's buying live, when our trigger would fire, and (joined with the early-buyers facts) whether it agreed and what a sell landing a little later would sell into. Nothing is sent. | `npm run shadow` (live, read-only) then `npm run shadow-report` |
 | [`backtest/`](backtest/) | Sell-strategy backtest | **simulation** | How each of our sell plans (344 strategies) would have done on the recorded coins, with out-of-sample checks. | `npm run backtest` (in `refresh`) |
 
 **Backtest file names:**

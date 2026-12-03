@@ -195,7 +195,8 @@ export class LogsStream {
   private seen = new Map<string, number>(); // signature → when first seen (pruned after 10 min)
   readonly gaps: { from: number; to: number }[] = [];
   reconnects = 0;
-  constructor(urls: string | string[], private mentions: string, private onLogs: (v: { signature: string; err: unknown; logs: string[] }) => void) {
+  constructor(urls: string | string[], private mentions: string, private onLogs: (v: { signature: string; err: unknown; logs: string[] }, slot: number) => void,
+    private commitment: "processed" | "confirmed" = "confirmed") {
     this.conns = (Array.isArray(urls) ? urls : [urls]).map((url) => ({ url, ws: null, lastMsg: 0, up: false }));
   }
 
@@ -208,7 +209,7 @@ export class LogsStream {
     const ws = new WebSocket(c.url);
     c.ws = ws;
     ws.onopen = () => {
-      ws.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "logsSubscribe", params: [{ mentions: [this.mentions] }, { commitment: "confirmed" }] }));
+      ws.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "logsSubscribe", params: [{ mentions: [this.mentions] }, { commitment: this.commitment }] }));
       c.lastMsg = Date.now(); c.up = true;
       if (this.downSince !== null) {
         const from = Math.round(this.downSince / 1000), to = Math.round(Date.now() / 1000);
@@ -219,11 +220,11 @@ export class LogsStream {
     ws.onmessage = (m) => {
       c.lastMsg = Date.now();
       try {
-        const v = JSON.parse(String(m.data)).params?.result?.value;
+        const r = JSON.parse(String(m.data)).params?.result, v = r?.value;
         if (!v || this.seen.has(v.signature)) return;
         this.seen.set(v.signature, Date.now());
         if (this.seen.size > 50_000) for (const [k, t] of this.seen) { if (Date.now() - t < 600_000) break; this.seen.delete(k); }
-        this.onLogs(v);
+        this.onLogs(v, Number(r.context?.slot ?? 0));
       } catch { /* ignore malformed frame */ }
     };
     ws.onclose = () => { if (this.closed) return; this.markDown(c); setTimeout(() => this.connect(c), 2000); };

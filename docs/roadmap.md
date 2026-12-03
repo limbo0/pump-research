@@ -21,6 +21,11 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    **Facts, 22:12 IST (`npm run plan` trigger grid):** chosen on the earlier half, +3 pts within 5 s holds on the later half (95.4%); +1…+3 flat, ≥ +4 worse;
    no buyers by 5 s → they didn't come by 10 s either (0 of 10): sell at 5 s. Recheck the grid as each new run's early data arrives.
    **2026-12-03 09:10 IST:** leave-one-IST-day-out in `npm run plan`: the spec's trigger picked on 2 of 3 days, never beaten on a held-out day.
+5b. **Our own reaction time, measured (shadow mode, 2026-12-03 09:36 IST):** devnet was considered and set aside (owner): no bots or Axiom traders trade there, so
+   it can't show whether the buying comes, and its curves start at 0.3 virtual SOL (a 5 SOL buy takes most of the curve); it could only test sending,
+   which needs signing (token-launch's job, not this repo's). Instead `npm run shadow` watches live spec launches read-only and times our trigger.
+   First 8-minute smoke test: trigger update arrived ~260 ms after its slot (public RPC), fired at slot +1…+2. Next: sessions during collect runs → joined
+   with the facts (`npm run shadow-report`), then replace the "1–2 s reaction" assumption with the measured lag + an assumed send time.
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
    (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
    a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.

@@ -141,6 +141,17 @@ sold into it, their product (an estimate), and the same for the earlier/later ha
 a later-half row for wallets not seen in the earlier half, and the loss case (coins where the trigger didn't come: does it come later, what did those devs get). Writes `reports/plan/<ts>.md`.
 **When:** after new early-buyer data or ledgers (`refresh` runs it). This is the number to watch before a live launch.
 
+### `npm run shadow` (live websockets, read-only) and `npm run shadow-report` (offline): our trigger on live launches
+**Does:** watches new launches for `--min` (120) minutes; for each launch of the spec (plain SOL, round dev buy above 2 and up to 5 SOL, `--tool` Axiom,
+no other wallet buying in the create tx) it subscribes to the bonding curve for `--watch-sec` (15) s and fires the trigger live (others' net buying
+≥ `--pts` (3) curve points within `--sec` (5) s, from the curve account, as our seller would compute it). Records when every update arrived here, against when
+its slot was first seen here (`slotSubscribe`), with `--commitment processed` (default) or `confirmed`. Writes `data/shadow/<UTC start>.json` (saved every
+minute and on Ctrl-C; `push-data` uploads finished sessions to `shadow/` on `data`, `fetch-data` copies them back). Nothing is signed or sent.
+`npm run shadow-report -- [files/dirs] [--early data/early]` → `reports/shadow/<ts>.md`: lags (create, curve updates, trades, trigger), how often and how
+soon the trigger fired, and, for coins whose early-buyers facts exist, live vs fact-based trigger and what a sell landing at the live trigger + 0.4 / 1 / 2 s
+(assumed send-to-land) would sell into.
+**When:** during a GitHub collect run, so that run's early-buyers job later fetches the facts of the same coins. Runs on the public RPC too (no keys).
+
 ### `npm run metadata` (HTTPS, no RPC): what each coin's metadata says
 **Does:** for plain SOL coins with a metadata URI and a dev buy of `--min-dev-sol`–`--max-dev-sol` (2–5), fetches the public metadata JSON once and caches
 socials (twitter: a tweet or a profile; telegram; website), `createdOn`, description length and image host in `data/meta/metadata.json` (local, gitignored).

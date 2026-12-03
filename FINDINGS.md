@@ -462,12 +462,36 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 
 | deployer wallet | the buying comes | devs who did it won | estimate |
 |---|---|---|---|
-| one launch of the spec in our data (one-off, like ours) | 91.2% (57) | 100% (38) | **91.2%** |
-| 2+ launches of the spec | 98.0% (250) | 99.5% (193) | 97.5% |
+| one launch of the spec in our data (one-off, like ours) | 91.2% (57) → **93.2% (59)** | 100% (38) → 100% (42) | 91.2% → **93.2%** |
+| 2+ launches of the spec | 98.0% (250) → 98.0% (303) | 99.5% (193) → 99.6% (237) | 97.5% → 97.6% |
 
-**For our launch:** ≈ 91% from the one-off row, less ~1.5 pts for a 1–2 s reaction (Reaction time, below) ≈ **89–90%** (estimate). Whether a wallet's
+(→ 2026-12-03 02:44 IST, `reports/plan/20261203-0243.md`: + run `20261202-1351`, 381 launches from 129 wallets.)
+
+**For our launch:** ≈ 91% from the one-off row, less ~1.5 pts for a 1–2 s reaction (Reaction time, below) ≈ **89–90%** (estimate; 2026-12-03 02:44 IST: one-off 93.2% → **≈ 91–92%**). Whether a wallet's
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
+
+### Fourth run of early buyers: the spec holds (2026-12-03 02:44 IST, `reports/plan/20261203-0243.md`) `early` + `ledger` facts
+Run `20261202-1351` (19:21 IST, 1 s / 5 s lanes) added 57 spec launches (381 from 129 wallets) and its ledger 48 devs who sold into the buying: all 48 won.
+
+| | before (00:09 IST) | now |
+|---|---|---|
+| the buying comes (all) | 96.4% | 97.2% (352 of 362) |
+| later half: buying / devs who did it won | 95.4% / 100% | 96.1% / **100% (142 of 142)** |
+| each wallet counted once (estimate) | 94.2% | 95.3%; wallets resampled 90%: 94.8–99.0% |
+| one-off launchers (like ours) | 91.2% (57) | 93.2% (59) |
+| deployer's first coin in our data | 92.1% (42) | 92.3% (43) |
+| dev buy 3.00 / 4.00 / 5.00 SOL: buying comes | — | 95.9% (195) / 100% (43) / 98.4% (124) |
+| reaction: still ≥ +2 pts 1 s / 2 s after the trigger | 97.3% / 96.0% | 97.7% / 96.6% |
+| trigger didn't come by 5 s: came by 10 s | 0 of 10 | 0 of 10 (real devs: mean −8.2% per SOL) |
+
+- The out-of-sample trigger grid again keeps +3 pts within 5 s (later half 96.1%; the earlier-half pick +3 within 15 s scores 95.7%).
+- `launch-rules` (real devs' own selling, chosen on the earlier half): the top rule is now **dev buy 3.5–5 SOL + Axiom**, 93.9% on the later half (131),
+  90.6% for new deployers: the same direction as the 5.00 SOL default, from a different measure.
+- Wallet-age rows stay small (65 launches with an age): "30 days or older" 88.0% (50) is the lowest row, under 20 for the others: noise for now.
+- **For our launch: ≈ 91–92%** (one-off 93.2%, less ~1.5 pts for a 1–2 s reaction; estimate). The scheduled agent's write-up of the same run (above,
+  09:10 IST) adds a stricter proxy, later-half wallets never seen in the earlier half: 90.9% (77), so **≈ 89–92%** across the two. The 1–2 s reaction is
+  itself an assumption, now being measured (shadow mode, `reports/shadow/`). Not 100%: the misses are launches the buyers ignore.
 
 ### Reaction time: the sell must land within ~1 s of the trigger (2026-12-02 23:44 IST, `npm run plan` → "Reaction time") `early` facts
 Axiom round 2–5 SOL coins where unlinked net buying reached +3 pts within 5 s (297): the others' net buying 0–10 s after the trigger, i.e. what a sell

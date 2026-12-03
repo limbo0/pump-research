@@ -12,6 +12,7 @@ export const REPORT_KINDS = {
   early: { label: "Early buyers", basis: "on-chain facts", cmd: "npm run early-report" },
   bots: { label: "Early-buying bots", basis: "on-chain facts", cmd: "npm run bots" },
   backtest: { label: "Sell-strategy backtest", basis: "simulation, not facts", cmd: "npm run backtest" },
+  shadow: { label: "Shadow mode (our trigger, live)", basis: "facts about our own view of live launches; send times assumed", cmd: "npm run shadow-report" },
 } as const;
 export type ReportKind = keyof typeof REPORT_KINDS;
 
