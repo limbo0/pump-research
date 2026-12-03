@@ -2,6 +2,14 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 14:17 IST (local session)
+- **Built:** risk section in `npm run plan` (`src/risk.ts`): our launch replayed on each spec coin's trades (exact curve math, worse of landing first/last in
+  the slot), the replay checked against every real dev sell (1,430, error 0.000%), overhead measured as a rate (≈ 1.2% of SOL traded), execution facts,
+  bankroll. `--tool any`, `--stake`. Check: plan regression now runs `--tool any` (2 fixture coins); new `test/risk.ts` (step 7d).
+- **Estimate from facts** (`reports/plan/20261203-1417.md`): k = 3 slots 95.3% wins, mean +29.6% per SOL, worst −4.9%; one-off wallets 89.8% (59);
+  create-slot fires 98.8% vs later-slot 84.2% (19). Execution facts: sells ahead in the same slot 8.7%, sandwiches 0, failed dev txs before the sell 2.0%.
+- **Collect 47028293812 done** (success); its ledger started by itself (47067418140); early-buyers dispatched (47068247781). A scheduled collect (47067677854) is running.
+
 ## 2026-12-03 12:24 IST (local session)
 - **Facts join** of shadow session `20261203-0410` (early-buyers 47049571464 on the session file, success; `reports/shadow/20261203-1224.md`): live and
   fact triggers agree on 44 of 44 (39 / 5; none carried by linked buyers); unlinked net buying ≥ +2 pts at trigger + 0.4 / 1 / 2 s on 39 / 39 / 38 of 39.

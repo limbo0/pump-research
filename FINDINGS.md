@@ -471,6 +471,39 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
 
+### Risk: a launch of ours loses at most ~5%, wins a mean ~+30% (2026-12-03 14:17 IST, `npm run plan` → "Risk", `reports/plan/20261203-1417.md`) estimate built from `early` + `ledger` facts
+Our launch replayed on each of the 362 spec coins without a linked buyer: our dev takes the real dev's place (its create-tx buy, same tokens and cost),
+the other wallets' trades stay as they were (up to our sell these are the trades they really made after the same create and buy), and we sell the
+whole bag k slots after the trigger slot, or at 5 s if it didn't fire, at the worse of landing first or last in that slot. Exact curve math.
+- **The replay is exact:** every real dev sell in the window (1,430 sells, 363 coins), priced from the curve state rebuilt from all earlier trades,
+  matches what it returned (error 0.000% per SOL). So the only modelling assumption left is the landing slot.
+- **Launch overhead (facts, 108 clean closed spec launches):** median 0.10 SOL per launch beyond the Pump trades. It scales with the SOL traded: **≈ 1.2% of
+  buy + sells**, ~0 fixed (rent and transaction fees are ~0.02 and ~0.0004 SOL). That's a platform fee, most likely the launch tool's (inferred, not
+  confirmed). Charged at the median rate. The creator fees we could claim (~0.047 SOL per launch) are not counted.
+
+| sell lands after the trigger slot | wins | mean per SOL | median | 5th pct | worst | mean when losing |
+|---|---|---|---|---|---|---|
+| 1 slot (~0.4 s) | 96.1% (348 of 362) | +27.6% | +22.3% | +0.5% | −4.9% | −3.8% |
+| 3 slots (~1.2 s) | 95.3% (345 of 362) | +29.6% | +23.0% | +0.1% | −4.9% | −3.8% |
+| 5 slots (~2.0 s) | 94.2% | +30.3% | +23.3% | −1.1% | −4.9% | −3.7% |
+| 8 slots (~3.2 s) | 92.8% | +32.8% | +23.0% | −2.9% | −4.9% | −3.6% |
+
+- **The loss is capped:** as the first buyer we hold every token; others can only sell what they bought, so with nobody buying we get our SOL back minus
+  fees. Worst replayed launch −4.9% of the dev buy; mean loss −3.8%. A 5.00 SOL launch makes a mean +1.61 SOL (k = 3).
+- **By group (k = 3):** trigger fired 98.0% (352); **fired on buys in the create's own slot 98.8% (333) vs in a later slot 84.2% (19)**; didn't fire 0 of 10
+  (−4.3% each); later half 94.5%; **one-off wallets 89.8% (53 of 59; mean +21%)**, the closest to us and in line with the ≈ 89–92% estimate.
+- **The 7 fired-but-lost:** 4 fired on 3–4 wallets buying in the create's slot that sold it all 1–3 slots later (sniper flips; 5 of the 7 are repeat
+  launchers, possibly their own unlinked wallets); 3 fired at barely +3 pts and the buying stalled (−0.1% to −2%).
+- **Execution (facts, real devs):** another wallet's sell landed ahead of the dev's first sell in the same slot 8.7% (13.5% for sells within 5 slots of the
+  trigger; included in the replay through the worse-of-slot rule); sandwiches 0 of 334; a failed dev-paid tx before the first sell 2.0% (7 of 346), and
+  the sell still landed within ~1 s of it.
+- **Bankroll (estimate, launches independent):** 20 launches of 5 SOL: median +29 SOL, 5th pct +21 SOL, chance of ending below the start ~0%; **stressed**
+  (buying comes at the one-off wallets' lower bound 85.7%, every sell 5 slots late, overhead at its 90th pct): median +25 SOL, 5th pct +16 SOL,
+  worst drawdown (95th pct) 0.6 SOL.
+- **The real risk is the edge going away, not one launch:** if the buying stopped coming altogether, each launch costs ~4.3%, i.e. 20 launches of 5 SOL
+  lose ~4.3 SOL. The per-IST-day rows and daily shadow sessions are the alarm. Still assumed: send-to-land time (k), and that our launch draws the same
+  buyers as the sample (one-off row: 89.8%).
+
 ### Shadow mode, first session: our trigger fires ~0.5 s after the create and matches the facts 44 of 44 (2026-12-03 11:57 IST, joined 12:24 IST, session `shadow/20261203-0410`, `reports/shadow/20261203-1158.md`) facts about our own view
 130 minutes live (09:40–11:50 IST), read-only, public RPC (`api.mainnet-beta.solana.com`), `processed`, 0 websocket gaps: 2,758 creates, **44 spec launches**
 (Axiom, round 2–5 SOL, no bundle) watched for 15 s each. Lags are measured from when this machine first saw each slot (the node's view):

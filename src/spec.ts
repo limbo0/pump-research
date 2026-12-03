@@ -7,7 +7,7 @@ export const SPEC_TOOL = "Axiom (j7m.io)";
 export const isRound = (x: number) => x >= 0.995 && Math.abs(x - Math.round(x)) < 0.005;
 /** Dev buy and launch tool of the spec (bundles and linked buyers are checked separately: they need the create tx / the early facts). */
 export const isSpecLaunch = (devSol0: number, uri: string | undefined, tool = SPEC_TOOL) =>
-  devSol0 > 2 && devSol0 <= 5 && isRound(devSol0) && toolOf(uri) === tool;
+  devSol0 > 2 && devSol0 <= 5 && isRound(devSol0) && (tool === "any" || toolOf(uri) === tool); // "any": every tool (the regression's fixture coins lack URIs)
 
 /** The linked early buyers (labels from the facts) and the unlinked wallets' net buying (curve points) after each of their trades: [seconds after create, net]
  * (block times, whole seconds); `slots` is the same path by slot (~0.4 s), for timing finer than a second. */

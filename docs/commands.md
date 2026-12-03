@@ -138,7 +138,13 @@ Writes `reports/launch-model/<ts>.md`. A **model estimate**: the calibration tab
 **Does:** for the spec (launch tool `--tool`, default Axiom; round 2–5 SOL dev buy; no bundle; sell everything once unlinked wallets' net buying reaches
 `--pts` (3) curve points within `--sec` (5) s), from the early-buyer files, ledgers and run files: (1) how often that buying comes, (2) how real devs did who
 sold into it, their product (an estimate), and the same for the earlier/later half and each IST day (the drift check); then a trigger grid (+1…+10 pts × 2…15 s, chosen on the earlier half, scored on the later, with the selection bias; and leave one IST day out: picked on the other days, scored on each held-out day),
-a later-half row for wallets not seen in the earlier half, and the loss case (coins where the trigger didn't come: does it come later, what did those devs get). Writes `reports/plan/<ts>.md`.
+a later-half row for wallets not seen in the earlier half, and the loss case (coins where the trigger didn't come: does it come later, what did those devs get).
+**Risk** (2026-12-03, `src/risk.ts`): each coin's real trades replayed with our dev in its dev's place (same create-tx buy; we sell the whole bag 1 / 3 / 5 / 8
+slots after the trigger slot, or at `--sec` s, at the worse of landing first or last in that slot; exact curve math; the launch overhead charged as the real
+spec devs' measured rate on the SOL traded, ≈ 1.2%): wins, mean / median / 5th pct / worst result per SOL, by group; the replay checked against every real dev
+sell in the window (rebuilt curve state vs what the sell returned); execution facts (sells ahead in the same slot, sandwiches, failed dev txs before the first
+sell); a bankroll over 10 / 20 / 50 launches of `--stake` (5) SOL, as the facts and stressed; and the loss if the buying stopped coming altogether.
+`--tool any` drops the launch-tool filter (the regression's fixture coins have no metadata URI). Writes `reports/plan/<ts>.md`.
 **When:** after new early-buyer data or ledgers (`refresh` runs it). This is the number to watch before a live launch.
 
 ### `npm run shadow` (live websockets, read-only) and `npm run shadow-report` (offline): our trigger on live launches

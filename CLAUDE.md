@@ -52,6 +52,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   `npm run plan` adds leave-one-IST-day-out trigger choice (the spec never beaten) and "later half, wallets not seen in the earlier half" (90.9%, 77) (`reports/plan/20261203-0909.md`).
 - 2026-12-03 11:57 IST: first shadow session (44 live spec launches, public RPC): trigger fired on 39 at slot +1, seen ~0.5 s after the create; live curve ≥ +2 pts
   2 s after the trigger on 39 of 39 (`reports/shadow/`, FINDINGS "Shadow mode, first session"). Joined with the facts (12:24 IST): live and fact triggers agree on 44 of 44 (`reports/shadow/20261203-1224.md`).
+- 2026-12-03 14:17 IST: **risk section** in `npm run plan` (`reports/plan/20261203-1417.md`): replayed on 362 spec coins, landing 3 slots after the trigger
+  95.3% wins, mean +29.6% per SOL, worst −4.9% (no buyers: fees + overhead); one-off wallets 89.8% (59); the loss per launch is capped at ~5%.
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
@@ -85,7 +87,7 @@ User-facing guide (what each command does, when, in what order): `docs/commands.
 | `npm run early-report -- [early files/dirs] [--ledgers data/ledgers] [--no-report]` | Who the early buyers were (linked to the deployer or not) and the real devs' outcomes by it (facts, offline) → `reports/early/<ts>.md` |
 | `npm run bots -- [early files/dirs] [--min-coins 3] [--min-deployers 3] [--max-pairs N] [--max-minutes M] [--report-only]` | Wallets that buy early across unrelated deployers (bots): their trades per coin (RPC) → `data/bots/bots.json`; registry, triggers, exits, P&L → `reports/bots/<ts>.md` |
 | `npm run metadata -- [run files] [--min-dev-sol 2] [--max-dev-sol 5] [--concurrency 3] [--limit N]` | Each coin's public metadata JSON (socials, createdOn, image host) via HTTPS, no RPC; IPFS through gateways that answer scripts → `data/meta/metadata.json` (cache, local) |
-| `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"] [--pts 3] [--sec 5] [--no-report]` | The current launch spec scored on facts: does the buying come (unlinked +pts within sec), did devs who sold into it win, the estimate, time split, per IST day (drift) → `reports/plan/<ts>.md` |
+| `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"\|any] [--pts 3] [--sec 5] [--stake 5] [--no-report]` | The current launch spec scored on facts: does the buying come (unlinked +pts within sec), did devs who sold into it win, the estimate, time split, per IST day (drift), and **risk** (our launch replayed on each coin's trades: result distribution, execution facts, bankroll) → `reports/plan/<ts>.md` |
 | `npm run shadow -- [--min 120] [--commitment processed\|confirmed] [--pts 3] [--sec 5] [--watch-sec 15] [--tool "Axiom (j7m.io)"] [--out data/shadow/x.json]` | Watch live spec launches and run our trigger on them, timing every update (read-only) → `data/shadow/<UTC>.json` |
 | `npm run shadow-report -- [shadow files/dirs] [--early data/early] [--no-report]` | Shadow sessions: lags, live trigger, joined with the early-buyers facts → `reports/shadow/<ts>.md` |
 | `npm run curve` | Check `curve.ts` against the SDK on live params + print the bag-value table |
@@ -104,7 +106,7 @@ accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest 
 (and with `--dev-buy real`, `test/expected/backtest-real.md`),
 (5) `parseTx` on 5 real raw transactions (`test/fixtures/txs.json.gz`) against `test/expected/ledger-txs.json`, (6) `npm run deployers` on the real ledgers
 of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md` (and `npm run launch-rules --min-n 3` / `npm run launch-model` against `test/expected/launch-rules.md` / `launch-model.md`), (7) `npm run early-report` on 5 real coins' first 15 s (`test/fixtures/early/`: a bundle, a quiet coin, busy ones; fetched 2026-12-01) against
-`test/expected/early.md` (and `npm run plan` against `test/expected/plan.md`, a smoke test; `npm run shadow-report` on one real session, `test/fixtures/shadow/` + the early facts of one of its coins `test/fixtures/shadow-early/`, against `test/expected/shadow.md`), (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
+`test/expected/early.md` (and `npm run plan --tool any` against `test/expected/plan.md`: 2 round fixture coins, risk replay included; `test/risk.ts`: the replay reproduces the fixture dev sells within 1,000 lamports, plus synthetic fired / no-buyer / slot / clamp / bankroll cases; `npm run shadow-report` on one real session, `test/fixtures/shadow/` + the early facts of one of its coins `test/fixtures/shadow-early/`, against `test/expected/shadow.md`), (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
 A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
 commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
 The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.
@@ -194,6 +196,12 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   or two, which already hold the buying), plus `slotSubscribe` (when each slot was first seen here: lags are relative to the node's view). Measures our
   reaction lag, the one assumed input of the estimate; the send-to-land time stays an assumption (this repo never sends). Report joins `data/early`.
   `early-buyers` accepts a session file too (`shadowCoins()`: t0 = arrival time) → `early/shadow-<session>.json`, so a session needs no collect run beside it.
+- **Risk (2026-12-03, `src/risk.ts`, printed by `npm run plan`; estimate built from facts):** our launch replayed on each spec coin's early trades: our dev
+  in the real dev's place (its create-tx buy: tokens and cost from the Pump event), the others' trades unchanged (up to our sell they are what they really
+  did after the same create and buy), the whole bag sold k slots after the trigger slot (or at --sec), at the worse of landing first or last in that slot.
+  Curve state at the sell = our tokens + others' net tokens (constant product: state depends only on tokens out); `curve.sell` on the run's own params.
+  Checked against every real dev sell in the window: 1,430 sells reproduced (error 0.000% per SOL). Overhead = the real spec devs' SOL beyond their Pump
+  trades, ≈ 1.2% of buy + sells, ~0 fixed (a platform fee, not rent), charged as a rate. Linked buyers' trades left out; others' net below 0 clamped.
 - **Real-dev ledger (facts only)** (`src/ledger-core.ts`, `src/ledger.ts`, `src/deployers.ts`): what each coin's own dev wallets (devWallet, deployer, creator)
   actually did, from finalized transactions, with every fetched signature kept. `ledger.ts` calls `getSignaturesForAddress` on each dev wallet's **token account for that mint**
   (only that coin's buys, sells, transfers and closes touch it; cheap even for bots with thousands of txs) plus the create tx, then `getTransaction`

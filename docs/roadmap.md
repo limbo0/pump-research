@@ -30,6 +30,10 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    206 ms after the slot (p90 346 ms); the live curve held ≥ +2 pts 2 s after the trigger on 39 of 39. Detection ≈ 0.5 s after the create; the rest is
    send-to-land (unmeasured). Next: the facts join (early-buyers on the session file), a session on the owner's keyed endpoints (Helius websocket lag),
    and sessions until ~100 coins.
+5c. **Risk, measured (2026-12-03 14:17 IST, `npm run plan` → "Risk", `src/risk.ts`):** our launch replayed exactly on every spec coin (checked on 1,430 real
+   dev sells), the launch overhead measured (≈ 1.2% of SOL traded), execution facts and a bankroll. Loss per launch capped at ~5%; mean +30%. Next: watch
+   the edge (per-day rows, daily shadow sessions); the send-to-land time needs a real send (token-launch); a lead to test out of sample: triggers that fire
+   in a later slot than the create's (84%, 19 coins) are weaker than create-slot fires (98.8%).
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
    (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
    a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.

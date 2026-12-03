@@ -9,7 +9,9 @@
 //   6b. launch-rules regression: the rule search on the same fixture (--min-n 3) must reproduce test/expected/launch-rules.md exactly
 //   6c. launch-model regression: the model on the same fixture must reproduce test/expected/launch-model.md exactly
 //   7. early-buyers regression: the early-buyer report on test/fixtures/early (8 real coins) must reproduce test/expected/early.md exactly
+//   7b. plan regression: the launch-plan report (risk replay included) on the same fixture (--tool any) must reproduce test/expected/plan.md exactly
 //   7c. shadow regression: the shadow report on test/fixtures/shadow (one real session) must reproduce test/expected/shadow.md exactly
+//   7d. risk replay (test/risk.ts): fixture dev sells reproduced from the rebuilt curve state, synthetic fired / no-buyer / slot / clamp / bankroll cases
 //   8. bots regression: the bot report on the same fixture (+ test/fixtures/early/bots) must reproduce test/expected/bots.md exactly
 //   9. RPC endpoint pool (test/rpc-pool.ts): load sharing, failover, cooldown, missing-tx retry, against local fake servers (no network)
 //
@@ -107,9 +109,10 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   if (r.status !== 0) results.push(["early-buyers regression", false, `early-report crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("early-buyers regression", dropTitle(r.stdout, "# Early buyers"), "test/expected/early.md");
 }
-// 7b. Launch-plan report on the fixture coins (a smoke test: the fixture runs predate recorded metadata URIs, so the spec has no coins there)
+// 7b. Launch-plan report on the fixture coins. The fixture runs predate recorded metadata URIs, so `--tool any` (every launch tool): 2 round coins,
+// which also run the risk replay (its other paths: test/risk.ts, step 7d).
 {
-  const r = run("node_modules/.bin/tsx", ["src/plan.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--runs", "test/fixtures/runs", "--no-report"]);
+  const r = run("node_modules/.bin/tsx", ["src/plan.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--runs", "test/fixtures/runs", "--tool", "any", "--no-report"]);
   if (r.status !== 0) results.push(["plan regression", false, `plan crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("plan regression", dropTitle(r.stdout, "# The launch plan"), "test/expected/plan.md");
 }
@@ -127,6 +130,8 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
 }
 // 9. RPC endpoint pool against three local fake RPC servers (no network)
 {
+  const rr = run("node_modules/.bin/tsx", ["test/risk.ts"]); // 7d. the risk replay (src/risk.ts): fixture sells reproduced, synthetic paths
+  results.push(["risk replay", rr.status === 0, rr.status === 0 ? "fixture dev sells reproduced, fired / no-buyer / slot / clamp / bankroll paths (test/risk.ts)" : (rr.stdout + rr.stderr).trim().split("\n").filter((l) => !l.startsWith("ok")).join("\n")]);
   const r = run("node_modules/.bin/tsx", ["test/rpc-pool.ts"]);
   results.push(["RPC endpoint pool", r.status === 0, r.status === 0 ? "load shared, failover and retries work (test/rpc-pool.ts)" : (r.stdout + r.stderr).trim().split("\n").filter((l) => !l.startsWith("ok")).join("\n")]);
 }

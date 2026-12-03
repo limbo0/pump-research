@@ -1,28 +1,31 @@
 
-**Spec:** launch tool **Axiom (j7m.io)**, round dev buy (x.00) of 2–5 SOL, no bundle; sell everything once unlinked wallets' net buying reaches **+3 curve points**
-within **5 s** of the create. 0 coins of the spec with early data covering 5 s (5 early coins, 5 ledger coins).
+**Spec:** launch tool **any**, round dev buy (x.00) of 2–5 SOL, no bundle; sell everything once unlinked wallets' net buying reaches **+3 curve points**
+within **5 s** of the create. 2 coins of the spec with early data covering 5 s (5 early coins, 5 ledger coins).
 Both halves are on-chain facts about other deployers; the combined number is an estimate from them. A live launch is the only test of ours.
 
 | group | 1. the buying comes (no linked buyer) | 2. devs who did it: won | their mean result per SOL | estimate (1 × 2) |
 |---|---|---|---|---|
-| all | – | – | – | – |
-| earlier half (by create time) | – | – | – | – |
+| all | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| earlier half (by create time) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | later half | – | – | – | – |
 | later half, wallets not seen in the earlier half | – | – | – | – |
-| deployer's first coin in our data (like ours) | – | – | – | – |
+| 2026-11-29 (IST) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| dev buy 3.00 SOL | – | – | – | – |
+| dev buy 4.00 SOL | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| deployer's first coin in our data (like ours) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | deployer with earlier coins | – | – | – | – |
-| wallet with one launch of the spec here (one-off) | – | – | – | – |
+| wallet with one launch of the spec here (one-off) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | wallet with 2+ launches of the spec | – | – | – | – |
 
-Deployer wallet rows (facts): 0 coins with the deployer wallet's history fetched.
+Deployer wallet rows (facts): 0 coins with the deployer wallet's history fetched, 2 without (`npm run early-buyers -- --deployer-history`).
 
-Launches per wallet: 0 launches from 0 deployer wallets (0 with 5 or more; the most 0).
+Launches per wallet: 2 launches from 2 deployer wallets (0 with 5 or more; the most 1).
 Up to 3,000 transactions before the create are counted; the age is the oldest counted one's. A wallet with more than that is at least that old: it is in an age row only once its counted transactions already span 30 days.
 
 Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),
 and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.
 
-## Which trigger: chosen on the earlier half, scored on the later half (0 / 0 coins of the spec)
+## Which trigger: chosen on the earlier half, scored on the later half (1 / 1 coins of the spec)
 Each cell: estimate (the buying comes × devs who did it won) on the earlier half → on the later half. Cells with < 20 devs who did it on the earlier half
 can't be picked (shown in brackets). Facts in both factors; the product is an estimate.
 
@@ -38,10 +41,10 @@ can't be picked (shown in brackets). Facts in both factors; the product is an es
 
 No cell has ≥ 20 devs who did it on the earlier half: too few coins to choose.
 
-## When the trigger doesn't come (+3 pts within 5 s; 0 coins of 0 without a linked buyer)
-- reaches +3 pts within 10 s after all: –
-- reaches +3 pts within 15 s after all: –
-- the real devs of these coins (closed, one buy, no co-buyers): won –, mean result – per SOL (facts; they chose their own sells)
+## When the trigger doesn't come (+3 pts within 5 s; 1 coins of 1 without a linked buyer)
+- reaches +3 pts within 10 s after all: 0.0% (0 of 1; 90% CI 0–73%)
+- reaches +3 pts within 15 s after all: 0.0% (0 of 1; 90% CI 0–73%)
+- the real devs of these coins (closed, one buy, no co-buyers): won 0.0% (0 of 1; 90% CI 0–73%), mean result -4.5% per SOL (facts; they chose their own sells)
 - under 20 coins: noise, shown for the record.
 
 ## Reaction time: the others' net buying 0–10 s after the trigger (+3 pts within 5 s; 0 coins where it fired)
@@ -85,3 +88,59 @@ the trades that took the others' net to the trigger (same slot), i.e. it sold in
 | 26+ (> 10 s) | 0 | – | – | – | 0, 0 |
 
 Share of these devs whose sell landed within 3 slots of the trigger: –; within 5: –.
+
+## Risk: what a launch of ours makes or loses, replayed on the facts (1 coins of the spec without a linked buyer)
+**Estimate built from facts.** Each coin's real trades replayed with our dev in its dev's place: we buy what it bought in the create tx (same tokens, same
+cost), every other wallet's trades stay as they were (up to our sell they are the trades they really made after the same create and dev buy), and we
+sell everything k slots after the trigger's slot, or at 5 s (+ k slots) if it didn't fire, at the worse of landing first or last in that slot.
+Exact curve math (`curve.ts`) on each run's parameters. Win = result > 0 after the launch overhead. Creator fees (ours to claim) are not counted.
+
+- Launch overhead (the real spec devs' measured cost beyond their Pump trades: create rent, tx and priority fees, tips, the launch tool's fee, rent back; 1 clean closed launches): median 0.0834 SOL per launch; it scales with the SOL traded: median 1.0% of buy + sells (10th–90th pct 1.0%–1.0%). Charged at the median rate on each replayed launch's buy + sell (stressed: the 90th pct).
+- Creator fees we could claim (our own buy and sell + the others' trades before our sell; not in the results): mean 0.0247 SOL per launch (k = 3).
+- Left out: 0 without run parameters; at k = 3, 0 whose dev buy is missing from the facts or whose early window doesn't cover the sell.
+
+**The replay checked against real sells** (3 dev sells in 1 coins' windows, each priced from the curve state rebuilt from all earlier trades
+vs what it really returned): error per SOL bought median 0.000%, 90th pct 0.000%, largest 0.000%; mean signed -0.000% (positive = the replay is optimistic).
+
+| sell lands after the trigger slot | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per 5.00 SOL launch (n) |
+|---|---|---|---|---|---|---|---|---|
+| 1 slot (~0.4 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| 3 slots (~1.2 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| 5 slots (~2.0 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| 8 slots (~3.2 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+
+By group, landing 3 slots after the trigger slot (~1.2 s):
+
+| group | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per 5.00 SOL launch (n) |
+|---|---|---|---|---|---|---|---|---|
+| the trigger fired | 0 | – | – | – | – | – | – | – |
+| … on buys in the create's own slot | 0 | – | – | – | – | – | – | – |
+| … in a later slot | 0 | – | – | – | – | – | – | – |
+| it didn't (sold at 5 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| earlier half (by create time) | 0 | – | – | – | – | – | – | – |
+| later half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| wallet with one launch of the spec here (one-off) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| dev buy 3.00 SOL | 0 | – | – | – | – | – | – | – |
+| dev buy 4.00 SOL | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| dev buy 5.00 SOL | 0 | – | – | – | – | – | – | – |
+
+**Execution (facts, real devs: closed, one buy, no co-buyers, no linked buyer):**
+- Another wallet's sell earlier in the same slot as the dev's first sell (it sold ahead): –; for sells landing ≤ 5 slots after the trigger slot: –.
+- Sandwiched (one wallet sold just before the dev's first sell and bought after it, same slot): –.
+- A failed transaction paid by a dev wallet before its first sell landed (most likely a sell that didn't land): 0.0% (0 of 1; 90% CI 0–73%). Coins whose failed txs were too many to fetch (bots probing): 0.
+
+**Bankroll over many launches of 5.00 SOL each** (estimate; results per SOL resampled, launches independent, 4,000 draws, seeded).
+"Stressed": the buying comes only at the lower 90% bound for one-off wallets (0.0% of 1), every sell lands 5 slots late, overhead at its 90th pct rate.
+
+| launches | scenario | ending below the start | median total (SOL) | 5th pct total (SOL) | 95th pct worst drawdown (SOL) |
+|---|---|---|---|---|---|
+| 10 | as the facts (k = 3) | 100.0% | -1.73 | -1.73 | 1.73 |
+| 10 | stressed | – | – | – | – |
+| 20 | as the facts (k = 3) | 100.0% | -3.46 | -3.46 | 3.46 |
+| 20 | stressed | – | – | – | – |
+| 50 | as the facts (k = 3) | 100.0% | -8.65 | -8.65 | 8.65 |
+| 50 | stressed | – | – | – | – |
+
+If the buying stopped coming altogether (the edge gone: bots or the tool's traders change), every launch is a no-buyer launch: -3.5% each (the "didn't" row), so 10 / 20 / 50 launches of 5.00 SOL lose 1.73 / 3.46 / 8.65 SOL. The per-day rows and shadow sessions watch for it.
+
+Under 20 coins: noise, shown for the record.

@@ -1,4 +1,4 @@
-// `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"] [--pts 3] [--sec 5] [--no-report]`
+// `npm run plan -- [early files/dirs] [--ledgers data/ledgers] [--runs data] [--tool "Axiom (j7m.io)"|any] [--pts 3] [--sec 5] [--stake 5] [--no-report]`
 // The current launch spec, scored on on-chain facts (2026-12-02): launch tool, round 2–5 SOL dev buy, no bundle; sell everything once other
 // (unlinked) wallets' net buying reaches --pts curve points within --sec seconds. Two halves, both facts:
 //   1. does the buying come? (every coin of the spec with early data covering --sec s: unlinked net buying reaching --pts in time)
@@ -10,16 +10,18 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pickFullRuns, readJson } from "./runs";
 import { closed, wilson } from "./launches";
-import { type LedgerFile, summarize } from "./ledger-core";
+import { type Launch, type LedgerCoin, type LedgerFile, summarize } from "./ledger-core";
 import { type EarlyCoin, type EarlyFile, operatorWallets } from "./early-core";
 import { isSpecLaunch, netAt as netAtPath, unlinkedPath } from "./spec";
 import type { RunFile } from "./types";
+import { Curve, type CurveParamsSnap } from "./curve";
+import { SLOT_SEC, bankroll, failedBeforeSell, overhead, replay, replaySells, sellRace } from "./risk";
 import { istDay, istTime } from "./time";
 import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, options: {
   ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, tool: { type: "string", default: "Axiom (j7m.io)" },
-  pts: { type: "string", default: "3" }, sec: { type: "string", default: "5" }, "no-report": { type: "boolean", default: false } } });
+  pts: { type: "string", default: "3" }, sec: { type: "string", default: "5" }, stake: { type: "string", default: "5" }, "no-report": { type: "boolean", default: false } } });
 const PTS = Number(a.pts) / 100, SEC = Number(a.sec), TOOL = a.tool!;
 const walk = (p: string): string[] => !existsSync(p) ? [] : statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.json(\.gz)?$/.test(p) ? [p] : [];
 
@@ -29,13 +31,14 @@ for (const f of (positionals.length ? positionals : ["data/early"]).flatMap(walk
 const ledger = new Map<string, LedgerFile["coins"][number]>();
 for (const f of walk(a.ledgers!).sort()) for (const c of readJson<LedgerFile>(f).coins) { const o = ledger.get(c.mint); if (!o || c.checkedAt > o.checkedAt) ledger.set(c.mint, c); }
 const uri = new Map<string, string>();
+const params = new Map<string, CurveParamsSnap>(); // each coin's run parameters (curve + fee tiers in force when it was recorded): the risk replay
 const depTimes = new Map<string, number[]>(); // every recorded coin's create time per deployer: "first coin in our data" vs repeat
 // The full runs only (finished, ≥ 30 min of discovery; as `refresh`): the same set wherever the data branch is fetched, so a local test run doesn't
 // change "earlier coins" (2026-12-02: two 10-minute local tests made 7 first coins look like repeats here but not in the cloud agent's copy).
 for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
   let rf: RunFile; try { rf = readJson<RunFile>(f); } catch { continue; }
   if (rf?.version !== 1 || !Array.isArray(rf.coins)) continue;
-  for (const c of rf.coins) { if (c.uri !== undefined && !uri.has(c.mint)) uri.set(c.mint, c.uri); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
+  for (const c of rf.coins) { if (c.uri !== undefined && !uri.has(c.mint)) uri.set(c.mint, c.uri); if (rf.params && !params.has(c.mint)) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
 }
 
 const out: string[] = [];
@@ -43,7 +46,7 @@ const log = (s = "") => { console.log(s); out.push(s); };
 const pc = (k: number, n: number) => (n ? `${((100 * k) / n).toFixed(1)}% (${k} of ${n}; 90% CI ${wilson(k, n).map((v) => (100 * v).toFixed(0)).join("–")}%)` : "–");
 
 const ops = operatorWallets([...early.values()]);
-interface Row { t0: number; deployer: string; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; slots: [number, number][]; sellT: number; sellSlot: number; atSell: number;
+interface Row { c: EarlyCoin; lc?: LedgerCoin; l?: Launch; linked: Set<string>; t0: number; deployer: string; dev: number; prior: number; wTxs?: number; wMore?: boolean; wAgeDays?: number; cov: number; noLinked: boolean; eligible: boolean; path: [number, number][]; slots: [number, number][]; sellT: number; sellSlot: number; atSell: number;
   win: boolean; closed: boolean; result: number; reach: boolean; followed: boolean }
 // unlinked net buying (curve points) after each trade, the dev's first sell: enough to score any trigger (pts, sec) on the same coins
 const reachBy = (x: Row, pts: number, sec: number) => x.path.some(([t, n]) => t <= sec && n >= pts);
@@ -57,7 +60,7 @@ for (const c of early.values()) {
   const k = c.trades.findIndex((t) => W.has(t.user) && !t.buy);
   const atSell = k < 0 ? 0 : c.trades.slice(0, k).filter((t) => !W.has(t.user)).reduce((s, t) => s + (t.buy ? t.tok : -t.tok), 0) / c.r0;
   const eligible = !!l && closed(l) && l.createTxOtherBuyers === 0 && l.buys === 1 && linked.size === 0;
-  const x: Row = { t0: c.t0, deployer: c.deployer, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size,
+  const x: Row = { c, lc, l, linked, t0: c.t0, deployer: c.deployer, dev: c.devSol0, prior: new Set((depTimes.get(c.deployer) ?? []).filter((t) => t < c.t0)).size,
     ...(c.deployerHistory ? { wTxs: c.deployerHistory.txs, wMore: c.deployerHistory.more,
       wAgeDays: c.deployerHistory.oldest ? (c.createTime - c.deployerHistory.oldest) / 86400 : 0 } : {}), cov: c.coveredSec, noLinked: linked.size === 0,
     eligible, path, slots, sellT: k < 0 ? Infinity : c.trades[k].t, sellSlot: k < 0 ? Infinity : c.trades[k].slot, atSell, win: l?.status === "win", closed: !!l && closed(l), result: l && l.devBuySol ? l.result / l.devBuySol : 0, reach: false, followed: false };
@@ -212,6 +215,101 @@ for (const [name, lo, hi] of B) {
 }
 const within = (k: number) => devS.filter(({ x, s: s0 }) => x.sellSlot - s0 <= k).length;
 log(); log(`Share of these devs whose sell landed within 3 slots of the trigger: ${pc(within(3), devS.length)}; within 5: ${pc(within(5), devS.length)}.`);
+
+// Risk (2026-12-03): what a launch of ours makes or loses, replayed on the facts (`risk.ts`); the replay checked against real devs' own exits;
+// execution facts around real devs' sells; a bankroll over many launches. An estimate built from facts.
+{
+  const STAKE = Number(a.stake), sol = (v: bigint | number) => Number(v) / 1e9;
+  const curves = new Map<string, Curve>(); const curveOf = (m: string) => { const p = params.get(m); if (p && !curves.has(m)) curves.set(m, new Curve(p)); return curves.get(m); };
+  const fireSlotOf = (x: Row) => { if (!x.reach) return undefined; const i = x.path.findIndex(([t, n]) => t <= SEC && n >= PTS); return x.slots[i][0]; };
+  // Launch overhead: what the real spec devs paid beyond their Pump trades (create rent, tx and priority fees, tips, the launch tool's fee, rent back),
+  // clean closed launches with one buy. It scales with the SOL traded (≈ 1.2% of buy + sells, ~0 fixed: a platform fee, not rent; 2026-12-03), so it is
+  // charged as a rate on each replayed launch's own volume (cost + proceeds).
+  const ohl = rows.filter((x) => x.l && closed(x.l) && x.l.mixedTxs === 0 && x.l.buys === 1 && x.l.solIn + x.l.solOut > 0).map((x) => x.l!);
+  const ohs = ohl.map((l) => -overhead(l)).sort((p, q) => p - q), rates = ohl.map((l) => -overhead(l) / (l.solIn + l.solOut)).sort((p, q) => p - q);
+  const qv = (v: number[], p: number) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
+  const RATE = rates.length ? qv(rates, 0.5) : 0, RATE90 = rates.length ? qv(rates, 0.9) : 0;
+  const base = rows.filter((x) => x.noLinked && curveOf(x.c.mint));
+  type R = { x: Row; r: NonNullable<ReturnType<typeof replay>>; res: number; perSol: number };
+  const replayAll = (k: number, g = base, rate = RATE): R[] => g.flatMap((x) => { const r = replay(x.c, curveOf(x.c.mint)!, x.linked, fireSlotOf(x), k, SEC);
+    if (!r) return []; const res = sol(r.trade) - rate * sol(r.cost + r.proceeds); return [{ x, r, res, perSol: res / sol(r.cost) }]; });
+  const pct = (v: number) => `${(100 * v).toFixed(1)}%`, pct2 = (v: number) => `${(100 * v).toFixed(3)}%`;
+  const statRow = (name: string, g: R[]) => {
+    if (!g.length) return `| ${name} | 0 | – | – | – | – | – | – | – |`;
+    const v = g.map((y) => y.perSol).sort((p, q) => p - q), lose = v.filter((y) => y <= 0), five = g.filter((y) => Math.round(y.x.dev) === 5).map((y) => y.res);
+    return `| ${name} | ${g.length} | ${pc(v.length - lose.length, v.length)} | ${pct(v.reduce((s2, y) => s2 + y, 0) / v.length)} | ${pct(qv(v, 0.5))} | ${pct(qv(v, 0.05))} | ${pct(v[0])} | ${lose.length ? pct(lose.reduce((s2, y) => s2 + y, 0) / lose.length) : "–"} | ${five.length ? `${(five.reduce((s2, y) => s2 + y, 0) / five.length).toFixed(3)} (${five.length})` : "–"} |`;
+  };
+  const K = 3, at3 = replayAll(K);
+  log(); log(`## Risk: what a launch of ours makes or loses, replayed on the facts (${base.length} coins of the spec without a linked buyer)`);
+  log("**Estimate built from facts.** Each coin's real trades replayed with our dev in its dev's place: we buy what it bought in the create tx (same tokens, same");
+  log("cost), every other wallet's trades stay as they were (up to our sell they are the trades they really made after the same create and dev buy), and we");
+  log(`sell everything k slots after the trigger's slot, or at ${SEC} s (+ k slots) if it didn't fire, at the worse of landing first or last in that slot.`);
+  log("Exact curve math (`curve.ts`) on each run's parameters. Win = result > 0 after the launch overhead. Creator fees (ours to claim) are not counted.");
+  const noPar = rows.filter((x) => x.noLinked).length - base.length, clamped = at3.filter((y) => y.r.negClamped).length;
+  log(); log(`- Launch overhead (the real spec devs' measured cost beyond their Pump trades: create rent, tx and priority fees, tips, the launch tool's fee, rent back;`
+    + ` ${ohl.length} clean closed launches): median ${ohs.length ? sol(qv(ohs, 0.5)).toFixed(4) : "–"} SOL per launch; it scales with the SOL traded: median ${pct(RATE)} of buy + sells`
+    + ` (10th–90th pct ${rates.length ? `${pct(qv(rates, 0.1))}–${pct(RATE90)}` : "–"}). Charged at the median rate on each replayed launch's buy + sell (stressed: the 90th pct).`);
+  if (at3.length) log(`- Creator fees we could claim (our own buy and sell + the others' trades before our sell; not in the results): mean ${(at3.reduce((s2, y) => s2 + sol(y.r.creatorFees), 0) / at3.length).toFixed(4)} SOL per launch (k = ${K}).`);
+  log(`- Left out: ${noPar} without run parameters; at k = ${K}, ${base.length - at3.length} whose dev buy is missing from the facts or whose early window doesn't cover the sell.`
+    + (clamped ? ` Others' net below 0 at the sell (tokens that reached them another way, not possible in ours) counted as 0: ${clamped}.` : ""));
+
+  // The replay checked against reality: real devs (closed, one buy, no co-buyers, no linked buyer) who sold the whole bag in one sell inside the window.
+  const chkCoins = rows.filter((x) => curveOf(x.c.mint)).map((x) => replaySells(x.c, curveOf(x.c.mint)!)).filter((v) => v.length);
+  const chk = chkCoins.flat().map((d) => Number(d.predicted - d.actual) / Number(d.cost));
+  log(); log(`**The replay checked against real sells** (${chk.length} dev sells in ${chkCoins.length} coins' windows, each priced from the curve state rebuilt from all earlier trades`);
+  if (chk.length) { const ab = chk.map(Math.abs).sort((p, q) => p - q);
+    log(`vs what it really returned): error per SOL bought median ${pct2(qv(ab, 0.5))}, 90th pct ${pct2(qv(ab, 0.9))}, largest ${pct2(ab[ab.length - 1])}; mean signed ${pct2(chk.reduce((s2, y) => s2 + y, 0) / chk.length)} (positive = the replay is optimistic).`); }
+  else log("vs what it really returned): none in these facts.");
+
+  log(); log(`| sell lands after the trigger slot | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per ${STAKE.toFixed(2)} SOL launch (n) |`);
+  log("|---|---|---|---|---|---|---|---|---|");
+  for (const k of [1, 3, 5, 8]) log(statRow(`${k} slot${k > 1 ? "s" : ""} (~${(k * SLOT_SEC).toFixed(1)} s)`, k === K ? at3 : replayAll(k)));
+  const sorted3 = [...at3].sort((p, q) => p.x.t0 - q.x.t0), mid3 = sorted3.length ? sorted3[Math.floor(sorted3.length / 2)].x.t0 : 0;
+  const nPer3 = new Map<string, number>(); for (const x of rows) nPer3.set(x.deployer, (nPer3.get(x.deployer) ?? 0) + 1);
+  log(); log(`By group, landing ${K} slots after the trigger slot (~${(K * SLOT_SEC).toFixed(1)} s):`);
+  log(); log(`| group | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per ${STAKE.toFixed(2)} SOL launch (n) |`); log("|---|---|---|---|---|---|---|---|---|");
+  const slot0 = (y: R) => fireSlotOf(y.x) === y.x.c.createSlot; // fired on buys in the create's own slot (snipers; some flip within 1–3 slots)
+  for (const [name, g] of [["the trigger fired", at3.filter((y) => y.r.fired)], ["… on buys in the create's own slot", at3.filter((y) => y.r.fired && slot0(y))],
+    ["… in a later slot", at3.filter((y) => y.r.fired && !slot0(y))], [`it didn't (sold at ${SEC} s)`, at3.filter((y) => !y.r.fired)],
+    ["earlier half (by create time)", at3.filter((y) => y.x.t0 < mid3)], ["later half", at3.filter((y) => y.x.t0 >= mid3)],
+    ["wallet with one launch of the spec here (one-off)", at3.filter((y) => nPer3.get(y.x.deployer) === 1)],
+    ...[3, 4, 5].map((v) => [`dev buy ${v}.00 SOL`, at3.filter((y) => Math.round(y.x.dev) === v)] as [string, R[]])] as [string, R[]][]) log(statRow(name, g));
+
+  // Execution facts around real devs' sells (closed, one buy, no co-buyers, no linked buyer).
+  const el = rows.filter((x) => x.eligible), race = el.flatMap((x) => { const r = sellRace(x.c); return r ? [{ x, r, fs: fireSlotOf(x) }] : []; });
+  const fast = race.filter((y) => y.fs !== undefined && y.x.sellSlot >= y.fs && y.x.sellSlot - y.fs <= 5);
+  const fails = el.flatMap((x) => { const f = x.lc ? failedBeforeSell(x.lc) : undefined; return f ? [f] : []; }), fl = fails.filter((f) => f.failed > 0);
+  const ff = fl.map((f) => f.firstFailedToSell!).sort((p, q) => p - q);
+  log(); log("**Execution (facts, real devs: closed, one buy, no co-buyers, no linked buyer):**");
+  log(`- Another wallet's sell earlier in the same slot as the dev's first sell (it sold ahead): ${pc(race.filter((y) => y.r.ahead > 0).length, race.length)};`
+    + ` for sells landing ≤ 5 slots after the trigger slot: ${pc(fast.filter((y) => y.r.ahead > 0).length, fast.length)}.`);
+  log(`- Sandwiched (one wallet sold just before the dev's first sell and bought after it, same slot): ${pc(race.filter((y) => y.r.sandwich).length, race.length)}.`);
+  log(`- A failed transaction paid by a dev wallet before its first sell landed (most likely a sell that didn't land): ${pc(fl.length, fails.length)}`
+    + (ff.length ? `; the sell landed a median ${qv(ff, 0.5)} s after the first failure (90th pct ${qv(ff, 0.9)} s).` : ".")
+    + ` Coins whose failed txs were too many to fetch (bots probing): ${el.filter((x) => (x.lc?.failedSkipped ?? 0) > 0).length}.`);
+
+  // Bankroll: many launches in a row (results per SOL resampled, each launch independent: a bad day hits several in a row, see the per-day rows).
+  const oneOff = rows.filter((x) => x.noLinked && nPer3.get(x.deployer) === 1), pLow = oneOff.length ? wilson(oneOff.filter((x) => x.reach).length, oneOff.length)[0] : NaN;
+  const at5 = replayAll(5, base, RATE90), f5 = at5.filter((y) => y.r.fired).map((y) => y.perSol), n5 = at5.filter((y) => !y.r.fired).map((y) => y.perSol), v3 = at3.map((y) => y.perSol);
+  log(); log(`**Bankroll over many launches of ${STAKE.toFixed(2)} SOL each** (estimate; results per SOL resampled, launches independent, 4,000 draws, seeded).`);
+  log(`"Stressed": the buying comes only at the lower 90% bound for one-off wallets (${Number.isFinite(pLow) ? pct(pLow) : "–"} of ${oneOff.length}), every sell lands 5 slots late, overhead at its 90th pct rate.`);
+  log(); log("| launches | scenario | ending below the start | median total (SOL) | 5th pct total (SOL) | 95th pct worst drawdown (SOL) |"); log("|---|---|---|---|---|---|");
+  for (const n of [10, 20, 50]) {
+    const rowsB: [string, ((rnd: () => number) => number) | undefined][] = [
+      [`as the facts (k = ${K})`, v3.length ? (rnd) => v3[Math.floor(rnd() * v3.length)] : undefined],
+      ["stressed", f5.length && n5.length && Number.isFinite(pLow) ? (rnd) => (rnd() < pLow ? f5[Math.floor(rnd() * f5.length)] : n5[Math.floor(rnd() * n5.length)]) : undefined]];
+    for (const [name, d] of rowsB) {
+      if (!d) { log(`| ${n} | ${name} | – | – | – | – |`); continue; }
+      const b = bankroll(d, n, STAKE);
+      log(`| ${n} | ${name} | ${pct(b.pLoss)} | ${b.median.toFixed(2)} | ${b.p5.toFixed(2)} | ${b.dd95.toFixed(2)} |`);
+    }
+  }
+  const nf = at3.filter((y) => !y.r.fired).map((y) => y.perSol);
+  if (nf.length) { const m = nf.reduce((s2, y) => s2 + y, 0) / nf.length;
+    log(); log(`If the buying stopped coming altogether (the edge gone: bots or the tool's traders change), every launch is a no-buyer launch: ${pct(m)} each`
+      + ` (the "didn't" row), so 10 / 20 / 50 launches of ${STAKE.toFixed(2)} SOL lose ${[10, 20, 50].map((n) => (-n * STAKE * m).toFixed(2)).join(" / ")} SOL. The per-day rows and shadow sessions watch for it.`); }
+  if (base.length < 20) log(`\nUnder 20 coins: noise, shown for the record.`);
+}
 
 if (!a["no-report"]) {
   console.error(`→ ${writeReport("plan", out)}`);
