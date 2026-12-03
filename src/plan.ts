@@ -272,7 +272,10 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
   for (const [name, g] of [["the trigger fired", at3.filter((y) => y.r.fired)], ["… on buys in the create's own slot", at3.filter((y) => y.r.fired && slot0(y))],
     ["… in a later slot", at3.filter((y) => y.r.fired && !slot0(y))], [`it didn't (sold at ${SEC} s)`, at3.filter((y) => !y.r.fired)],
     ["earlier half (by create time)", at3.filter((y) => y.x.t0 < mid3)], ["later half", at3.filter((y) => y.x.t0 >= mid3)],
+    ["later half, wallets not seen in the earlier half", at3.filter((y) => y.x.t0 >= mid3 && !at3.some((z) => z.x.t0 < mid3 && z.x.deployer === y.x.deployer))],
     ["wallet with one launch of the spec here (one-off)", at3.filter((y) => nPer3.get(y.x.deployer) === 1)],
+    // Per IST day (2026-12-03 22:00 IST): the drift check of the estimate itself, not only of "the buying comes".
+    ...[...new Set(at3.map((y) => istDay(y.x.t0)))].sort().map((d) => [`${d} (IST)`, at3.filter((y) => istDay(y.x.t0) === d)] as [string, R[]]),
     ...[3, 4, 5].map((v) => [`dev buy ${v}.00 SOL`, at3.filter((y) => Math.round(y.x.dev) === v)] as [string, R[]])] as [string, R[]][]) log(statRow(name, g));
 
   // Execution facts around real devs' sells (closed, one buy, no co-buyers, no linked buyer).

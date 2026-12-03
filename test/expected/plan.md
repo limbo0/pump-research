@@ -119,7 +119,9 @@ By group, landing 3 slots after the trigger slot (~1.2 s):
 | it didn't (sold at 5 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | earlier half (by create time) | 0 | – | – | – | – | – | – | – |
 | later half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| later half, wallets not seen in the earlier half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | wallet with one launch of the spec here (one-off) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| 2026-11-29 (IST) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | dev buy 3.00 SOL | 0 | – | – | – | – | – | – | – |
 | dev buy 4.00 SOL | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | dev buy 5.00 SOL | 0 | – | – | – | – | – | – | – |
