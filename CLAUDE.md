@@ -54,6 +54,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   2 s after the trigger on 39 of 39 (`reports/shadow/`, FINDINGS "Shadow mode, first session"). Joined with the facts (12:24 IST): live and fact triggers agree on 44 of 44 (`reports/shadow/20261203-1224.md`).
 - 2026-12-03 14:17 IST: **risk section** in `npm run plan` (`reports/plan/20261203-1417.md`): replayed on 362 spec coins, landing 3 slots after the trigger
   95.3% wins, mean +29.6% per SOL, worst −4.9% (no buyers: fees + overhead); one-off wallets 89.8% (59); the loss per launch is capped at ~5%.
+- 2026-12-03 15:26 IST: shadow session 2 + both joined (`reports/shadow/20261203-1525.md`): 66 live spec launches, live and fact triggers agree on 65 of 66;
+  plan with the 09:01 IST run's early facts (`reports/plan/20261203-1525.md`, 412 coins): risk k = 3 94.4%, one-off wallets 86.4%; today's buying 90.0% (50): watch.
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 

@@ -2,6 +2,14 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 15:26 IST (local session)
+- **Facts in:** early-buyers 47068247781 (collect `20261203-0331`, success) and 47071657666 (shadow session `20261203-0629`, success); fetched.
+- **Shadow, both sessions joined** (`reports/shadow/20261203-1525.md`): 66 spec launches, trigger fired on 59 at slot +2, seen 202 ms after its slot;
+  live and fact triggers agree on 65 of 66 (the one difference: the real dev sold before any buying, where the live trigger stops by design).
+- **Plan refreshed** (`reports/plan/20261203-1525.md`, 412 coins without a linked buyer): buying 96.4%; risk at k = 3 94.4% wins, worst −4.9%; one-off
+  wallets 86.4% (59). Today's coins: buying 90.0% (45 of 50), 3 of the 5 misses one wallet: watch.
+- **Running:** ledger 47067418140 (collect `20261203-0331`), scheduled collect 47067677854; its ledger and early-buyers follow by themselves.
+
 ## 2026-12-03 14:17 IST (local session)
 - **Built:** risk section in `npm run plan` (`src/risk.ts`): our launch replayed on each spec coin's trades (exact curve math, worse of landing first/last in
   the slot), the replay checked against every real dev sell (1,430, error 0.000%), overhead measured as a rate (≈ 1.2% of SOL traded), execution facts,

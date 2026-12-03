@@ -471,6 +471,23 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
 
+### Shadow session 2, both sessions joined, and the 09:01 IST run added (2026-12-03 15:25 IST, `reports/shadow/20261203-1525.md`, `reports/plan/20261203-1525.md`) facts + estimate
+- **Shadow, 2 sessions (facts about our own view; 66 spec launches, 280 minutes, public RPC):** trigger fired on 59 (89.4%; 90% CI 82–94%) at slot +2
+  (+0.4 s), its update seen 202 ms after its slot (p90 335, max 428). The live curve held ≥ +2 pts at the trigger + 0.4 / 1 / 2 s on **59 of 59** (lowest +2.4 pts).
+- **Joined with the facts (66 of 66 covered):** live and fact triggers agree on **65 of 66** (59 both, 6 neither). The one difference is by design: the
+  real dev sold at slot +7 before anyone bought, and the live trigger stops counting once the real dev has sold (the world has diverged from ours); the
+  facts, with the dev replaced, saw +3.8 pts at 3 s. The facts' unlinked buying at the live trigger + 0.4 / 1 / 2 s: ≥ +2 pts on 59 / 59 / 58 of 59.
+- **Session 2 had half the spec launches per hour** (22 in 150 min vs 44 in 130 min in the morning).
+- **Plan with the 09:01 IST collect run's early facts and both sessions' coins** (433 spec coins, 412 without a linked buyer; its ledger was still running,
+  so 2026-12-03 has no "devs who did it" yet): the buying comes 96.4% (397 of 412); later half 94.7%; wallets not seen in the earlier half 85.7% (77).
+- **Today (2026-12-03 IST) the buying came on 90.0% (45 of 50; 90% CI 81–95%)** vs 96–100% on earlier days. The 5 misses come from 3 wallets, 3 of them from
+  one wallet whose 5.00 SOL coins nobody bought (0 of 3, all in session 1). Within the CI of the earlier days; a drift to watch, not a change yet.
+- **Risk (estimate from facts, 412 coins):** landing 3 slots after the trigger: **94.4% wins** (389 of 412; was 95.3% of 362), mean +29.7% per SOL, worst −4.9%;
+  fired on buys in the create's own slot 98.7% (374) vs later slot 87.0% (23); later half 92.7%; **one-off wallets 86.4% (51 of 59; was 89.8%)**: the set
+  of one-off wallets changed as the new data saw some of them again. The replay still reproduces every real dev sell (1,614 sells, error 0.000%).
+  Bankroll, 20 × 5 SOL: median +29.3 SOL, stressed (buying at the one-off lower bound 83.6%) +24.3 SOL; ending below the start ~0% in both.
+- **So ours ≈ 86–92%** (one-off wallets, the closest to us; estimate). The loss per launch stays capped at ~5%.
+
 ### Risk: a launch of ours loses at most ~5%, wins a mean ~+30% (2026-12-03 14:17 IST, `npm run plan` → "Risk", `reports/plan/20261203-1417.md`) estimate built from `early` + `ledger` facts
 Our launch replayed on each of the 362 spec coins without a linked buyer: our dev takes the real dev's place (its create-tx buy, same tokens and cost),
 the other wallets' trades stay as they were (up to our sell these are the trades they really made after the same create and buy), and we sell the
