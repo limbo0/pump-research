@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 10:13 IST (local session)
+- **Built:** `early-buyers` takes shadow session files (→ `early/shadow-<session>.json`); shadow coins now record `creator`. Tested on the smoke
+  session with the public RPC: 1 of 2 coins in 15 min (648 requests; stopped by my timeout), joined: live and fact triggers agree. Regression 7c now covers the join
+  (`test/fixtures/shadow-early/`).
+
 ## 2026-12-03 09:54 IST (local session)
 - **Built:** `npm run plan` → "Reaction in slots" (others' net buying 1–25 slots after the trigger slot) and "Real devs' first sell, in slots after the
   trigger slot" (`unlinkedPath` returns a slot path too). Report `reports/plan/20261203-0954.md`. Regression `test/expected/plan.md` updated (new sections, 0 coins).

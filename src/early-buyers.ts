@@ -200,6 +200,16 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
   return { ...coin, checkedAt: now(), calls: n() };
 }
 
+/** The coins a shadow session watched (`npm run shadow`, bundles left out), as the run-file fields fetchCoin reads: their early facts go to
+ * early/shadow-<session>.json, so a session can be joined with the facts without a collect run beside it. t0 = when the create arrived here (±1 s
+ * of its block time; the history window has 30 s of margin). The spec filter was applied live, so --min/--max-dev-sol don't apply. */
+function shadowCoins(sf: { coins: { mint: string; sig: string; curve: string; deployer: string; devWallet: string; creator?: string; wallets: string[];
+  devSol0: number; devTokens0: number; r0: number; uri: string; symbol: string; createMs: number; bundle?: string[] }[] }): CoinRecord[] {
+  return sf.coins.filter((c) => !c.bundle && (!a.mint || a.mint.includes(c.mint))).map((c) => ({
+    mint: c.mint, sig: c.sig, curve: c.curve, deployer: c.deployer, devWallet: c.devWallet, creator: c.creator ?? c.wallets[c.wallets.length - 1],
+    devSol0: c.devSol0, devTokens0: c.devTokens0, r0: c.r0, uri: c.uri, symbol: c.symbol, t0: Math.round(c.createMs / 1000) }) as unknown as CoinRecord);
+}
+
 async function main() {
   if (!a["no-budget"]) await applyBudgets("early-buyers"); // per-endpoint budget from the providers' usage; the job stops when it's used up
   if (a["deployer-history"]) return fillDeployerHistory();
@@ -210,7 +220,8 @@ async function main() {
   if (!a.refetch) for (const f of files()) for (const c of readJson<EarlyFile>(join(OUT_DIR, f)).coins) if (!c.skip) done.add(c.mint);
   const cands: { id: string; c: CoinRecord; r0: number }[] = [], seen = new Set<string>();
   for (const file of runFiles) {
-    const rf = readJson<RunFile>(file), id = runId(file), R0 = Number(rf.params.initialRealTokenReserves);
+    const rf = readJson<RunFile>(file), id = runId(file), R0 = Number(rf.params?.initialRealTokenReserves ?? 0);
+    if ((rf as any).kind === "shadow") { for (const c of shadowCoins(rf as any)) if (!seen.has(c.mint)) { seen.add(c.mint); cands.push({ id: `shadow-${id}`, c, r0: c.r0! }); } continue; }
     for (const c of rf.coins) {
       if (seen.has(c.mint)) continue; seen.add(c.mint);
       if (c.mayhem || c.holderReward || (c.quoteMint && !SOL_QUOTES.has(c.quoteMint))) continue; // plain SOL only

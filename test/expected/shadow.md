@@ -21,5 +21,19 @@ the block producer is a little larger. The sell's own send-to-land time is not m
 - The live trigger (others' net buying ≥ +3 pts within 5 s, curve account; linked buyers can't be told apart live): fired on 100.0% (2 of 2; 90% CI 42–100%).
 - When it fired: +0.5 s after the create (median; slot +2), at +14.4 pts.
 
-## Live trigger vs the facts (0 of 2 watched launches have early-buyers facts covering the window)
-No facts yet: the early-buyers job of the collect run that overlapped the session fetches them (then `npm run fetch-data`).
+## Live trigger vs the facts (1 of 2 watched launches have early-buyers facts covering the window)
+
+| | facts: fired | facts: didn't |
+|---|---|---|
+| live: fired | 1 | 0 (linked buyers counted live: 0) |
+| live: didn't | 0 | 0 |
+
+What a sell sent when the live trigger fired would sell into: the facts' unlinked net buying (block times, whole seconds) at the live trigger's time + an assumed send-to-land time.
+
+| assumed send-to-land | coins | still ≥ +2 pts | below +0.5 pts | median net (pts) |
+|---|---|---|---|---|
+| 0.4 s | 1 | 100.0% (1 of 1; 90% CI 27–100%) | 0.0% (0 of 1; 90% CI 0–73%) | 14.2 |
+| 1 s | 1 | 100.0% (1 of 1; 90% CI 27–100%) | 0.0% (0 of 1; 90% CI 0–73%) | 19.5 |
+| 2 s | 1 | 100.0% (1 of 1; 90% CI 27–100%) | 0.0% (0 of 1; 90% CI 0–73%) | 29.4 |
+
+Under 20 coins: noise, shown for the record.

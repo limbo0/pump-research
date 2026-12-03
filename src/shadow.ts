@@ -81,7 +81,7 @@ class WsHub {
 
 interface ShadowTrade { ms: number; slot: number; sig: string; user: string; buy: boolean; tok: number; sol: number; host: string }
 interface ShadowCoin {
-  mint: string; sig: string; symbol: string; curve: string; deployer: string; devWallet: string; wallets: string[]; devSol0: number; devTokens0: number; r0: number; uri: string;
+  mint: string; sig: string; symbol: string; curve: string; deployer: string; devWallet: string; creator: string; wallets: string[]; devSol0: number; devTokens0: number; r0: number; uri: string;
   createSlot: number; createMs: number; bundle?: string[];
   account: [ms: number, slot: number, sold: number, host: string][]; // curve updates (first arrival per slot and value)
   trades: ShadowTrade[];                                         // the curve's Pump trades of this mint, first arrival
@@ -155,7 +155,7 @@ async function main() {
       const uri = String(d.e.uri ?? "").slice(0, 200);
       if (!d.solQuoted || d.e.is_mayhem_mode || d.e.is_holder_reward || !isSpecLaunch(d.devSol0, uri, a.tool)) continue;
       file.counts.spec++;
-      const c: ShadowCoin = { mint: d.mint, sig: v.signature, symbol: String(d.e.symbol).slice(0, 16), curve: d.curve, deployer: d.deployer, devWallet: d.devWallet,
+      const c: ShadowCoin = { mint: d.mint, sig: v.signature, symbol: String(d.e.symbol).slice(0, 16), curve: d.curve, deployer: d.deployer, devWallet: d.devWallet, creator: d.creator,
         wallets: [...new Set([d.devWallet, d.deployer, d.creator])], devSol0: d.devSol0, devTokens0: d.devTokens0, r0: d.r0, uri,
         createSlot: slot, createMs: ms, account: [], trades: [], slotMs: {} };
       const lag = slotFirst.has(slot) ? `${ms - slotFirst.get(slot)!} ms` : "?";

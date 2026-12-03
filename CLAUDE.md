@@ -102,7 +102,7 @@ accounts snapshot `test/fixtures/pump-accounts.json`, and (4) the full backtest 
 (and with `--dev-buy real`, `test/expected/backtest-real.md`),
 (5) `parseTx` on 5 real raw transactions (`test/fixtures/txs.json.gz`) against `test/expected/ledger-txs.json`, (6) `npm run deployers` on the real ledgers
 of 57 of those fixture coins (`test/fixtures/ledgers/`) against `test/expected/deployers.md` (and `npm run launch-rules --min-n 3` / `npm run launch-model` against `test/expected/launch-rules.md` / `launch-model.md`), (7) `npm run early-report` on 5 real coins' first 15 s (`test/fixtures/early/`: a bundle, a quiet coin, busy ones; fetched 2026-12-01) against
-`test/expected/early.md` (and `npm run plan` against `test/expected/plan.md`, a smoke test; `npm run shadow-report` on one real session, `test/fixtures/shadow/`, against `test/expected/shadow.md`), (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
+`test/expected/early.md` (and `npm run plan` against `test/expected/plan.md`, a smoke test; `npm run shadow-report` on one real session, `test/fixtures/shadow/` + the early facts of one of its coins `test/fixtures/shadow-early/`, against `test/expected/shadow.md`), (8) `npm run bots --report-only` on that fixture + its 3 fetched bot pairs (`test/fixtures/early/bots/`) against `test/expected/bots.md`, and (9) the RPC endpoint pool against local fake servers (`test/rpc-pool.ts`).
 A regression failure lists the changed lines. If the change is intended (a new strategy or feature, a fixed bug), review it, run `npm run check -- --update`,
 commit the new expected file with the change, and say in FINDINGS.md what moved. `npm run curve` repeats check (3) live on fresh mainnet params.
 The backtest's bootstrap is seeded per strategy (`--seed`, default 1), so reports repeat exactly.
@@ -191,6 +191,7 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   − the dev's buy + the dev's sells, in points; linked buyers can't be told apart live) and `logsSubscribe` on the curve (per-trade lag; misses the first slot
   or two, which already hold the buying), plus `slotSubscribe` (when each slot was first seen here: lags are relative to the node's view). Measures our
   reaction lag, the one assumed input of the estimate; the send-to-land time stays an assumption (this repo never sends). Report joins `data/early`.
+  `early-buyers` accepts a session file too (`shadowCoins()`: t0 = arrival time) → `early/shadow-<session>.json`, so a session needs no collect run beside it.
 - **Real-dev ledger (facts only)** (`src/ledger-core.ts`, `src/ledger.ts`, `src/deployers.ts`): what each coin's own dev wallets (devWallet, deployer, creator)
   actually did, from finalized transactions, with every fetched signature kept. `ledger.ts` calls `getSignaturesForAddress` on each dev wallet's **token account for that mint**
   (only that coin's buys, sells, transfers and closes touch it; cheap even for bots with thousands of txs) plus the create tx, then `getTransaction`

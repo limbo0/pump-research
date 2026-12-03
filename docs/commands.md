@@ -150,7 +150,9 @@ minute and on Ctrl-C; `push-data` uploads finished sessions to `shadow/` on `dat
 `npm run shadow-report -- [files/dirs] [--early data/early]` → `reports/shadow/<ts>.md`: lags (create, curve updates, trades, trigger), how often and how
 soon the trigger fired, and, for coins whose early-buyers facts exist, live vs fact-based trigger and what a sell landing at the live trigger + 0.4 / 1 / 2 s
 (assumed send-to-land) would sell into.
-**When:** during a GitHub collect run, so that run's early-buyers job later fetches the facts of the same coins. Runs on the public RPC too (no keys).
+**When:** any time; runs on the public RPC too (no keys). The facts: during a collect run, that run's early-buyers job covers the same coins; otherwise pass the
+session file to early-buyers (`npm run early-buyers -- data/shadow/<session>.json`, or the `early-buyers` workflow with that as its args after `push-data`),
+which writes `early/shadow-<session>.json` (all watched coins, bundles left out; Helius makes it ~1 call per coin, the public RPC ~300).
 
 ### `npm run metadata` (HTTPS, no RPC): what each coin's metadata says
 **Does:** for plain SOL coins with a metadata URI and a dev buy of `--min-dev-sol`–`--max-dev-sol` (2–5), fetches the public metadata JSON once and caches

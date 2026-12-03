@@ -113,9 +113,9 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   if (r.status !== 0) results.push(["plan regression", false, `plan crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("plan regression", dropTitle(r.stdout, "# The launch plan"), "test/expected/plan.md");
 }
-// 7c. Shadow-mode report on a real 8-minute session (2 spec launches; their early facts aren't in the fixture, so the join section is empty)
+// 7c. Shadow-mode report on a real 8-minute session (2 spec launches; early facts of one of them, fetched from the session file: the join)
 {
-  const r = run("node_modules/.bin/tsx", ["src/shadow-report.ts", "test/fixtures/shadow", "--early", "test/fixtures/early/coins", "--no-report"]);
+  const r = run("node_modules/.bin/tsx", ["src/shadow-report.ts", "test/fixtures/shadow", "--early", "test/fixtures/shadow-early", "--no-report"]);
   if (r.status !== 0) results.push(["shadow regression", false, `shadow-report crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("shadow regression", dropTitle(r.stdout, "# Shadow mode"), "test/expected/shadow.md");
 }
