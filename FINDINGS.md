@@ -487,6 +487,8 @@ wallet costs little and matches the winners, but is not a tested rule.
   of one-off wallets changed as the new data saw some of them again. The replay still reproduces every real dev sell (1,614 sells, error 0.000%).
   Bankroll, 20 × 5 SOL: median +29.3 SOL, stressed (buying at the one-off lower bound 83.6%) +24.3 SOL; ending below the start ~0% in both.
 - **So ours ≈ 86–92%** (one-off wallets, the closest to us; estimate). The loss per launch stays capped at ~5%.
+- **17:14 IST, with the 09:01 IST run's ledger** (`reports/plan/20261203-1714.md`): devs who sold into the buying won 305 of 306 (99.7%); today's
+  27 of 27 (mean +74.8% per SOL). So today's lower rate is the buying coming less often, not sellers losing. Risk unchanged (k = 3 94.4%, worst −4.8%).
 
 ### Risk: a launch of ours loses at most ~5%, wins a mean ~+30% (2026-12-03 14:17 IST, `npm run plan` → "Risk", `reports/plan/20261203-1417.md`) estimate built from `early` + `ledger` facts
 Our launch replayed on each of the 362 spec coins without a linked buyer: our dev takes the real dev's place (its create-tx buy, same tokens and cost),
