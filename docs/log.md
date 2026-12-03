@@ -4,7 +4,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
 
 ## 2026-12-03 17:14 IST (local session)
 - **Ledger 47067418140 done** (collect `20261203-0331`, success; 9 ledgers). Plan `reports/plan/20261203-1714.md`: devs who sold into the buying won 305 of 306;
-  today's 27 of 27. Third shadow session running (16:55–19:25 IST) beside the scheduled collect 47067677854.
+  today's 27 of 27. Third shadow session running (15:27–17:57 IST) beside the scheduled collect 47067677854.
 
 ## 2026-12-03 15:26 IST (local session)
 - **Facts in:** early-buyers 47068247781 (collect `20261203-0331`, success) and 47071657666 (shadow session `20261203-0629`, success); fetched.
