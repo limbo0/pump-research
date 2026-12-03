@@ -405,6 +405,28 @@ earlier coins in the local run files, and the owner's local `data/` held extra f
 
 
 
+### Run `20261202-1351` added; leave-one-day-out and unseen wallets (2026-12-03 09:10 IST, `reports/plan/20261203-0909.md`, data as `reports/*/20261203-0243.md`) `early` `ledger` facts
+8 runs, 8 ledgers (33,712 launches), 8 early files (1,907 coins); the spec (Axiom, round 2–5 SOL, no bundle, +3 pts within 5 s) on 381 coins (was 324):
+
+| spec row (facts; estimate = product) | the buying comes | devs who did it: won | estimate |
+|---|---|---|---|
+| all | 97.2% (352 of 362) | 99.6% (278 of 279) | 96.9% [00:09 IST: 96.3%] |
+| later half by create time | 96.1% (174 of 181) | **100% (142 of 142)** | 96.1% [95.4%] |
+| **later half, wallets not seen in the earlier half (new)** | **90.9% (70 of 77; 90% CI 84–95%)** | 100% (54 of 54) | **90.9%** |
+| wallet with one launch of the spec (one-off) | 93.2% (55 of 59) | 100% (42 of 42) | 93.2% [91.2%] |
+| deployer's first coin in our data | 95.3% (41 of 43) | 96.8% (30 of 31) | 92.3% [92.1%] |
+| each wallet counted once (129 wallets) | 95.8% | 99.5% | 95.3%; wallet-resampled 90% interval 94.8–99.0% |
+
+- **Leave one IST day out (new in `npm run plan`):** the trigger picked on the other days was the spec's own +3 pts within 5 s on 2 of 3 days; the
+  third pick (+3 within 15 s) scored 96.1% on 2026-12-02 vs the spec's 96.4%. The spec was never beaten on a held-out day: keep it.
+- **Wallets not seen before** are the closest stand-in for a launch of ours: the buying came on 90.9% (77), consistent with the one-off row. Our
+  realistic estimate stays **≈ 90–92%** (before the ~1 s reaction cost, about −1 to −2 pts): the gap to 96% is repeat wallets.
+- **Drift check (bots report, facts):** round vs other 2–5 SOL, no linked buyer, by IST day: 90.7% vs 65.3% (11-30), 80.6% vs 75.0% (12-01),
+  **91.7% vs 72.0% (12-02, 205 vs 293 launches)**: the round edge holds on the newest day. Bots' payoff on round coins: median −4.1%, total +0.6%
+  (other amounts +0.2%): they roughly break even, so nothing pushes them to stop.
+- **Simulation, all 8 runs like for like 2–5 SOL** (`reports/backtest/20261203-0908-real.md`, 1,689 coins, 15 s and fast-lane runs mixed):
+  `mkt-all-at +2pt` 88.7% (87–90%), 77.0% one poll late; out of sample 89.9% (88–92%), #1 on both halves. Fast-lane-only numbers: section below.
+
 ### 5.00 (or 4.00) SOL over 3.00: ahead in every split, a lean (2026-12-03 00:37 IST, plan rows, Axiom round, no linked buyer) `early` facts
 "The buying comes" (+3 pts of unlinked buying within 5 s):
 

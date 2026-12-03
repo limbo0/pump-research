@@ -137,8 +137,8 @@ Writes `reports/launch-model/<ts>.md`. A **model estimate**: the calibration tab
 ### `npm run plan` (offline): the current launch spec, scored on facts
 **Does:** for the spec (launch tool `--tool`, default Axiom; round 2–5 SOL dev buy; no bundle; sell everything once unlinked wallets' net buying reaches
 `--pts` (3) curve points within `--sec` (5) s), from the early-buyer files, ledgers and run files: (1) how often that buying comes, (2) how real devs did who
-sold into it, their product (an estimate), and the same for the earlier/later half and each IST day (the drift check); then a trigger grid (+1…+10 pts × 2…15 s, chosen on the earlier half, scored on the later, with the selection bias)
-and the loss case (coins where the trigger didn't come: does it come later, what did those devs get). Writes `reports/plan/<ts>.md`.
+sold into it, their product (an estimate), and the same for the earlier/later half and each IST day (the drift check); then a trigger grid (+1…+10 pts × 2…15 s, chosen on the earlier half, scored on the later, with the selection bias; and leave one IST day out: picked on the other days, scored on each held-out day),
+a later-half row for wallets not seen in the earlier half, and the loss case (coins where the trigger didn't come: does it come later, what did those devs get). Writes `reports/plan/<ts>.md`.
 **When:** after new early-buyer data or ledgers (`refresh` runs it). This is the number to watch before a live launch.
 
 ### `npm run metadata` (HTTPS, no RPC): what each coin's metadata says

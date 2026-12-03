@@ -2,6 +2,19 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-03 09:12 IST (scheduled research agent)
+- **Data:** nothing new since the 02:43 IST refresh (8 runs to `20261202-1351`, 8 ledgers, 8 early files, bots fetched 19,845 of 19,848). The ledger
+  re-check moved 18 launches from open to closed (33,712 launches). The 02:45 IST commit had added that refresh's reports without the write-up:
+  done now (FINDINGS → "Run `20261202-1351` added", playbook, CLAUDE.md status). The refresh's duplicate reports were dropped.
+- **Facts / estimate** (`reports/plan/20261203-0909.md`): spec 96.9% on 381 coins; later half 96.1% (sellers 142 of 142 won); one-off wallets 93.2% (59).
+  Round edge per day holds (12-02: 91.7% vs 72.0%). **Simulation** (`reports/backtest/20261203-0908-real.md`, all 8 runs like for like 2–5 SOL):
+  `mkt-all-at +2pt` 88.7%, out of sample 89.9%, #1.
+- **Built:** `npm run plan` → leave-one-IST-day-out trigger choice (the spec picked on 2 of 3 days, never beaten) and "later half, wallets not seen
+  in the earlier half" (the buying came on 90.9%, 77: ours ≈ 89–91% with a 1–2 s reaction). Commit `ab3e656`.
+- **Workflows:** all recent runs succeeded. A collect was dispatched at 09:01 IST (47028293812, not by this agent; ends ~14:00 IST); Thursday's
+  cron (16:00 IST) follows. No early-buyers/bots dispatch needed (all covered). Nothing started by this agent.
+- **Next:** the 09:01 IST run → its ledger (workflow_run; check it fired) → early-buyers on its 2–5 SOL coins at the 22:00 IST run → plan on a 4th day.
+
 ## 2026-12-03 00:37 IST (local session)
 - **Ledger of `20261202-1351`:** GitHub's `workflow_run` trigger didn't fire after the collect run (it did after the 13:54 run; same config). The
   backup dispatched it by hand (run 46947365963). The daily 17:30 IST cron is the backstop. Early-buyers for the run started at 00:30 IST (46945923360).

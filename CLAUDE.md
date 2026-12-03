@@ -46,6 +46,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   paired simulation (same 162 coins at 2 s vs resampled 15 s): `mkt-all-at +2pt` 95.1% vs 87.0% like for like at 2–5 SOL (`reports/backtest/20261202-1903-real.md`). All bot pairs fetched (`reports/bots/20261202-1702.md`).
 - 2026-12-02 22:12 IST: `npm run plan` adds a trigger grid (chosen on the earlier half, scored on the later) and the loss case: +3 pts within 5 s holds (95.4% later half,
   estimate); where it hadn't come by 5 s it didn't come by 10 s (0 of 10): sell at 5 s (`reports/plan/20261202-2212.md`).
+- 2026-12-03 09:10 IST: 8 runs / 8 ledgers (33,712 launches) / 8 early files (1,907 coins); spec 96.9% on 381 coins (later half 142 of 142 sellers won);
+  `npm run plan` adds leave-one-IST-day-out trigger choice (the spec never beaten) and "later half, wallets not seen in the earlier half" (90.9%, 77) (`reports/plan/20261203-0909.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
