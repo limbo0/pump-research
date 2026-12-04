@@ -15,7 +15,7 @@ import { type EarlyCoin, type EarlyFile, operatorWallets } from "./early-core";
 import { isSpecLaunch, netAt as netAtPath, unlinkedPath } from "./spec";
 import type { RunFile } from "./types";
 import { Curve, type CurveParamsSnap } from "./curve";
-import { SLOT_SEC, bankroll, failedBeforeSell, overhead, replay, replaySells, sellRace } from "./risk";
+import { SLOT_SEC, bankroll, failedBeforeSell, overhead, replay, replaySells, sellRace, txOverhead } from "./risk";
 import { istDay, istHour, istTime } from "./time";
 
 /** 4-hour IST band of a create time, as in the launch features ("16–20 IST"). */
@@ -35,7 +35,7 @@ import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, options: {
   ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, tool: { type: "string", default: "Axiom (j7m.io)" },
-  pts: { type: "string", default: "3" }, sec: { type: "string", default: "5" }, stake: { type: "string", default: "5" }, "no-report": { type: "boolean", default: false } } });
+  pts: { type: "string", default: "3" }, sec: { type: "string", default: "5" }, stake: { type: "string", default: "5" }, tip: { type: "string", default: "0.01" }, "no-report": { type: "boolean", default: false } } });
 const PTS = Number(a.pts) / 100, SEC = Number(a.sec), TOOL = a.tool!;
 const walk = (p: string): string[] => !existsSync(p) ? [] : statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.json(\.gz)?$/.test(p) ? [p] : [];
 
@@ -302,6 +302,20 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
   log(); log(`| sell lands after the trigger slot | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per ${STAKE.toFixed(2)} SOL launch (n) |`);
   log("|---|---|---|---|---|---|---|---|---|");
   for (const k of [1, 3, 5, 8]) log(statRow(`${k} slot${k > 1 ? "s" : ""} (~${(k * SLOT_SEC).toFixed(1)} s)`, k === K ? at3 : replayAll(k)));
+
+  // Where the overhead is paid (2026-12-04): per transaction of the same launches. The sells mostly go through routers that charge their own fee; a sell
+  // sent straight to Pump pays only Pump's fees, the tx fee and a tip. Scenario (estimate): the create tx's measured overhead rate on our buy, our sell
+  // straight to Pump with a tip of --tip SOL (an assumption: the real devs' tips seen in sample sells were ~0.002–0.025 SOL).
+  const txo = ohl.length ? rows.filter((x) => x.l && ohl.includes(x.l) && x.lc).flatMap((x) => txOverhead(x.lc!)) : [];
+  const rateOf = (kind: string) => { const v = txo.filter((t) => t.kind === kind && t.vol > 0).map((t) => -t.extra / t.vol).sort((p, q) => p - q); return { n: v.length, med: v.length ? qv(v, 0.5) : NaN }; };
+  const cr = rateOf("create"), sr = rateOf("sell"), direct = txo.filter((t) => t.kind === "sell" && t.programs.every((p) => p === "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"));
+  if (cr.n && sr.n) {
+    const TIP = Number(a.tip);
+    const dir = at3.map((y) => { const res = sol(y.r.trade) - cr.med * sol(y.r.cost) - TIP; return { ...y, res, perSol: res / sol(y.r.cost) }; });
+    log(); log(`Where the overhead is paid (facts, the same ${ohl.length} launches' transactions): the create + buy tx ${pct(cr.med)} of its SOL (median, ${cr.n} txs; create rent included),`
+      + ` each sell ${pct(sr.med)} of its SOL (${sr.n} txs; ${direct.length} sent straight to Pump, the rest through routers that take their own fee, plus tips).`);
+    log(`A sell sent straight to Pump skips the router's fee (scenario, estimate: the create tx's rate on our buy, a ${TIP} SOL tip on the sell, assumed):`);
+    log(); log(statRow(`${K} slots, sell straight to Pump (${TIP} SOL tip)`, dir)); }
   const sorted3 = [...at3].sort((p, q) => p.x.t0 - q.x.t0), mid3 = sorted3.length ? sorted3[Math.floor(sorted3.length / 2)].x.t0 : 0;
   const nPer3 = new Map<string, number>(); for (const x of rows) nPer3.set(x.deployer, (nPer3.get(x.deployer) ?? 0) + 1);
   log(); log(`By group, landing ${K} slots after the trigger slot (~${(K * SLOT_SEC).toFixed(1)} s):`);

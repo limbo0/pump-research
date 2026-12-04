@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:41 IST (local session)
+- **Built:** `src/risk.ts` `txOverhead` (per-tx overhead; test in `test/risk.ts`) and in `npm run plan` → Risk: where the overhead is paid and a "sell straight
+  to Pump" scenario (`--tip`, default 0.01 SOL, assumed). Facts: create tx 0.9%, sells 1.4% (routers' fee; 3 sample sells fetched over the public RPC).
+  Estimate (`reports/plan/20261204-1441.md`): mean +31.3% per SOL (was +29.7%), worst −3.7% (was −4.8%).
+- **owner-needs:** the launch spec rewritten as one current recipe (14:36 IST).
+
 ## 2026-12-04 14:31 IST (local session)
 - **Built:** risk groups "the wallet's first spec coin" 91.8% (134), "funded < 1 h before" 97.6% (125), both 93.2% (44) (`reports/plan/20261204-1431.md`,
   estimate) → ours ≈ 84–93% by comparison group.

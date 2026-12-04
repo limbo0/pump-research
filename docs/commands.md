@@ -143,7 +143,7 @@ a later-half row for wallets not seen in the earlier half, and the loss case (co
 slots after the trigger slot, or at `--sec` s, at the worse of landing first or last in that slot; exact curve math; the launch overhead charged as the real
 spec devs' measured rate on the SOL traded, ≈ 1.2%): wins, mean / median / 5th pct / worst result per SOL, by group; the replay checked against every real dev
 sell in the window (rebuilt curve state vs what the sell returned); execution facts (sells ahead in the same slot, sandwiches, failed dev txs before the first
-sell); a bankroll over 10 / 20 / 50 launches of `--stake` (5) SOL, as the facts and stressed; and the loss if the buying stopped coming altogether.
+sell); where the overhead is paid (create tx vs sells: routers take their own fee on the sell) and a scenario row selling straight to Pump with a `--tip` (0.01 SOL, assumed); a bankroll over 10 / 20 / 50 launches of `--stake` (5) SOL, as the facts and stressed; and the loss if the buying stopped coming altogether.
 `--tool any` drops the launch-tool filter (the regression's fixture coins have no metadata URI). Writes `reports/plan/<ts>.md`.
 **When:** after new early-buyer data or ledgers (`refresh` runs it). This is the number to watch before a live launch.
 

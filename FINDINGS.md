@@ -501,6 +501,16 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### The sell's overhead is a router fee, not the price of speed: sell straight to Pump (2026-12-04 14:41 IST, `npm run plan` → Risk, `reports/plan/20261204-1441.md`) facts + estimate
+- **Where the ~1.2% overhead is paid (facts, 91 clean closed spec launches' transactions):** the create + buy tx 0.9% of its SOL (create rent included),
+  each sell **1.4%** of its SOL (396 sells; only 5 sent straight to Pump, the rest through router programs). Over all spec dev txs (scratch, 5,809 sells):
+  1.44% via the most used router, 1.14% via the second.
+- **What it is (3 sample sells fetched):** a router sell paid one wallet 1.28% (or 0.66%) of the sell beyond Pump's own fees, plus tips of 0.002–0.025
+  SOL; the direct Pump sell paid Pump's fees and a 0.00002 SOL tx fee, nothing else. So most of it is the trading tool's fee; the tip is the small part.
+- **Scenario (estimate; the tip is assumed 0.01 SOL, `--tip`):** our sell straight to Pump, k = 3: wins 94.9% (was 94.7%), **mean +31.3% per SOL (was
+  +29.7%)**, **worst −3.7% (was −4.8%)**, +0.08 SOL per 5 SOL launch. Launch from Axiom (the buyers come there), sell with your own direct Pump sell
+  (`token-launch`) and a tip. Whether a direct sell lands within ~3 slots as reliably is not measured here.
+
 ### How the deployer wallet got its SOL: topped up just before launching leans better (2026-12-04 14:29 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
 early-buyers looks at each deployer's newest 3 transactions before its buy for an incoming SOL transfer (the sender signed and paid it).
 - **Funded < 1 h before the create: buying 99.2% (124 of 125), devs who sold into it 94 of 94**; no SOL in within the hour (none of its last transactions,

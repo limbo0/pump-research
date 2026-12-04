@@ -9,7 +9,7 @@
 // The result is an estimate built from facts (labelled so in the report); creator fees (claimable by us) are kept apart and not counted.
 import { Curve } from "./curve";
 import type { EarlyCoin } from "./early-core";
-import type { LedgerCoin } from "./ledger-core";
+import { type LedgerCoin, type LedgerEvent, tradeNet } from "./ledger-core";
 
 export const SLOT_SEC = 0.4;
 
@@ -104,4 +104,20 @@ export function bankroll(draw: (rnd: () => number) => number, n: number, stake: 
   totals.sort((x, y) => x - y); dds.sort((x, y) => x - y);
   const at = (v: number[], p: number) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
   return { pLoss: totals.filter((t) => t <= 0).length / reps, p5: at(totals, 0.05), median: at(totals, 0.5), dd95: at(dds, 0.95) };
+}
+
+/** Where a launch's overhead is paid, per clean transaction of the dev wallets (2026-12-04): what the dev wallets' SOL changed by beyond their Pump trades,
+ * the tx fee left out (lamports; negative = paid). Txs with a dev buy and a dev sell, other mints, cut logs or failures are skipped. The create tx's
+ * extra holds the create rent and whatever the launch tool charges with it; a sell's extra holds a router's fee and tips. Facts. */
+export function txOverhead(lc: LedgerCoin): { kind: "create" | "buy" | "sell"; vol: number; extra: number; programs: string[] }[] {
+  const W = new Set(lc.wallets), out: { kind: "create" | "buy" | "sell"; vol: number; extra: number; programs: string[] }[] = [];
+  for (const t of lc.txs) {
+    if (t.err || t.otherMints || t.truncated) continue;
+    const dt = t.ev.filter((e): e is Extract<LedgerEvent, { e: "trade" }> => e.e === "trade" && W.has(e.user));
+    if (!dt.length || (dt.some((e) => e.buy) && dt.some((e) => !e.buy))) continue;
+    const chg = Object.entries(t.sol).filter(([w]) => W.has(w)).reduce((s, [, v]) => s + v, 0), net = dt.reduce((s, e) => s + tradeNet(e), 0);
+    out.push({ kind: t.sig === lc.createSig ? "create" : dt[0].buy ? "buy" : "sell", vol: dt.reduce((s, e) => s + e.sol, 0),
+      extra: chg - net + (W.has(t.payer) ? t.fee : 0), programs: t.programs });
+  }
+  return out;
 }

@@ -4,7 +4,8 @@ import { readdirSync } from "node:fs";
 import { readJson } from "../src/runs";
 import { Curve, type CurveParamsSnap } from "../src/curve";
 import type { EarlyCoin, EarlyFile, EarlyTrade } from "../src/early-core";
-import { bankroll, devCreateBuy, othersNet, replay, replaySells, sellRace } from "../src/risk";
+import { bankroll, devCreateBuy, othersNet, replay, replaySells, sellRace, txOverhead } from "../src/risk";
+import type { LedgerCoin } from "../src/ledger-core";
 
 let failed = 0;
 const ok = (cond: boolean, what: string) => { console.log(`${cond ? "ok" : "FAIL"} ${what}`); if (!cond) failed++; };
@@ -59,5 +60,15 @@ const b = bankroll(() => 0.1, 10, 5, 100);
 ok(Math.abs(b.median - 5) < 1e-9 && b.pLoss === 0 && b.dd95 === 0, "bankroll with a constant +10% per launch: 10 × 5 SOL → +5 SOL");
 const draw = (rnd: () => number) => (rnd() < 0.5 ? -0.05 : 0.2);
 ok(JSON.stringify(bankroll(draw, 20, 5)) === JSON.stringify(bankroll(draw, 20, 5)), "bankroll draws are seeded (reports repeat)");
+
+// Where the overhead is paid: the dev's SOL change beyond its Pump trades, the tx fee left out (a router fee of 0.01 SOL on a 1 SOL sell).
+const tx = (sig: string, buy: boolean, sol: number, chg: number, extra: Partial<LedgerCoin["txs"][number]> = {}): LedgerCoin["txs"][number] => ({ sig, slot: 1, time: 1, err: false,
+  payer: "dev", fee: 5000, sol: { dev: chg }, tok: {}, otherMints: 0, programs: [], ev: [{ e: "trade", user: "dev", buy, sol, tok: 1, fee: 10, cfee: 5, ix: "" }], ...extra });
+const lcx: LedgerCoin = { mint: "M", t0: 0, createSig: "C", deployer: "dev", wallets: ["dev"], accounts: [], checkedAt: 0, txs: [
+  tx("C", true, 1e9, -(1e9 + 15) - 20_000_000 - 5000), tx("S", false, 1e9, 1e9 - 15 - 10_000_000 - 5000, { programs: ["router"] }),
+  tx("X", false, 1e9, 0, { otherMints: 1 })] };
+const o = txOverhead(lcx);
+ok(o.length === 2 && o[0].kind === "create" && o[0].extra === -20_000_000 && o[1].kind === "sell" && o[1].extra === -10_000_000 && o[1].programs[0] === "router",
+  "overhead per tx: create rent / router fee beyond the Pump trades, tx fee left out, mixed txs skipped");
 
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
