@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-04 09:12 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-04 14:36 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -17,16 +17,31 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    site: 2–5 SOL round amounts 91.7% (300) vs 56% (25); buying arrives within 10 s on 97% vs 72%. Your `token-launch` script uploads its own metadata, so
    its coins would look like the pump.fun-site group. The research can't launch for you; if you test live, launching through Axiom is the evidence-backed
    choice (why it works isn't known: Axiom's traders, or bots watching Axiom launches). Default until you decide: the spec below assumes Axiom.
-3. **A live test, when you want one.** This repo never signs or sends transactions, and selling for real is out of scope here. Every number is
-   on-chain facts about *other* deployers, or a simulation. The only way to know what *your* launches get is to launch with `token-launch`. When the
-   findings are stable, this file will hold a launch spec (dev buy, sell plan, when to launch), and you decide if, when and with how much.
-   Current spec (2026-12-02 20:00 IST): **launch from Axiom** (axiom.trade) with its **5.00 SOL** preset (or 4.00; 2026-12-03 00:37 IST: 4–5 SOL drew the buying more often than 3.00 in both halves, 97.3% vs 93.6% on the later half, and for one-off launchers 96% vs 88%; overlapping intervals, a lean), no bundle, small
-   priority fees/tips; watch other wallets' net buying and **sell everything once it reaches ~0.8 SOL (+3 curve points)**, landing the sell **within ~1 s** of seeing it (each second later loses ~1 point of win rate, 23:44 IST), usually 2–3 s after the
-   create; if it hasn't come by 5 s, sell then (the loss case, ~−3%; waiting longer didn't bring buyers on any of 10 such coins, and their devs who held lost a mean 13%). Facts behind it: Axiom round devs who sold into ≥ 3 pts within 5 s won
-   99.5% (213 of 214, mean +49%); that buying came within 5 s on 96.4% of Axiom round launches. Together ≈ 96% wins (estimate), but for a launch like yours (a wallet launching once) **≈ 89–90%** with a 1–2 s reaction (2026-12-03 00:09 IST: one-off wallets got the buying on 91.2% of 57 launches; 09:10 IST: 93.2% of 59, and 90.9% of 77 for wallets not seen in the earlier half); **≈ 92% for a deployer's first coin** (42 coins, 2026-12-02 23:41 IST; was ~90% from a local-only count)
-   **2026-12-03 22:12 IST (estimate, risk replay on 456 spec coins): for a launch like yours ≈ 82–88%** (later-half wallets never seen before 81.6% of 87; one-off wallets 87.5% of 56; today 90.1% of 71): drifting down, loss still capped at ~5%; wait a few more days before a live test. **2026-12-04 09:10 IST:** with the 0834 run's facts ≈ 84–88%; 12-03's lower day is not the hours it covered (same hours on earlier days 98.4%): a day or wallet-mix effect; the default stays "wait".
-   (like yours; 33 coins, wide interval): most of these launches come from serial deployers. Not a promise for
-   yours: bots and Axiom's traders could change, and only a live test shows it.
+3. **A live test, when you want one.** This repo never signs or sends transactions; every number below is on-chain facts about *other* deployers, or an
+   estimate built from them. Only a launch with `token-launch` shows what *your* launches get. You decide if, when and with how much. The default is "wait"
+   (see "When" below).
+
+   **The spec (current 2026-12-04 14:36 IST; history in FINDINGS.md):**
+   - **Wallet:** a fresh wallet, funded with the launch SOL within the hour before launching (deployers funded < 1 h before drew the buying on 99.2% of 125
+     coins vs 97.0%; per wallet a lean, 97.7% vs 93.3% of first coins). Keep it for the next launch while its coins draw the buying; **retire it after its
+     first coin that draws none** (a wallet's next coin drew the buying 99.0% after one that did, 40% after one that didn't, 10).
+   - **Launch:** from **Axiom** (axiom.trade; pump.fun-site launches won ~56–70%), a round dev buy of **5.00 SOL** (or 4.00; 3.00 drew the buying a
+     little less often), no bundle (no other buyer in the create tx).
+   - **Trigger:** other wallets' net buying reaches **+3 curve points** (≈ 0.8 SOL after a 3.00 SOL buy) within **5 s**. Live, read it from the bonding
+     curve account (`accountSubscribe`, `processed`): tokens sold by the curve − your own buy, in points of the curve's initial real token reserves.
+     Measured here (shadow mode, 103 live launches): it fires a median ~0.3 s after the create, its update arrives ~0.2 s after its slot.
+   - **Sell:** everything, in one sell, **sent as soon as the trigger is seen** (not earlier: sells landing before the buyers' trades lost), landing within
+     ~3 slots (~1.2 s). Each later slot costs a little (k = 1 / 3 / 5 / 8 slots: 95% / 95% / 93% / 92% wins). If the trigger hasn't come by 5 s, sell then.
+   - **Expected (estimate, `reports/plan/20261204-1431.md`, risk replay on 435 coins):** for a launch like yours **≈ 84–93% wins** (a wallet's first spec coin
+     91.8%; funded < 1 h before and first coin 93.2% (44); wallets new in the later half 83.7%; one-off wallets 87.5%); mean ≈ +27–31% of the dev buy
+     (≈ +1.3–1.5 SOL per 5 SOL launch). **Worst launch: −4.8%** (nobody buys: fees + ~1.2% overhead), i.e. ≈ −0.24 SOL on 5 SOL.
+   - **Still assumed:** the send-to-land time (this repo never sends: 11% of real devs land within 3 slots of the trigger, so it's achievable, not
+     measured for you), and that your launch draws the same buyers as the sample.
+
+   **When:** the buying came less often on 2026-12-03 (91.8% vs 96–100% on earlier days); that dip was the wallets launching that day (repeat wallets 98.0%,
+   wallets new that day 79.2%), not the market or the hours. Today's (12-04) runs show whether it holds. If you test, start small (a few launches): a
+   launch can't lose much, and the real risk is the buyers changing habits, which the daily plan reports and shadow sessions watch.
+
 4. **24/7 local collecting: on hold (owner, 2026-12-02 23:28 IST).** Designed, not built. The plan:
    - A local scheduler fills the time GitHub doesn't collect: 133 h a week, ~19 h a day.
    - It hands over to GitHub runs (option B): the local run stops discovering ~5 min after a GitHub run starts and starts again ~5 min before
