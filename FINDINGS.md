@@ -471,6 +471,20 @@ The deployer wallet's history before each create (new `deployerHistory`, backfil
 trading history *causes* more buying (bots watching active wallets) or only marks experienced launchers isn't known; launching from an aged, active
 wallet costs little and matches the winners, but is not a tested rule.
 
+### The 0834 run's ledger and early facts; the 12-03 dip is not the hour mix (2026-12-04 09:10 IST, `reports/plan/20261204-0910.md`, `reports/deployers/20261204-0906.md`, `reports/bots/20261204-0906.md`) facts + estimate
+Data: 10 full runs (no new collect), **10 ledgers** (new: `20261203-0834`; 41,152 launches), early facts of the 0834 run (2,277 early coins, 460 spec coins;
+most of that run's spec coins were already in via shadow session 3). Backtests unchanged (same runs: not re-reported).
+- **Plan (facts):** the buying comes 96.3% (419 of 435); later half 94.9%; later-half wallets not seen earlier 85.9% (67 of 78); devs who sold into it
+  won **322 of 323** (12-03: 44 of 44). 12-03 IST: 91.8% (67 of 73).
+- **Risk (estimate, k = 3):** 94.7% overall; later-half new wallets **83.7%** (72 of 86; was 81.6%); one-off 87.5% (56); 12-03 90.4% (73). Ours ≈ **84–88%** (estimate; was 82–88%).
+- **New: hour bands (IST) in `npm run plan`** (buying table and risk table). Every 4-hour band 93–100% (risk 92–100%); **the 12-03 dip is not the hours
+  it covered:** the same bands (08–20 IST) on earlier days 98.4% (127 of 129; 90% CI 95–99%) vs 12-03 91.8% (85–96%); risk 96.1% vs 90.4%. The intervals
+  barely overlap: a day effect (or that day's wallet mix), not a time-of-day rule. Friday's 19:30 IST collect is the next day to check.
+- **Round edge per day (facts, bots report):** 12-03 round 86.3% (73) vs other amounts 59.8% (112): holds. Bots' payoff round vs other: total return
+  +1.0% vs +0.8% (bots neither lose nor gain from round coins: no pressure on them to stop, the edge looks stable).
+- **Real devs (facts):** plain SOL 2–5 SOL closed 81.5% (1,747), without co-buyers 78.3%; top launch rule (earlier half) dev buy 3.5–5 SOL + Axiom: later half
+  93.8% (145), new deployers 89.3% (56). Launch model AUC 0.835 out of sample, top bin 92.5% predicted vs 92.6% observed.
+
 ### Run `20261203-0834` and shadow session 3 added; risk per IST day (2026-12-03 22:12 IST, `reports/plan/20261203-2212.md`, `reports/shadow/20261203-2213.md`, `reports/backtest/20261203-2210-real.md`, `-2211-real.md`) facts + estimate + simulation
 Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was still running, its early buyers dispatched), 9 ledgers, early facts of the 09:01 IST run and all 3 shadow sessions.
 - **Shadow, 3 sessions joined (facts about our own view, 103 spec launches, public RPC):** live trigger fired on 93 (90.3%) at +0.3 s (slot +2); live and

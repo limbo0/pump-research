@@ -2,6 +2,19 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 09:12 IST (scheduled research agent)
+- **Data:** no new collect run (Friday's cron is 19:30 IST). New: ledger of `20261203-0834` (47117231529, success; the scheduled ledger 47129443092 too)
+  → 10 ledgers, 41,152 launches; early-buyers 47153614622 (0834 run, success) → 2,277 early coins, 460 spec coins (most of the run's spec coins were in
+  already via shadow session 3). Health: 0 ws gaps (the "many reconnects" flags as before). Backtests unchanged (same 10 runs): not re-reported.
+- **Reports:** `deployers/`, `launch-rules/`, `launch-model/`, `early/`, `bots/20261204-0906.md`, `plan/20261204-0910.md`.
+- **Facts:** devs who sold into the buying won 322 of 323 (12-03: 44 of 44); buying 96.3%, 12-03 91.8% (73). Round edge 12-03: 86.3% vs 59.8%: holds;
+  bots' total return round +1.0% vs other +0.8% (no pressure on them to stop). Bots fetched 24,644 of 24,646.
+- **Estimate (risk, k = 3):** later-half new wallets 83.7% (86; was 81.6%), one-off 87.5% → ours ≈ 84–88%.
+- **Built:** `npm run plan` hour bands (IST) + "latest day vs the same hours on earlier days" (buying and risk tables; regression updated). Finding:
+  12-03's dip isn't its hours: the same bands on earlier days 98.4% (127 of 129) vs 91.8%. Commit `346fb88`.
+- **Workflows:** all recent runs succeeded; none started (no unfetched 2–5 SOL coins, bot pairs all but 2 fetched).
+- **Next:** Friday's 19:30 IST run → ledger + early-buyers (dispatch at the 22:00 IST run if the collect is done) → does the lower level persist on 12-04?
+
 ## 2026-12-03 22:15 IST (scheduled research agent)
 - **Data:** new collect run `20261203-0834` (16:00 IST cron, success; health: 0 ws gaps, reconnects only); its ledger 47117231529 still running (a
   scheduled ledger 47129443092 waits behind it), so deployers/launch-rules/model cover 9 ledgers. Early file of shadow session 3 (`shadow-20261203-0957`) added.
