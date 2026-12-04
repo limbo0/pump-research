@@ -47,8 +47,9 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Expected (estimate, `reports/plan/20261204-1431.md`, risk replay on 435 coins):** for a launch like yours **≈ 84–93% wins** (a wallet's first spec coin
      91.8%; funded < 1 h before and first coin 93.2% (44); wallets new in the later half 83.7%; one-off wallets 87.5%); mean ≈ +27–31% of the dev buy
      (≈ +1.3–1.5 SOL per 5 SOL launch). **Worst launch: −4.8%** (nobody buys: fees + ~1.2% overhead), i.e. ≈ −0.24 SOL on 5 SOL.
-   - **Forward test (2026-12-04 22:00 IST, coins after the spec was fixed, `reports/plan/20261204-2200.md`):** risk k = 3 92.3% wins of 142 (estimate);
-     after a win 115 of 116; wallets' first coins 14 of 19 (73.7%): the first launch is the weak point. Real devs who sold into the buying: 66 of 66 (facts).
+   - **Forward test (2026-12-05 01:42 IST, coins after the spec was fixed, `reports/plan/20261205-0142.md`):** risk k = 3 92.7% wins of 165 (estimate);
+     after a win 130 of 131; wallets' first coins 21 of 27 (77.8%): the first launch is the weak point (no launch choice found that lifts it beyond the
+     ticker ≤ 8 lean). Real devs who sold into the buying: 66 of 66 (facts).
    - **Watch (2026-12-04 22:14 IST, facts):** the bots lost −10.2% on 4 Dec's spec coins (−10.0% without the worst coin; 24 launches), the first day
      below −2% (earlier days −4.9% to +3.7%). Still 20 of 20 4 Dec sellers won. If the next run's day is also below −2%, the bots have a reason to stop
      buying these launches, and the default becomes "wait" until the buying is seen to hold.
