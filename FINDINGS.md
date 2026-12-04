@@ -501,7 +501,7 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
-### How the deployer wallet got its SOL: topped up just before launching leans better (2026-12-04 14:40 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
+### How the deployer wallet got its SOL: topped up just before launching leans better (2026-12-04 14:29 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
 early-buyers looks at each deployer's newest 3 transactions before its buy for an incoming SOL transfer (the sender signed and paid it).
 - **Funded < 1 h before the create: buying 99.2% (124 of 125), devs who sold into it 94 of 94**; no SOL in within the hour (none of its last transactions,
   or older): 97.0% (295 of 304). Every coin nobody bought (16) came from a wallet with no SOL in within the hour; 15 of them from wallets whose last

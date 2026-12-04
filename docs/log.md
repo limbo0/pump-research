@@ -2,7 +2,7 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
-## 2026-12-04 14:40 IST (local session)
+## 2026-12-04 14:29 IST (local session)
 - **Built:** plan group rows by how the deployer wallet got its SOL (`reports/plan/20261204-1429.md`, facts): funded < 1 h before the create 99.2% (125) vs 97.0% (304);
   all 16 coins nobody bought came from wallets with no SOL in within the hour; per wallet a lean (first coins 97.7% vs 93.3%).
 
