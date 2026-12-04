@@ -521,6 +521,12 @@ The risk replay (k = 3) by a wallet's place in its own series, conditioned the w
   The 2nd launch came a median 22 minutes after the first (10th–90th pct 1 min – 2 days).
 - **Out of sample (15:15 IST, `reports/plan/20261204-1515.md`, estimate): on coins created after the spec was fixed, a wallet's coin after its previous spec coin won
   won 98.4% (60 of 61; in-sample 98.3%).** The series effect holds forward; the first launch (7 of 10 forward) is the open part.
+- **A fresh wallet like ours is rare in the data (15:17 IST, facts):** spec launches come almost only from used wallets: 430 of 435 had ≥ 100
+  transactions before the create (most ≥ 1,000; Axiom users trade from the same wallet). The 5 from wallets with < 100 txs drew the buying 5 of 5;
+  wallets < 24 h old 32 of 32; Axiom non-round launches: < 100 txs 85.7% (21) vs 79.2% (53). No sign on Axiom that bots penalise a fresh wallet, but
+  the evidence for exactly our case is thin (5 coins). On other tools it's mixed (pump.fun site, round: < 100 txs 6 of 13 vs 12 of 14; other hosts
+  < 100 txs worse, IPFS hosts better). The first-coin misses (7 of 134) were all from old, heavy wallets (112 h – 2 years, 600–3,000+ txs).
+  To watch: our own first launches are the test; a fresh wallet that also trades a little before launching would look like the data's wallets.
 - **How long a series (15:12 IST, scratch replay, estimate):** a wallet's n-th spec coin when all earlier ones won: 1st 91.0% (134), 2nd 95.8% (71),
   3rd–5th 99.0% (97), 6th–10th 98.5% (66), 11th–20th 20 of 20. Share of launches won with a cap per wallet (a fresh wallet after a loss): cap 1 91.0%,
   3 95.1%, 5 96.6%, **10 97.5%** (8.6 launches per wallet), 20 98.7% (thin beyond 10). The first launch is the risky one; a longer series spreads it.

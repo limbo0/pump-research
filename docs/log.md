@@ -7,6 +7,8 @@ What each run of the scheduled research agent did, newest first. Short and factu
   (+28.6% vs +18.8% median), so selection exists but doesn't drive the 2nd coin's result.
 
 ## 2026-12-04 15:08 IST (local session)
+- **Fresh wallets (15:17 IST, facts):** spec launches are almost all from used wallets (430 of 435 ≥ 100 txs); fresh ones 5 of 5, < 24 h old 32 of 32;
+  no fresh-wallet penalty on Axiom, mixed on other tools; first-coin misses were all old heavy wallets.
 - **Forward series (15:15 IST, estimate):** after the spec was fixed, a wallet's coin after a win won 60 of 61 (98.4%): the series effect holds out of sample.
 - **Series cap (15:12 IST, estimate):** share of launches won with a cap per wallet: 1 → 91.0%, 5 → 96.6%, 10 → 97.5%, 20 → 98.7% (thin past 10).
 - **Built (15:11 IST):** a "creator fees claimed" row in the risk table: 94.9%, mean +30.9%, worst −4.2% (estimate).
