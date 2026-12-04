@@ -142,6 +142,23 @@ log("Up to 3,000 transactions before the create are counted; the age is the olde
 log(); log("Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),");
 log("and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.");
 
+// Drift check (2026-12-04): is the latest IST day's "the buying comes" lower than chance allows, given the earlier days? Binomial lower tail at the
+// earlier days' rate, overall and split by wallets seen on earlier days vs new that day (on 12-03 the dip was the new wallets). Facts; an alarm, not a model.
+{ const r = rows.filter((x) => x.noLinked), days = [...new Set(r.map((x) => istDay(x.t0)))].sort(), last = days[days.length - 1];
+  const lowTail = (k: number, n: number, p: number) => { // P(X ≤ k), X ~ Binomial(n, p)
+    if (p >= 1) return k >= n ? 1 : 0; let lc = 0, s = 0; for (let i = 0; i <= n; i++) { if (i) lc += Math.log(n - i + 1) - Math.log(i); if (i <= k) s += Math.exp(lc + i * Math.log(p) + (n - i) * Math.log(1 - p)); } return Math.min(1, s); };
+  if (days.length >= 2) {
+    const before = r.filter((x) => istDay(x.t0) < last), seen = new Set(before.map((x) => x.deployer));
+    const chk = (name: string, g: Row[], ref: Row[]) => { const k = g.filter((x) => x.reach).length, p0 = ref.filter((x) => x.reach).length / ref.length;
+      const pv = g.length && ref.length ? lowTail(k, g.length, p0) : NaN;
+      log(`| ${name} | ${pc(k, g.length)} | ${ref.length ? `${(100 * p0).toFixed(1)}% (${ref.length})` : "–"} | ${Number.isFinite(pv) ? pv.toFixed(3) : "–"} | ${pv < 0.05 ? "**low: watch**" : Number.isFinite(pv) ? "ok" : "–"} |`); };
+    const L = r.filter((x) => istDay(x.t0) === last);
+    log(); log(`**Drift check, ${last} (the latest IST day) against the earlier days** (the buying comes; facts). "Chance" = of a day this low or lower if the rate`);
+    log("hadn't changed (binomial at the earlier days' rate). Below 0.05 = watch; the split says whether it is the wallets launching that day or everyone."); log();
+    log("| coins | latest day | earlier days | chance | |"); log("|---|---|---|---|---|");
+    chk("all", L, before); chk("wallets seen on earlier days", L.filter((x) => seen.has(x.deployer)), before.filter((x) => seen.has(x.deployer)));
+    chk("wallets new that day (each one's coins)", L.filter((x) => !seen.has(x.deployer)), before.filter((x) => !before.some((z) => z.deployer === x.deployer && z.t0 < x.t0))); } }
+
 // One wallet, many launches (2026-12-04): does the buying fade for a wallet that keeps launching and selling fast (do the buyers learn), and does a
 // wallet's previous coin tell how its next one goes? Each wallet's spec coins in create order; scored on coins without a linked buyer. Facts.
 { const byW = new Map<string, Row[]>(); for (const x of [...rows].sort((u, v) => u.t0 - v.t0)) byW.set(x.deployer, [...(byW.get(x.deployer) ?? []), x]);

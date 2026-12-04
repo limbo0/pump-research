@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:48 IST (local session)
+- **Built:** drift check at the top of `npm run plan` (`reports/plan/20261204-1448.md`): the latest IST day's buying vs the earlier days (binomial chance),
+  all / wallets seen before / wallets new that day. 12-03: all 91.8% (chance 0.016, watch); seen wallets 98.0% (0.75, ok); new wallets 79.2% vs their
+  earlier first coins 96.0% (0.002, watch; one wallet's 3 dead coins weigh in: per wallet 8 of 10). Hour bands: no launch-hour rule (93–100%, CIs overlap).
+
 ## 2026-12-04 14:41 IST (local session)
 - **Built:** `src/risk.ts` `txOverhead` (per-tx overhead; test in `test/risk.ts`) and in `npm run plan` → Risk: where the overhead is paid and a "sell straight
   to Pump" scenario (`--tip`, default 0.01 SOL, assumed). Facts: create tx 0.9%, sells 1.4% (routers' fee; 3 sample sells fetched over the public RPC).
