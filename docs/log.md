@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 22:00 IST (local session)
+- **Ledger of `20261204-0712`** done (GitHub run 47332177835): `reports/deployers/20261204-2200.md` (2–5 SOL real devs 81.2%, 78.0% without co-buyers: stable);
+  plan `reports/plan/20261204-2200.md`: spec sellers 342 of 343, 4 Dec 20 of 20.
+
 ## 2026-12-04 18:33 IST (local session)
 - **Collect run `20261204-0712`** finished (ok, 3,852 coins); refresh reports `reports/backtest/20261204-1759.md`, `deployers/20261204-1800.md` (ledger of today's run still running),
   `launch-rules/20261204-1800.md`, `launch-model/20261204-1801.md`; early-buyers on it (GitHub run 47332600571) → `reports/plan/20261204-1831.md`, `early/20261204-1831.md`, `bots/20261204-1831.md`.

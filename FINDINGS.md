@@ -511,6 +511,9 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
   the series effect, not the wallet's age. A fresh wallet is fine; what a first launch lacks is a record.
 - Forward test (coins after the spec was fixed), now 142: buying 93.0%, risk k = 3 92.3% (estimate); after a win 116 of 117; wallets' first coins 14 of 19.
 - Bots' spec return by day has no 4 Dec row yet (the bot pairs come with the next bots fetch).
+- **With today's ledger (22:00 IST, `reports/deployers/20261204-2200.md`, `reports/plan/20261204-2200.md`, facts):** 11 ledgers; plain SOL 2–5 SOL real devs
+  won 81.2% of 1,875 closed launches (78.0% without co-buyers; was 81.0% / 77.8%): stable. Spec devs who sold into the buying won 342 of 343;
+  on 4 Dec 20 of 20.
 
 ### Shadow session 4 + the plan reads shadow sessions (2026-12-04 17:19 IST, `reports/shadow/20261204-1717.md`, `reports/plan/20261204-1719.md`) facts + estimate
 - **Session 4 (14:20–16:50 IST, public RPC):** 20 spec launches watched, the live trigger fired on 18. All 4 sessions joined with the facts: 123 spec
