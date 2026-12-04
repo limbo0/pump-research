@@ -173,13 +173,17 @@ By group, landing 3 slots after the trigger slot (~1.2 s):
 
 **Bankroll over many launches of 5.00 SOL each** (estimate; results per SOL resampled, launches independent, 4,000 draws, seeded).
 "Stressed": the buying comes only at the lower 90% bound for one-off wallets (0.0% of 1), every sell lands 5 slots late, overhead at its 90th pct rate.
+"Series": up to 5 launches per wallet, a fresh wallet after a loss (first launches drawn from wallets' first spec coins, 1; later ones from coins after the wallet's previous one won, 0).
 
 | launches | scenario | ending below the start | median total (SOL) | 5th pct total (SOL) | 95th pct worst drawdown (SOL) |
 |---|---|---|---|---|---|
+| 10 | series (k = 3) | – | – | – | – |
 | 10 | as the facts (k = 3) | 100.0% | -1.73 | -1.73 | 1.73 |
 | 10 | stressed | – | – | – | – |
+| 20 | series (k = 3) | – | – | – | – |
 | 20 | as the facts (k = 3) | 100.0% | -3.46 | -3.46 | 3.46 |
 | 20 | stressed | – | – | – | – |
+| 50 | series (k = 3) | – | – | – | – |
 | 50 | as the facts (k = 3) | 100.0% | -8.65 | -8.65 | 8.65 |
 | 50 | stressed | – | – | – | – |
 
