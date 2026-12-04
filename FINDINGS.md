@@ -501,6 +501,16 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### Shadow session 4 + the plan reads shadow sessions (2026-12-04 17:19 IST, `reports/shadow/20261204-1717.md`, `reports/plan/20261204-1719.md`) facts + estimate
+- **Session 4 (14:20–16:50 IST, public RPC):** 20 spec launches watched, the live trigger fired on 18. All 4 sessions joined with the facts: 123 spec
+  launches, live trigger 111 fired, facts agree on 120 of 123 (live missed 3 the facts fired on; 0 false fires).
+- **`npm run plan` now reads `data/shadow/` too:** session coins had early facts but were in no run file, so they were left out (no launch tool, no
+  curve params). Now the session gives the URI and the nearest earlier run gives the params. 489 spec coins (was 435).
+- **4 Dec (first day in the data, 20 coins from session 4): buying 95.0% (19 of 20); drift check ok** (seen wallets 16 of 17, new wallets 3 of 3).
+  3 Dec's dip stays a 3 Dec thing so far (with the session coins added: 93.5% of 107).
+- **Forward test (coins after the spec was fixed), now 129: buying 93.8%, risk k = 3 93.0% wins (estimate), mean +31.5% per SOL; a wallet's coin after
+  its previous one won 99.1% (105 of 106); a wallet's first coin 14 of 18 (77.8%).** The first launch of a wallet stays the weak point out of sample.
+
 ### A series from one wallet: ≈ 97% of launches won if the wallet is retired after its first loss (2026-12-04 15:04 IST, `npm run plan` → Risk groups, `reports/plan/20261204-1504.md`) estimate built from facts
 The risk replay (k = 3) by a wallet's place in its own series, conditioned the way our policy would be (keep the wallet only while it wins here):
 

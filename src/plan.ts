@@ -34,7 +34,7 @@ function hourGroups<T>(g: T[], t0: (x: T) => number): [string, T[]][] {
 import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, options: {
-  ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, tool: { type: "string", default: "Axiom (j7m.io)" },
+  ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, shadow: { type: "string", default: "data/shadow" }, tool: { type: "string", default: "Axiom (j7m.io)" },
   pts: { type: "string", default: "3" }, sec: { type: "string", default: "5" }, stake: { type: "string", default: "5" }, tip: { type: "string", default: "0.01" }, "no-report": { type: "boolean", default: false } } });
 const PTS = Number(a.pts) / 100, SEC = Number(a.sec), TOOL = a.tool!;
 // The forward test (2026-12-04): the spec (Axiom, round 2–5 SOL, +3 pts within 5 s, sell at 5 s otherwise) was fixed at 2026-12-02 22:12 IST
@@ -49,13 +49,28 @@ const ledger = new Map<string, LedgerFile["coins"][number]>();
 for (const f of walk(a.ledgers!).sort()) for (const c of readJson<LedgerFile>(f).coins) { const o = ledger.get(c.mint); if (!o || c.checkedAt > o.checkedAt) ledger.set(c.mint, c); }
 const uri = new Map<string, string>();
 const params = new Map<string, CurveParamsSnap>(); // each coin's run parameters (curve + fee tiers in force when it was recorded): the risk replay
+const runParams: [number, CurveParamsSnap][] = [], recorded = new Set<string>();
 const depTimes = new Map<string, number[]>(); // every recorded coin's create time per deployer: "first coin in our data" vs repeat
 // The full runs only (finished, ≥ 30 min of discovery; as `refresh`): the same set wherever the data branch is fetched, so a local test run doesn't
 // change "earlier coins" (2026-12-02: two 10-minute local tests made 7 first coins look like repeats here but not in the cloud agent's copy).
 for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
   let rf: RunFile; try { rf = readJson<RunFile>(f); } catch { continue; }
   if (rf?.version !== 1 || !Array.isArray(rf.coins)) continue;
-  for (const c of rf.coins) { if (c.uri !== undefined && !uri.has(c.mint)) uri.set(c.mint, c.uri); if (rf.params && !params.has(c.mint)) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
+  if (rf.params) runParams.push([rf.run.startedAt, rf.params]);
+  for (const c of rf.coins) { if (recorded.has(c.mint)) continue; recorded.add(c.mint); if (c.uri !== undefined) uri.set(c.mint, c.uri); if (rf.params) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
+}
+// Shadow sessions (2026-12-04): their spec coins get early facts too (`early-buyers` on the session file) but are in no run file. The session holds
+// each coin's URI; the curve parameters are the nearest earlier full run's (Global changes rarely; a session doesn't snapshot it).
+runParams.sort((p, q) => p[0] - q[0]);
+for (const f of existsSync(a.shadow!) ? walk(a.shadow!).sort() : []) {
+  let sf: { kind?: string; coins?: { mint: string; uri?: string; deployer: string; createMs: number }[] }; try { sf = readJson(f); } catch { continue; }
+  if (sf?.kind !== "shadow" || !Array.isArray(sf.coins)) continue;
+  for (const c of sf.coins) {
+    if (recorded.has(c.mint)) continue; recorded.add(c.mint); const t0 = c.createMs / 1000;
+    if (c.uri !== undefined) uri.set(c.mint, c.uri);
+    const p = [...runParams].reverse().find(([t]) => t <= t0) ?? runParams[runParams.length - 1]; if (p) params.set(c.mint, p[1]);
+    depTimes.set(c.deployer, [...(depTimes.get(c.deployer) ?? []), t0]);
+  }
 }
 
 const out: string[] = [];

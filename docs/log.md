@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 17:19 IST (local session)
+- **Shadow 4** pushed and its early facts fetched (GitHub run 47324163178): 20 spec launches, live fired 18; 4 sessions: live and facts agree 120 of 123 (`reports/shadow/20261204-1717.md`).
+- **Built:** `npm run plan` reads shadow sessions (`--shadow data/shadow`): URI from the session, params from the nearest earlier run → 489 spec coins.
+  4 Dec: 19 of 20 drew buying, drift ok. Forward test 129 coins: risk 93.0%, after a win 105/106, first coins 14/18 (`reports/plan/20261204-1719.md`).
+
 ## 2026-12-04 15:05 IST (local session)
 - **Series caveat tested (estimate):** the 2nd coin won after small and large first wins alike (12/12, 23/24, 32/33); continuers' first wins were larger
   (+28.6% vs +18.8% median), so selection exists but doesn't drive the 2nd coin's result.
