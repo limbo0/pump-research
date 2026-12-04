@@ -519,6 +519,8 @@ The risk replay (k = 3) by a wallet's place in its own series, conditioned the w
   win median +28.6%) and 50 didn't (+18.8%): continuers had bigger first wins. But the 2nd coin won regardless of the first win's size: < +15% → 12 of 12,
   +15–30% → 23 of 24, ≥ +30% → 32 of 33. So "continue after any win" doesn't lean on big first wins. Unknown: how the 50 that stopped would have done.
   The 2nd launch came a median 22 minutes after the first (10th–90th pct 1 min – 2 days).
+- **Out of sample (15:15 IST, `reports/plan/20261204-1515.md`, estimate): on coins created after the spec was fixed, a wallet's coin after its previous spec coin won
+  won 98.4% (60 of 61; in-sample 98.3%).** The series effect holds forward; the first launch (7 of 10 forward) is the open part.
 - **How long a series (15:12 IST, scratch replay, estimate):** a wallet's n-th spec coin when all earlier ones won: 1st 91.0% (134), 2nd 95.8% (71),
   3rd–5th 99.0% (97), 6th–10th 98.5% (66), 11th–20th 20 of 20. Share of launches won with a cap per wallet (a fresh wallet after a loss): cap 1 91.0%,
   3 95.1%, 5 96.6%, **10 97.5%** (8.6 launches per wallet), 20 98.7% (thin beyond 10). The first launch is the risky one; a longer series spreads it.

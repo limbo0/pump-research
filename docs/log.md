@@ -7,6 +7,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
   (+28.6% vs +18.8% median), so selection exists but doesn't drive the 2nd coin's result.
 
 ## 2026-12-04 15:08 IST (local session)
+- **Forward series (15:15 IST, estimate):** after the spec was fixed, a wallet's coin after a win won 60 of 61 (98.4%): the series effect holds out of sample.
 - **Series cap (15:12 IST, estimate):** share of launches won with a cap per wallet: 1 → 91.0%, 5 → 96.6%, 10 → 97.5%, 20 → 98.7% (thin past 10).
 - **Built (15:11 IST):** a "creator fees claimed" row in the risk table: 94.9%, mean +30.9%, worst −4.2% (estimate).
 - **Concentration (15:09 IST, facts):** 542 wallets buy up to the trigger, top 1 3.0%, top 10 16.2%; without the top 10 the trigger still fires 93.8%.
