@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:52 IST (local session)
+- **Facts:** the fastest real sells (≤ 3 slots after the trigger, 37, all through one router) paid the same tx fee (≈ 0.0001 SOL priority) and router
+  fee + tips (~1.3–1.4%) as slow ones: speed = when the sell is sent, not fees (FINDINGS, owner-needs).
+
 ## 2026-12-04 14:48 IST (local session)
 - **Built:** drift check at the top of `npm run plan` (`reports/plan/20261204-1448.md`): the latest IST day's buying vs the earlier days (binomial chance),
   all / wallets seen before / wallets new that day. 12-03: all 91.8% (chance 0.016, watch); seen wallets 98.0% (0.75, ok); new wallets 79.2% vs their

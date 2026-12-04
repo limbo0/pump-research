@@ -516,6 +516,10 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
   is unproven. Trade-off (estimate): the router at k = 3 is 94.7% / +29.7%; a direct sell that lands at k = 5 instead would be ~93.8% wins with the
   higher mean and the smaller worst case. **Recommendation: the first live launches sell through the fast router; test a direct sell with a tip separately
   (e.g. on the loss case, where speed doesn't matter).**
+- **Speed wasn't bought with fees (14:52 IST, facts):** within the most used router, sells that landed ≤ 3 slots after the trigger (37) paid the same as
+  those landing 4–7 (69), 8–15 (75) or 16+ slots (50): tx fee median 0.00011 SOL (≈ 0.0001 priority) in every group, router fee + tips 1.32–1.42% of the
+  sell (median 0.020–0.025 SOL). So landing fast came from when the sell was sent, not from paying more; our measured detection (~0.3 s after the
+  create) is the part that decides it. The second router never landed within 3 slots (0 of 175) at a lower tx fee (0.00002 SOL).
 
 ### How the deployer wallet got its SOL: topped up just before launching leans better (2026-12-04 14:29 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
 early-buyers looks at each deployer's newest 3 transactions before its buy for an incoming SOL transfer (the sender signed and paid it).
