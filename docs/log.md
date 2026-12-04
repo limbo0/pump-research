@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 01:42 IST (local session)
+- **Shadow 5** (22:05–00:35 IST, 24 spec launches, live fired 21) pushed, early facts fetched; 5 sessions: live vs facts disagree 5 of 147, no false fire
+  (`reports/shadow/20261205-0142.md`). 4 Dec: 50 of 53 drew buying; forward test 165: risk 92.7%, after a win 130/131 (`reports/plan/20261205-0142.md`).
+
 ## 2026-12-04 22:16 IST (scheduled agent)
 - **Data:** no new collect, early or shadow file; new: the ledger of `20261204-0712` (already reported by the 22:00 IST local session; my duplicate plan/deployers reports dropped) (47332177835, success) → 11 ledgers, 44,992 launches. Bot pairs all
   fetched (26,314 of 26,317 entries); early-buyers already covered the 0712 run (47332600571). Workflows: all recent runs succeeded; none dispatched

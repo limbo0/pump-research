@@ -514,6 +514,13 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
   lost broadly on 4 Dec's spec coins (whose devs also made less: mean +38.6% per SOL vs +64.3% on 12-03). One part-day (12:42–17:42 IST); the alarm
   is two days below −2% in a row (SKILL step 4d). If 5 Dec's run repeats it, bots have a reason to cut their buying of round Axiom launches.
 
+### Shadow session 5 (2026-12-04 22:05 – 12-05 00:35 IST; written 2026-12-05 01:42 IST, `reports/shadow/20261205-0142.md`, `reports/plan/20261205-0142.md`) facts + estimate
+- 24 spec launches watched (evening hours), live trigger fired on 21. All 5 sessions: 147 spec launches, live fired 132 (89.8%); live and facts
+  disagree on 5 (live missed buying the facts show), never a false fire.
+- **4 Dec complete in our data: the buying came on 94.3% (50 of 53); spec devs who sold into it won 20 of 20.** Risk replay k = 3 94.3% (estimate).
+- **Forward test (after the spec was fixed), 165 coins: buying 93.3%, risk k = 3 92.7% wins, mean +30.0% per SOL (estimate); a wallet's coin after
+  its previous one won: 130 of 131.**
+
 ### 4 Dec with today's run (2026-12-04 18:33 IST, `reports/plan/20261204-1831.md`, `reports/early/20261204-1831.md`, `reports/bots/20261204-1831.md`) facts + estimate
 - **4 Dec so far: buying 90.9% (30 of 33); drift check: all ok (0.116), seen wallets 27 of 28, new wallets 3 of 5 (chance 0.029, "low: watch").**
   The two misses on new wallets are one wallet: created 2 minutes before its first create (2 txs), it launched 17 coins in an hour (schroDOGE three
