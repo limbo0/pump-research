@@ -18,6 +18,7 @@ import { defaultConcurrency, poolExhausted, poolSummary, rpc, rpcCalls, rpcHosts
 import { applyBudgets } from "./rpc-usage";
 import { readJson } from "./runs";
 import { toolOf } from "./features";
+import { isSpecLaunch, unlinkedPath } from "./spec";
 import type { RunFile } from "./types";
 import { istDay, istTime } from "./time";
 import { writeReport } from "./reports";
@@ -217,6 +218,19 @@ function report() {
       const ret = ps.filter((p) => p.outcome!.solIn).map((p) => p.outcome!.net / p.outcome!.solIn!), inS = ps.reduce((s, p) => s + (p.outcome!.solIn ?? 0), 0);
       log(`| ${lab} | ${ps.length} | ${pc(ps.filter((p) => p.outcome!.net > 0).length / Math.max(1, ps.length))} | ${pc(med(ret))} | ${inS ? pc(ps.reduce((s, p) => s + p.outcome!.net, 0) / inS) : "–"} |`);
     }
+    // The spec's own game (2026-12-04): the bots' return on spec coins (Axiom, round 2–5 SOL), where the dev sold within 3 slots of the trigger (our plan:
+    // we sell into them before they sell) vs later, and per IST day. If fast dumps grow to where the bots lose on the spec overall, they have reason to stop.
+    const spec = games.filter((g) => isSpecLaunch(g.c.devSol0, uri.get(g.c.mint)));
+    const fastDump = (g: G) => { const { path, slots } = unlinkedPath(g.c, operators), i = path.findIndex(([t, n]) => t <= 5 && n >= 0.03);
+      const W = new Set(g.c.wallets), s = g.c.trades.find((t) => W.has(t.user) && !t.buy);
+      return i >= 0 && !!s && s.slot >= slots[i][0] && s.slot - slots[i][0] <= 3; };
+    const row = (lab: string, gs: G[]) => { const ps = gs.flatMap((g) => g.ps), inS = ps.reduce((s, p) => s + (p.outcome!.solIn ?? 0), 0);
+      log(`| ${lab} | ${ps.length} | ${pc(ps.filter((p) => p.outcome!.net > 0).length / Math.max(1, ps.length))} | ${pc(med(ps.filter((p) => p.outcome!.solIn).map((p) => p.outcome!.net / p.outcome!.solIn!)))} | ${inS ? pc(ps.reduce((s, p) => s + p.outcome!.net, 0) / inS) : "–"} |`); };
+    log(); log("The spec (Axiom, round 2–5 SOL; closed launches): where its dev sold within 3 slots of the trigger (+3 pts within 5 s; our plan) the bots are sold");
+    log("into before they sell. Bots can't tell such a dev apart beforehand; the total return on the spec says whether buying it still pays them.");
+    log(); log("| coins | settled pairs | bots' win rate | median return | total return (net / SOL in) |"); log("|---|---|---|---|---|");
+    row("the spec", spec); row("… dev sold within 3 slots of the trigger (our plan)", spec.filter(fastDump)); row("… dev sold later, or before the trigger", spec.filter((g) => !fastDump(g)));
+    for (const d of [...new Set(spec.map((g) => istDay(g.c.createTime)))].sort()) row(`… created ${d} (IST)`, spec.filter((g) => istDay(g.c.createTime) === d));
     // Drift: the round effect per day of creation (real devs, closed, no linked buyer, 2–5 SOL).
     log(); log("## The round-amount effect by day (real devs, closed, no linked early buyer, 2–5 SOL)"); log();
     log("| created (IST day) | round: launches | win rate | other: launches | win rate |"); log("|---|---|---|---|---|");

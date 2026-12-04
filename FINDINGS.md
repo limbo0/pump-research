@@ -501,7 +501,7 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
-### The game: bots lose on launches like ours, but break even on the spec as a whole (2026-12-04 14:53 IST, scratch analysis of `bots/bots.json`) facts + estimate
+### The game: bots lose on launches like ours, but break even on the spec as a whole (2026-12-04 14:53 IST; tracked in `npm run bots` from 14:57 IST, `reports/bots/20261204-1457.md`) facts + estimate
 Settled bot positions (the bot bought and sold everything) on spec coins without a linked buyer: 415 coins, 5,429 positions.
 - **Bots' total return on the spec: +0.7%** (win rate 36%: many small losses, a few large wins). By IST day: 30 Nov −0.1%, 1 Dec −4.9%, 2 Dec +1.2%, 3 Dec +3.5%.
 - **Where the dev sold within 3 slots of the trigger (our plan): bots −4.7%** (345 positions); dev's first sell 6–12 slots after the create −1.4%,

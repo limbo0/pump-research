@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:57 IST (local session)
+- **Built:** `npm run bots` report gains the spec's own game: bots' return on spec coins, where the dev sold within 3 slots of the trigger vs later, and
+  per IST day (`reports/bots/20261204-1457.md`; closed launches: spec +0.4%, our plan −4.7%, later sellers +0.8%; by day −0.5 / −4.9 / +0.8 / +3.6%).
+
 ## 2026-12-04 14:53 IST (local session)
 - **Game (facts, bots.json):** bots' total return on spec coins +0.7% (5,429 positions), −4.7% where the dev sold within 3 slots of the trigger (our plan),
   by day −0.1 / −4.9 / +1.2 / +3.5%. Estimate: they'd break even on the spec at ~19% fast dumps (now ~6%): a few launches of ours are absorbed.

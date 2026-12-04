@@ -45,6 +45,8 @@ Read both reports (`reports/<type>/<new>.md` and the previous one in the same fo
    Start with its **"Drift check"** table (latest IST day vs earlier days, binomial chance): "low: watch" on "wallets new that day" matters most, since
    our launch is a new wallet; "low" only there while "wallets seen on earlier days" is ok means the dip is the wallets launching, not the market.
    A "low" on two days in a row on the new-wallet row → set the owner-needs default to "wait" with the numbers.
+   Then the bots report's "The spec" table: the bots' total return on the spec by day. Two days below about −2% in a row means buying the spec stops
+   paying the bots, the first sign they may adapt; say so in FINDINGS and owner-needs.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
 6. **Real devs' wins and losses** (`reports/deployers/<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
    (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
