@@ -17,6 +17,8 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | dev buy 4.00 SOL | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | deployer's first coin in our data (like ours) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | deployer with earlier coins | – | – | – | – |
+| deployer wallet funded < 1 h before the create | – | – | – | – |
+| deployer wallet: no SOL in within the hour before (none found or older) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | wallet with one launch of the spec here (one-off) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | wallet with 2+ launches of the spec | – | – | – | – |
 

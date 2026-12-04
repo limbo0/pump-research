@@ -501,6 +501,17 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### How the deployer wallet got its SOL: topped up just before launching leans better (2026-12-04 14:40 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
+early-buyers looks at each deployer's newest 3 transactions before its buy for an incoming SOL transfer (the sender signed and paid it).
+- **Funded < 1 h before the create: buying 99.2% (124 of 125), devs who sold into it 94 of 94**; no SOL in within the hour (none of its last transactions,
+  or older): 97.0% (295 of 304). Every coin nobody bought (16) came from a wallet with no SOL in within the hour; 15 of them from wallets whose last
+  transactions were their own (active trading wallets, 2,300–3,000+ transactions).
+- **Per wallet it shrinks to a lean:** first coins 97.7% (43 of 44) vs 93.3% (84 of 90); each wallet counted once 98.5% (66) vs 94.2% (115); CIs overlap.
+  Both groups are mostly heavily used wallets (90% vs 94% with 3,000+ transactions): "topped up for the launch", not "a brand-new wallet".
+- One funder topped up 15 of these deployer wallets (24 coins, all drew the buying): a shared funding source, not a link to the buyers.
+- **For our launch (a fresh wallet funded right before it):** closest to the "funded < 1 h before" row. It costs nothing, so fund the launch wallet just
+  before launching. Not proof of cause: wallets funded per launch may simply be launch-dedicated wallets of better launchers.
+
 ### One wallet, many launches: the buyers don't learn; a wallet's coins go as its first did (2026-12-04 14:24 IST, `npm run plan` → "One wallet, many launches", `reports/plan/20261204-1424.md`) `early` facts
 Each wallet's spec coins in create order (435 coins without a linked buyer, 139 wallets):
 

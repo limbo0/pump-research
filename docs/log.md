@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:40 IST (local session)
+- **Built:** plan group rows by how the deployer wallet got its SOL (`reports/plan/20261204-1429.md`, facts): funded < 1 h before the create 99.2% (125) vs 97.0% (304);
+  all 16 coins nobody bought came from wallets with no SOL in within the hour; per wallet a lean (first coins 97.7% vs 93.3%).
+
 ## 2026-12-04 14:24 IST (local session)
 - **Drift (facts, scratch analysis then `plan`):** 12-03's dip (91.8%) is the wallets that launched, not the market: wallets seen on earlier days 98.0% (49)
   on 12-03 vs 95.9% before; wallets new that day 79.2% (24), 3 of the 5 misses one wallet. Each wallet's first spec coin: 94.8% (134), 12-03 8 of 10.

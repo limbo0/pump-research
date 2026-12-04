@@ -114,6 +114,11 @@ if (hist.length) {
   line("deployer wallet 1–30 days old", hist.filter((x) => !x.wMore && x.wAgeDays! >= 1 && x.wAgeDays! < 30));
   line("deployer wallet 30 days or older", hist.filter((x) => x.wAgeDays! >= 30));
 }
+// How the deployer wallet got its SOL (2026-12-04): an incoming SOL transfer among its newest transactions before the create (early-buyers looks at 3)
+// within the hour = topped up for the launch, as ours would be; none found = its last transactions were its own (an active trading wallet). Facts.
+const fundedSoon = (x: Row) => !!x.c.deployerFunding?.funder && (x.c.deployerFunding.secBefore ?? Infinity) < 3600;
+line("deployer wallet funded < 1 h before the create", rows.filter((x) => x.c.deployerFunding && fundedSoon(x)));
+line("deployer wallet: no SOL in within the hour before (none found or older)", rows.filter((x) => x.c.deployerFunding && !fundedSoon(x)));
 // One-off launchers (a single launch of the spec by this wallet in our data) vs wallets that repeat it: ours would be a one-off.
 const nPer = new Map<string, number>(); for (const x of rows) nPer.set(x.deployer, (nPer.get(x.deployer) ?? 0) + 1);
 line("wallet with one launch of the spec here (one-off)", rows.filter((x) => nPer.get(x.deployer) === 1)); line("wallet with 2+ launches of the spec", rows.filter((x) => nPer.get(x.deployer)! > 1));
