@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 15:05 IST (local session)
+- **Series caveat tested (estimate):** the 2nd coin won after small and large first wins alike (12/12, 23/24, 32/33); continuers' first wins were larger
+  (+28.6% vs +18.8% median), so selection exists but doesn't drive the 2nd coin's result.
+
 ## 2026-12-04 15:04 IST (local session)
 - **Built:** risk rows for a series from one wallet (`reports/plan/20261204-1504.md`, estimate): 2nd coin after the 1st won 95.8% (71), 3rd–5th after all won 99.0% (97),
   after a loss 46.2% (13) → a 5-launch series retired at its first loss ≈ 96.8% of launches won (in-sample; deployers' own choice to continue is a caveat).

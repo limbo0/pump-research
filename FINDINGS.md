@@ -515,6 +515,10 @@ The risk replay (k = 3) by a wallet's place in its own series, conditioned the w
   **≈ 96.8% of launches won** (estimate, from the rows above). A loss stays capped at ~5%.
 - **Caveats:** in-sample; the real deployers chose to continue (maybe because they saw strong buying, not only a win), which our policy can't copy
   exactly; their wallets are repeat launchers. The forward rows (after the spec was fixed) only hold 10 first coins (7 won) so far.
+- **The selection caveat, tested (15:05 IST, scratch replay):** of 119 wallets whose first coin won (≥ 6 h of data after it), 69 launched again (their first
+  win median +28.6%) and 50 didn't (+18.8%): continuers had bigger first wins. But the 2nd coin won regardless of the first win's size: < +15% → 12 of 12,
+  +15–30% → 23 of 24, ≥ +30% → 32 of 33. So "continue after any win" doesn't lean on big first wins. Unknown: how the 50 that stopped would have done.
+  The 2nd launch came a median 22 minutes after the first (10th–90th pct 1 min – 2 days).
 
 ### Forward test: coins created after the spec was fixed (2026-12-04 15:01 IST, `npm run plan` rows "forward test", `reports/plan/20261204-1501.md`) facts + estimate
 The spec (Axiom, round 2–5 SOL, +3 pts within 5 s, else sell at 5 s) was fixed at 2026-12-02 22:12 IST; coins created after it are out of sample for
