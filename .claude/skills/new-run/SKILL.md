@@ -42,6 +42,9 @@ Read both reports (`reports/<type>/<new>.md` and the previous one in the same fo
    (HTTPS only, ~3 min, cached) refreshes the socials if you need them.
 4d. **The plan report** (`reports/plan/<ts>.md`, refresh writes it): the current launch spec scored on facts. Its later-half and per-day rows are the
    drift check of the whole strategy: if "the buying comes" or "devs who did it: won" drops on a new day, say so first in FINDINGS and owner-needs.
+   Start with its **"Drift check"** table (latest IST day vs earlier days, binomial chance): "low: watch" on "wallets new that day" matters most, since
+   our launch is a new wallet; "low" only there while "wallets seen on earlier days" is ok means the dip is the wallets launching, not the market.
+   A "low" on two days in a row on the new-wallet row → set the owner-needs default to "wait" with the numbers.
 5. **Real dev behaviour** and completion rate: stable, or a shift (e.g. by time of day)?
 6. **Real devs' wins and losses** (`reports/deployers/<new>.md`, on-chain facts): win rate of closed launches by coin type, how winners traded vs losers
    (first sell, dev buy, sells), win rate by launch feature, successful deployers (net positive over ≥ 3 closed launches) and what they have in common.
