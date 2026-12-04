@@ -70,6 +70,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   wallet after each loss) and a "series" bankroll; overhead per tx (`txOverhead`: router sells ~1.4%, a direct Pump sell skips it; fast sells all went
   through one router, at the same fees as slow ones); `npm run bots` tracks the bots' return on the spec (−4.7% where the dev dumps within 3 slots,
   +0.4% overall). Leans: fund the wallet < 1 h before, ticker ≤ 8 chars. No gain: 2+ buyer trigger, market-heat timing, launch hour (`reports/plan/20261204-1508.md`).
+- 2026-12-04 22:14 IST: 11 runs / 11 ledgers (44,992 launches; today's `20261204-0712` added). Spec sellers 342 of 343 (4 Dec 20 of 20); forward test 142:
+  buying 93.0%, risk k = 3 92.3% (estimate, `reports/plan/20261204-2200.md`). Bots' spec return 4 Dec −10.2% (−10.0% without the worst coin, a new column in `npm run bots`): first day below −2%, watch.
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 

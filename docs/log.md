@@ -2,6 +2,18 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 22:16 IST (scheduled agent)
+- **Data:** no new collect, early or shadow file; new: the ledger of `20261204-0712` (already reported by the 22:00 IST local session; my duplicate plan/deployers reports dropped) (47332177835, success) → 11 ledgers, 44,992 launches. Bot pairs all
+  fetched (26,314 of 26,317 entries); early-buyers already covered the 0712 run (47332600571). Workflows: all recent runs succeeded; none dispatched
+  (a collect ran today, 07:12 UTC; GitHub's scheduled times don't match the cron lines: noted, not changed).
+- **Facts:** spec sellers 342 of 343 (4 Dec 20 of 20, forward 66 of 66); buying 96.0% (502), forward 93.0% (142); plain SOL 2–5 SOL real devs 81.2%
+  (1,875), no co-buyers 78.0%; round edge 4 Dec 85.2% vs 72.7%. **Bots on the spec 4 Dec −10.2%** (24 launches; first day below −2%).
+- **Estimate:** forward risk k = 3 92.3% (142), first coins 14 of 19.
+- **Built:** `npm run bots` spec table gains launch counts and "total without the worst coin": 4 Dec −10.0% without it, so not one crash
+  (`reports/bots/20261204-2214.md`; `test/expected/bots.md` updated). Backtest unchanged (same runs): its duplicate report not kept.
+- **Next:** the next collect run (Sat 23:00 IST cron) → is the bots' spec return below −2% a second day? (then owner-needs default → "wait").
+  Early-buyers on it once its collect finishes.
+
 ## 2026-12-04 22:00 IST (local session)
 - **Ledger of `20261204-0712`** done (GitHub run 47332177835): `reports/deployers/20261204-2200.md` (2–5 SOL real devs 81.2%, 78.0% without co-buyers: stable);
   plan `reports/plan/20261204-2200.md`: spec sellers 342 of 343, 4 Dec 20 of 20.

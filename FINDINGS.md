@@ -501,6 +501,19 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### Today's run's ledger: 4 Dec sellers won 20 of 20; the bots lost −10% on 4 Dec spec coins (2026-12-04 22:14 IST, `reports/plan/20261204-2200.md`, `reports/deployers/20261204-2200.md`, `reports/bots/20261204-2214.md`, `reports/launch-rules/20261204-2211.md`) facts + estimate
+- **Data:** ledger of `20261204-0712` added → 11 ledgers, 44,992 launches (no new collect or early data since 18:33 IST).
+- **The spec (facts):** devs who sold into the buying won 342 of 343 (99.7%); 4 Dec 20 of 20; forward test (coins after the spec was fixed) 66 of 66.
+  The buying comes: 96.0% (482 of 502), forward test 93.0% (132 of 142); risk k = 3 forward 92.3% (estimate), wallets' first coins there 14 of 19 (73.7%).
+  Drift check 4 Dec unchanged: all ok, seen wallets ok, new wallets' first coins 2 of 3 (ok; the "each one's coins" low is the spam wallet).
+- **Real devs (facts):** plain SOL 2–5 SOL 81.2% of 1,875 closed (was 81.5%), no co-buyers 78.0% (1,567). Launch rules: Axiom 3.5–5 SOL 93.5% later half
+  (153), 88.3% for deployers not seen earlier (60); same picture as 18:00 IST.
+- **Round edge (facts, bots report):** 4 Dec round 85.2% (27) vs other amounts 72.7% (44): holds (groups small).
+- **The bots on the spec (facts, `npm run bots`):** 4 Dec total return **−10.2%** (24 launches, 253 settled pairs, bots' win rate 26.5%, median −7.3%),
+  the first day below −2% (12-03 +3.7%, all days +0.1%). New column (22:14 IST): **without the worst coin −10.0%**, so it is not one crash: the bots
+  lost broadly on 4 Dec's spec coins (whose devs also made less: mean +38.6% per SOL vs +64.3% on 12-03). One part-day (12:42–17:42 IST); the alarm
+  is two days below −2% in a row (SKILL step 4d). If 5 Dec's run repeats it, bots have a reason to cut their buying of round Axiom launches.
+
 ### 4 Dec with today's run (2026-12-04 18:33 IST, `reports/plan/20261204-1831.md`, `reports/early/20261204-1831.md`, `reports/bots/20261204-1831.md`) facts + estimate
 - **4 Dec so far: buying 90.9% (30 of 33); drift check: all ok (0.116), seen wallets 27 of 28, new wallets 3 of 5 (chance 0.029, "low: watch").**
   The two misses on new wallets are one wallet: created 2 minutes before its first create (2 txs), it launched 17 coins in an hour (schroDOGE three
