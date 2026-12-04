@@ -501,6 +501,17 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### 4 Dec with today's run (2026-12-04 18:33 IST, `reports/plan/20261204-1831.md`, `reports/early/20261204-1831.md`, `reports/bots/20261204-1831.md`) facts + estimate
+- **4 Dec so far: buying 90.9% (30 of 33); drift check: all ok (0.116), seen wallets 27 of 28, new wallets 3 of 5 (chance 0.029, "low: watch").**
+  The two misses on new wallets are one wallet: created 2 minutes before its first create (2 txs), it launched 17 coins in an hour (schroDOGE three
+  times, JENSENAURA twice, Nabi twice, …), all dead. A spam launcher, not a shift in the market: the other new wallets' coins drew buying 3 of 3.
+- **Is a fresh wallet penalised? No, once matched (facts, each wallet's first 2–5 SOL coin):** raw, fresh wallets (< 10 txs before) look worse
+  (Axiom 84.0% of 25 vs 93.4% of 136 for 100+ txs). But among wallets with 1–2 coins in our runs (one-off launchers, like ours): **Axiom fresh 87.5%
+  (21 of 24) = used 87.5% (21 of 24)**; all tools 70.0% vs 73.1%. The used wallets' edge is the serial launchers' track record (94.6% of 112), i.e.
+  the series effect, not the wallet's age. A fresh wallet is fine; what a first launch lacks is a record.
+- Forward test (coins after the spec was fixed), now 142: buying 93.0%, risk k = 3 92.3% (estimate); after a win 116 of 117; wallets' first coins 14 of 19.
+- Bots' spec return by day has no 4 Dec row yet (the bot pairs come with the next bots fetch).
+
 ### Shadow session 4 + the plan reads shadow sessions (2026-12-04 17:19 IST, `reports/shadow/20261204-1717.md`, `reports/plan/20261204-1719.md`) facts + estimate
 - **Session 4 (14:20–16:50 IST, public RPC):** 20 spec launches watched, the live trigger fired on 18. All 4 sessions joined with the facts: 123 spec
   launches, live trigger 111 fired, facts agree on 120 of 123 (live missed 3 the facts fired on; 0 false fires).

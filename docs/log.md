@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 18:33 IST (local session)
+- **Collect run `20261204-0712`** finished (ok, 3,852 coins); refresh reports `reports/backtest/20261204-1759.md`, `deployers/20261204-1800.md` (ledger of today's run still running),
+  `launch-rules/20261204-1800.md`, `launch-model/20261204-1801.md`; early-buyers on it (GitHub run 47332600571) → `reports/plan/20261204-1831.md`, `early/20261204-1831.md`, `bots/20261204-1831.md`.
+- **4 Dec:** 30 of 33 drew buying, new wallets 3 of 5 ("low: watch") = one spam wallet (17 dead coins in an hour, 2 minutes old). Fresh wallets: no penalty
+  among one-off launchers (Axiom 87.5% fresh = used, 24 each).
+
 ## 2026-12-04 17:19 IST (local session)
 - **Shadow 4** pushed and its early facts fetched (GitHub run 47324163178): 20 spec launches, live fired 18; 4 sessions: live and facts agree 120 of 123 (`reports/shadow/20261204-1717.md`).
 - **Built:** `npm run plan` reads shadow sessions (`--shadow data/shadow`): URI from the session, params from the nearest earlier run → 489 spec coins.
