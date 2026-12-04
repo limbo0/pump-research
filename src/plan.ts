@@ -137,6 +137,24 @@ log("Up to 3,000 transactions before the create are counted; the age is the olde
 log(); log("Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),");
 log("and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.");
 
+// One wallet, many launches (2026-12-04): does the buying fade for a wallet that keeps launching and selling fast (do the buyers learn), and does a
+// wallet's previous coin tell how its next one goes? Each wallet's spec coins in create order; scored on coins without a linked buyer. Facts.
+{ const byW = new Map<string, Row[]>(); for (const x of [...rows].sort((u, v) => u.t0 - v.t0)) byW.set(x.deployer, [...(byW.get(x.deployer) ?? []), x]);
+  const nth = new Map<Row, number>(), prev = new Map<Row, Row>();
+  for (const g of byW.values()) g.forEach((x, i) => { nth.set(x, i + 1); if (i) prev.set(x, g[i - 1]); });
+  const r = rows.filter((x) => x.noLinked), rp = r.filter((x) => prev.has(x)), P = (x: Row) => prev.get(x)!;
+  const fastSell = (x: Row) => x.sellSlot - x.c.createSlot <= 5; // the dev's first sell within ~2 s of the create
+  const bl = (name: string, g: Row[]) => log(`| ${name} | ${pc(g.filter((x) => x.reach).length, g.length)} |`);
+  log(); log(`## One wallet, many launches: does the buying fade? (${r.length} coins without a linked buyer, ${byW.size} deployer wallets)`);
+  log("Facts: each wallet's spec coins in create order. Do the buyers learn to avoid a wallet that keeps dumping on them, and does its previous coin tell");
+  log("how the next goes? (A wallet's later launches are survivors: wallets whose coins drew nothing may have stopped launching.)");
+  log(); log("| the coin is the wallet's … | the buying comes |"); log("|---|---|");
+  bl("1st spec coin in our data (like ours)", r.filter((x) => nth.get(x) === 1)); bl("2nd", r.filter((x) => nth.get(x) === 2));
+  bl("3rd–5th", r.filter((x) => nth.get(x)! >= 3 && nth.get(x)! <= 5)); bl("6th or later", r.filter((x) => nth.get(x)! >= 6));
+  bl("previous coin: the buying came", rp.filter((x) => P(x).reach)); bl("previous coin: it didn't", rp.filter((x) => !P(x).reach));
+  bl("previous coin: its dev sold within ~2 s (5 slots)", rp.filter((x) => fastSell(P(x)))); bl("previous coin: its dev sold later, or not in the window", rp.filter((x) => !fastSell(P(x))));
+  bl("previous launch < 10 min before", rp.filter((x) => x.t0 - P(x).t0 < 600)); bl("previous launch ≥ 1 h before", rp.filter((x) => x.t0 - P(x).t0 >= 3600)); }
+
 // Which trigger? Every (pts, sec) cell scored on the same coins: chosen on the earlier half (by create time), scored on the later half.
 const gridMid = [...all].sort((x, y) => x.t0 - y.t0)[Math.floor(all.length / 2)]?.t0 ?? 0;
 const cell = (g: Row[], pts: number, sec: number) => { const c = g.filter((x) => x.cov >= sec);

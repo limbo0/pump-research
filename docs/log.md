@@ -2,6 +2,14 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:24 IST (local session)
+- **Drift (facts, scratch analysis then `plan`):** 12-03's dip (91.8%) is the wallets that launched, not the market: wallets seen on earlier days 98.0% (49)
+  on 12-03 vs 95.9% before; wallets new that day 79.2% (24), 3 of the 5 misses one wallet. Each wallet's first spec coin: 94.8% (134), 12-03 8 of 10.
+- **Metadata** (`npm run metadata`, 333 new coins fetched over HTTPS): socials, description and image host don't separate the coins nobody bought.
+- **Built:** `npm run plan` → "One wallet, many launches" (`reports/plan/20261204-1424.md`): after a coin whose dev sold within ~2 s the next drew buying
+  57 of 57 (no learning against fast dumpers); after a coin with buying 99.0% (294), after one without 40% (10): wallets stay as they start.
+- **Running:** shadow session 4 (14:20–16:50 IST) beside the collect 47287322298.
+
 ## 2026-12-04 09:12 IST (scheduled research agent)
 - **Data:** no new collect run (Friday's cron is 19:30 IST). New: ledger of `20261203-0834` (47117231529, success; the scheduled ledger 47129443092 too)
   → 10 ledgers, 41,152 launches; early-buyers 47153614622 (0834 run, success) → 2,277 early coins, 460 spec coins (most of the run's spec coins were in

@@ -28,6 +28,23 @@ Up to 3,000 transactions before the create are counted; the age is the oldest co
 Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),
 and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.
 
+## One wallet, many launches: does the buying fade? (1 coins without a linked buyer, 2 deployer wallets)
+Facts: each wallet's spec coins in create order. Do the buyers learn to avoid a wallet that keeps dumping on them, and does its previous coin tell
+how the next goes? (A wallet's later launches are survivors: wallets whose coins drew nothing may have stopped launching.)
+
+| the coin is the wallet's … | the buying comes |
+|---|---|
+| 1st spec coin in our data (like ours) | 0.0% (0 of 1; 90% CI 0–73%) |
+| 2nd | – |
+| 3rd–5th | – |
+| 6th or later | – |
+| previous coin: the buying came | – |
+| previous coin: it didn't | – |
+| previous coin: its dev sold within ~2 s (5 slots) | – |
+| previous coin: its dev sold later, or not in the window | – |
+| previous launch < 10 min before | – |
+| previous launch ≥ 1 h before | – |
+
 ## Which trigger: chosen on the earlier half, scored on the later half (1 / 1 coins of the spec)
 Each cell: estimate (the buying comes × devs who did it won) on the earlier half → on the later half. Cells with < 20 devs who did it on the earlier half
 can't be picked (shown in brackets). Facts in both factors; the product is an estimate.

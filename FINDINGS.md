@@ -501,6 +501,29 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### One wallet, many launches: the buyers don't learn; a wallet's coins go as its first did (2026-12-04 14:24 IST, `npm run plan` → "One wallet, many launches", `reports/plan/20261204-1424.md`) `early` facts
+Each wallet's spec coins in create order (435 coins without a linked buyer, 139 wallets):
+
+| the coin is the wallet's … | the buying comes |
+|---|---|
+| 1st spec coin in our data (like ours) | 94.7% (124 of 131) |
+| 2nd / 3rd–5th / 6th or later | 95.9% / 96.4% / 98.3% |
+| previous coin: the buying came | **99.0% (291 of 294)** |
+| previous coin: it didn't | **40.0% (4 of 10)** |
+| previous coin: its dev sold within ~2 s | **100.0% (57 of 57)** |
+| previous coin: its dev sold later | 96.4% (238 of 247) |
+
+- **No penalty for dumping fast:** wallets whose devs sold within ~2 s, coin after coin (up to every coin of one wallet), kept drawing the buying. The
+  buyers don't learn to avoid a fast seller, so our plan doesn't wear out a wallet by itself (later coins are survivors, so this is no proof it never will).
+- **A wallet's coins go as its previous one did:** a miss is mostly a "dead" wallet (one missed 5 of 6, another 3 of 3), not bad luck. **Rule (from facts):
+  one fresh wallet per series; keep it while its coins draw the buying, retire it after its first miss.** A miss costs ~4.8% (the risk table).
+- **3 Dec's dip is the wallets, not the market:** wallets seen on earlier days drew the buying on 98.0% (48 of 49) of their 3 Dec coins (95.9% before);
+  wallets new that day 79.2% (19 of 24), 3 of the 5 misses one wallet. Each wallet's first coin by day: 96.3%, 100%, 94.2%, 80.0% (8 of 10: noise so far).
+- **Metadata doesn't explain the dead coins** (333 more coins' metadata fetched): with/without twitter 96.0% / 100% (11), website 96.5% / 95.6%, a
+  description 97.5% / 91.7% (84; 5 of its 7 misses are one wallet), image host Axiom's CDN 96.6%. What makes a wallet dead is still unknown.
+- **For our estimate:** the first launch ≈ the first-coin row (94.7% buying; risk for new wallets 83.7–87.5%); later launches from a wallet whose first
+  drew the buying ≈ 99% (estimate from these facts).
+
 ### Shadow session 2, both sessions joined, and the 09:01 IST run added (2026-12-03 15:25 IST, `reports/shadow/20261203-1525.md`, `reports/plan/20261203-1525.md`) facts + estimate
 - **Shadow, 2 sessions (facts about our own view; 66 spec launches, 280 minutes, public RPC):** trigger fired on 59 (89.4%; 90% CI 82–94%) at slot +2
   (+0.4 s), its update seen 202 ms after its slot (p90 335, max 428). The live curve held ≥ +2 pts at the trigger + 0.4 / 1 / 2 s on **59 of 59** (lowest +2.4 pts).
