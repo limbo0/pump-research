@@ -65,6 +65,11 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   wallets (79%), not repeat ones (98%). Rule: a fresh wallet per series; retire it after its first coin without buying.
 - 2026-12-04 14:31 IST: plan rows by the deployer's funding: funded < 1 h before the create 99.2% buying (125) vs 97.0%; risk (k = 3) for a wallet's first
   spec coin 91.8%, funded and first 93.2% (44) → ours ≈ 84–93% (estimate, `reports/plan/20261204-1431.md`).
+- 2026-12-04 15:08 IST: `npm run plan` adds a drift check (latest day: binomial chance, seen vs new wallets), forward-test rows (coins after the spec
+  was fixed: 75, risk k = 3 90.7%), risk rows for a series from one wallet (2nd after a win 95.8%, 3rd–5th 99.0% → ≈ 96.8% of launches with a fresh
+  wallet after each loss) and a "series" bankroll; overhead per tx (`txOverhead`: router sells ~1.4%, a direct Pump sell skips it; fast sells all went
+  through one router, at the same fees as slow ones); `npm run bots` tracks the bots' return on the spec (−4.7% where the dev dumps within 3 slots,
+  +0.4% overall). Leans: fund the wallet < 1 h before, ticker ≤ 8 chars. No gain: 2+ buyer trigger, market-heat timing, launch hour (`reports/plan/20261204-1508.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
