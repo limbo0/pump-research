@@ -59,12 +59,13 @@ If bots lose more on round-amount coins, a learning bot should stop favouring th
 
 The spec (Axiom, round 2–5 SOL; closed launches): where its dev sold within 3 slots of the trigger (+3 pts within 5 s; our plan) the bots are sold
 into before they sell. Bots can't tell such a dev apart beforehand; the total return on the spec says whether buying it still pays them.
+Last column: the total without the coin where the bots lost the most SOL (a day carried by one crash is not a change of habit).
 
-| coins | settled pairs | bots' win rate | median return | total return (net / SOL in) |
-|---|---|---|---|---|
-| the spec | 0 | 0.0% | – | – |
-| … dev sold within 3 slots of the trigger (our plan) | 0 | 0.0% | – | – |
-| … dev sold later, or before the trigger | 0 | 0.0% | – | – |
+| coins | launches with settled bots | settled pairs | bots' win rate | median return | total return (net / SOL in) | total without the worst coin |
+|---|---|---|---|---|---|---|
+| the spec | 0 | 0 | 0.0% | – | – | – |
+| … dev sold within 3 slots of the trigger (our plan) | 0 | 0 | 0.0% | – | – | – |
+| … dev sold later, or before the trigger | 0 | 0 | 0.0% | – | – | – |
 
 ## The round-amount effect by day (real devs, closed, no linked early buyer, 2–5 SOL)
 

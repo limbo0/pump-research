@@ -224,11 +224,19 @@ function report() {
     const fastDump = (g: G) => { const { path, slots } = unlinkedPath(g.c, operators), i = path.findIndex(([t, n]) => t <= 5 && n >= 0.03);
       const W = new Set(g.c.wallets), s = g.c.trades.find((t) => W.has(t.user) && !t.buy);
       return i >= 0 && !!s && s.slot >= slots[i][0] && s.slot - slots[i][0] <= 3; };
-    const row = (lab: string, gs: G[]) => { const ps = gs.flatMap((g) => g.ps), inS = ps.reduce((s, p) => s + (p.outcome!.solIn ?? 0), 0);
-      log(`| ${lab} | ${ps.length} | ${pc(ps.filter((p) => p.outcome!.net > 0).length / Math.max(1, ps.length))} | ${pc(med(ps.filter((p) => p.outcome!.solIn).map((p) => p.outcome!.net / p.outcome!.solIn!)))} | ${inS ? pc(ps.reduce((s, p) => s + p.outcome!.net, 0) / inS) : "–"} |`); };
+    // Total return, and without the coin where the bots lost the most SOL (2026-12-04): one crash can carry a day's total; if the total
+    // without it is near the others, the day's loss is that coin, not the bots' habit failing.
+    const tot = (ps: BotPair[]) => { const inS = ps.reduce((s, p) => s + (p.outcome!.solIn ?? 0), 0); return inS ? ps.reduce((s, p) => s + p.outcome!.net, 0) / inS : NaN; };
+    const row = (lab: string, gs: G[]) => { const ps = gs.flatMap((g) => g.ps), t = tot(ps);
+      const net = (g: G) => g.ps.reduce((s, p) => s + p.outcome!.net, 0), worst = gs.filter((g) => g.ps.length).sort((x, y) => net(x) - net(y) || (x.c.mint < y.c.mint ? -1 : 1))[0];
+      const t1 = worst ? tot(gs.filter((g) => g !== worst).flatMap((g) => g.ps)) : NaN;
+      log(`| ${lab} | ${gs.filter((g) => g.ps.length).length} | ${ps.length} | ${pc(ps.filter((p) => p.outcome!.net > 0).length / Math.max(1, ps.length))} | ${pc(med(ps.filter((p) => p.outcome!.solIn).map((p) => p.outcome!.net / p.outcome!.solIn!)))}`
+        + ` | ${Number.isFinite(t) ? pc(t) : "–"} | ${Number.isFinite(t1) ? pc(t1) : "–"} |`); };
     log(); log("The spec (Axiom, round 2–5 SOL; closed launches): where its dev sold within 3 slots of the trigger (+3 pts within 5 s; our plan) the bots are sold");
     log("into before they sell. Bots can't tell such a dev apart beforehand; the total return on the spec says whether buying it still pays them.");
-    log(); log("| coins | settled pairs | bots' win rate | median return | total return (net / SOL in) |"); log("|---|---|---|---|---|");
+    log("Last column: the total without the coin where the bots lost the most SOL (a day carried by one crash is not a change of habit).");
+    log(); log("| coins | launches with settled bots | settled pairs | bots' win rate | median return | total return (net / SOL in) | total without the worst coin |");
+    log("|---|---|---|---|---|---|---|");
     row("the spec", spec); row("… dev sold within 3 slots of the trigger (our plan)", spec.filter(fastDump)); row("… dev sold later, or before the trigger", spec.filter((g) => !fastDump(g)));
     for (const d of [...new Set(spec.map((g) => istDay(g.c.createTime)))].sort()) row(`… created ${d} (IST)`, spec.filter((g) => istDay(g.c.createTime) === d));
     // Drift: the round effect per day of creation (real devs, closed, no linked buyer, 2–5 SOL).
