@@ -323,6 +323,9 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
   log(); log(`| sell lands after the trigger slot | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per ${STAKE.toFixed(2)} SOL launch (n) |`);
   log("|---|---|---|---|---|---|---|---|---|");
   for (const k of [1, 3, 5, 8]) log(statRow(`${k} slot${k > 1 ? "s" : ""} (~${(k * SLOT_SEC).toFixed(1)} s)`, k === K ? at3 : replayAll(k)));
+  // Creator fees (2026-12-04): ours to claim (the vault of the coin's creator, i.e. us): the creator fee on our own buy and sell and on the others' trades
+  // before our sell. Claiming costs one transaction; counted here as a second row, since the money arrives only when claimed.
+  log(statRow(`${K} slots, creator fees claimed (ours, counted)`, at3.map((y) => { const res = y.res + sol(y.r.creatorFees); return { ...y, res, perSol: res / sol(y.r.cost) }; })));
 
   // Where the overhead is paid (2026-12-04): per transaction of the same launches. The sells mostly go through routers that charge their own fee; a sell
   // sent straight to Pump pays only Pump's fees, the tx fee and a tip. Scenario (estimate): the create tx's measured overhead rate on our buy, our sell

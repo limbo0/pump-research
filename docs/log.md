@@ -7,6 +7,7 @@ What each run of the scheduled research agent did, newest first. Short and factu
   (+28.6% vs +18.8% median), so selection exists but doesn't drive the 2nd coin's result.
 
 ## 2026-12-04 15:08 IST (local session)
+- **Built (15:11 IST):** a "creator fees claimed" row in the risk table: 94.9%, mean +30.9%, worst −4.2% (estimate).
 - **Concentration (15:09 IST, facts):** 542 wallets buy up to the trigger, top 1 3.0%, top 10 16.2%; without the top 10 the trigger still fires 93.8%.
 - **Built:** bankroll "series" scenario in `npm run plan` (up to 5 launches per wallet, a fresh wallet after a loss): 20 × 5 SOL median +30.2 SOL, 5th pct +22.2.
 

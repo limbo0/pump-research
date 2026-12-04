@@ -131,6 +131,7 @@ vs what it really returned): error per SOL bought median 0.000%, 90th pct 0.000%
 | 3 slots (~1.2 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | 5 slots (~2.0 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | 8 slots (~3.2 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| 3 slots, creator fees claimed (ours, counted) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -2.8% | -2.8% | -2.8% | -2.8% | -2.8% | – |
 
 Where the overhead is paid (facts, the same 1 launches' transactions): the create + buy tx 0.7% of its SOL (median, 1 txs; create rent included), each sell 1.3% of its SOL (1 txs; 0 sent straight to Pump, the rest through routers that take their own fee, plus tips).
 A sell sent straight to Pump skips the router's fee (scenario, estimate: the create tx's rate on our buy, a 0.01 SOL tip on the sell, assumed):

@@ -521,6 +521,8 @@ The risk replay (k = 3) by a wallet's place in its own series, conditioned the w
   The 2nd launch came a median 22 minutes after the first (10th–90th pct 1 min – 2 days).
 - **Bankroll with the series policy (15:08 IST, `reports/plan/20261204-1508.md`, estimate):** 20 launches of 5 SOL: median +30.2 SOL, 5th pct +22.2 SOL (independent
   launches: +29.6 / +20.7); 50 launches: +76.2 / +63.1 SOL; ending below the start ~0% either way.
+- **Creator fees counted (15:11 IST, `reports/plan/20261204-1511.md`, estimate):** ours to claim (our buy and sell, the others' trades before our sell; ~0.047 SOL per
+  launch): k = 3 94.9% wins (was 94.7%), mean +30.9% per SOL (+29.7%), worst −4.2% (−4.8%). Small; the tables keep them out unless labelled.
 
 ### Forward test: coins created after the spec was fixed (2026-12-04 15:01 IST, `npm run plan` rows "forward test", `reports/plan/20261204-1501.md`) facts + estimate
 The spec (Axiom, round 2–5 SOL, +3 pts within 5 s, else sell at 5 s) was fixed at 2026-12-02 22:12 IST; coins created after it are out of sample for
