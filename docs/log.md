@@ -3,6 +3,7 @@
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
 ## 2026-12-04 14:58 IST (local session)
+- **No market-heat rule (facts):** other wallets' recent misses don't predict the next launch (16 of 16 drew buying after one); busy vs quiet hours 96–100%.
 - **Tested, no gain (estimate):** a trigger needing ≥ 2 (or 3) net-buying wallets: 94.5% (94.0%) vs 94.5% for the plain trigger, same in both halves.
 
 ## 2026-12-04 14:57 IST (local session)

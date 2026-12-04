@@ -506,6 +506,9 @@ Fired triggers carried by one net buyer won 85.7% in the replay (18 of 21) vs 98
 (27). But replaying "+3 pts **and** ≥ 2 net-buying wallets within 5 s" on all 435 coins gives the same 94.5% (411; earlier half 95.9%, later 93.1%) as
 the plain trigger: the one-buyer losers just move to a later trigger or the 5 s sell with about the same loss. ≥ 3 buyers: 94.0%. The trigger stays.
 Losses at k = 3 are 1.5–5% of the dev buy whether the trigger fired or not.
+- **No "market heat" timing rule either (14:59 IST, facts):** after another wallet's spec launch drew no buying, the next one drew it 16 of 16; with all other
+  wallets' launches in the last hour drawing it 97.4% (229) vs some missing 94.9% (196); < 3 / 3–7 / 8+ spec launches in the last hour 100% / 96.8% /
+  95.9%. A miss belongs to the wallet, not to the moment (as in "One wallet, many launches"); no reason to wait for a "good" moment.
 
 ### The game: bots lose on launches like ours, but break even on the spec as a whole (2026-12-04 14:53 IST; tracked in `npm run bots` from 14:57 IST, `reports/bots/20261204-1457.md`) facts + estimate
 Settled bot positions (the bot bought and sold everything) on spec coins without a linked buyer: 415 coins, 5,429 positions.
