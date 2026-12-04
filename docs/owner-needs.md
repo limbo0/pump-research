@@ -25,6 +25,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Wallet:** a fresh wallet, funded with the launch SOL within the hour before launching (deployers funded < 1 h before drew the buying on 99.2% of 125
      coins vs 97.0%; per wallet a lean, 97.7% vs 93.3% of first coins). Keep it for the next launch while its coins draw the buying; **retire it after its
      first coin that draws none** (a wallet's next coin drew the buying 99.0% after one that did, 40% after one that didn't, 10).
+   - **Ticker:** 8 characters or fewer (a lean: 9+ drew the buying 86% of 36 vs 96–98%), and a short description (< 40 characters).
    - **Launch:** from **Axiom** (axiom.trade; pump.fun-site launches won ~56–70%), a round dev buy of **5.00 SOL** (or 4.00; 3.00 drew the buying a
      little less often), no bundle (no other buyer in the create tx).
    - **Trigger:** other wallets' net buying reaches **+3 curve points** (≈ 0.8 SOL after a 3.00 SOL buy) within **5 s**. Live, read it from the bonding

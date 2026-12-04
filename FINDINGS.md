@@ -509,6 +509,10 @@ Losses at k = 3 are 1.5–5% of the dev buy whether the trigger fired or not.
 - **No "market heat" timing rule either (14:59 IST, facts):** after another wallet's spec launch drew no buying, the next one drew it 16 of 16; with all other
   wallets' launches in the last hour drawing it 97.4% (229) vs some missing 94.9% (196); < 3 / 3–7 / 8+ spec launches in the last hour 100% / 96.8% /
   95.9%. A miss belongs to the wallet, not to the moment (as in "One wallet, many launches"); no reason to wait for a "good" moment.
+- **Metadata choices (14:59 IST, facts, 360 spec coins with metadata):** nearly all link a tweet (344; Axiom's launch-from-tweet flow): 96.2%. **A lean:
+  tickers of 9+ characters drew the buying 86.1% (31 of 36) vs 98.3% (5–8) and 95.8% (≤ 4)**, in both halves (earlier 94.4% vs 97.5%, later 77.8% vs
+  96.9%); the 5 misses are 4 wallets. Small, but free: keep the ticker ≤ 8 characters. A description < 40 characters 97.8% vs empty 91.7% (84; mostly
+  one wallet). Website, name = ticker: no difference.
 
 ### The game: bots lose on launches like ours, but break even on the spec as a whole (2026-12-04 14:53 IST; tracked in `npm run bots` from 14:57 IST, `reports/bots/20261204-1457.md`) facts + estimate
 Settled bot positions (the bot bought and sold everything) on spec coins without a linked buyer: 415 coins, 5,429 positions.
