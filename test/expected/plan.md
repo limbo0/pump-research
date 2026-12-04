@@ -10,6 +10,9 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | later half | – | – | – | – |
 | later half, wallets not seen in the earlier half | – | – | – | – |
 | 2026-11-29 (IST) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| hour 08–12 IST | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| 2026-11-29 (latest day), its hour bands only | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| earlier days, the same hour bands (08–12 IST) | – | – | – | – |
 | dev buy 3.00 SOL | – | – | – | – |
 | dev buy 4.00 SOL | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | deployer's first coin in our data (like ours) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
@@ -122,6 +125,9 @@ By group, landing 3 slots after the trigger slot (~1.2 s):
 | later half, wallets not seen in the earlier half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | wallet with one launch of the spec here (one-off) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | 2026-11-29 (IST) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| hour 08–12 IST | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| 2026-11-29 (latest day), its hour bands only | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| earlier days, the same hour bands (08–12 IST) | 0 | – | – | – | – | – | – | – |
 | dev buy 3.00 SOL | 0 | – | – | – | – | – | – | – |
 | dev buy 4.00 SOL | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | dev buy 5.00 SOL | 0 | – | – | – | – | – | – | – |

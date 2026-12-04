@@ -16,7 +16,21 @@ import { isSpecLaunch, netAt as netAtPath, unlinkedPath } from "./spec";
 import type { RunFile } from "./types";
 import { Curve, type CurveParamsSnap } from "./curve";
 import { SLOT_SEC, bankroll, failedBeforeSell, overhead, replay, replaySells, sellRace } from "./risk";
-import { istDay, istTime } from "./time";
+import { istDay, istHour, istTime } from "./time";
+
+/** 4-hour IST band of a create time, as in the launch features ("16–20 IST"). */
+const band = (t: number) => { const h = Math.floor(istHour(t) / 4) * 4; return `${String(h).padStart(2, "0")}–${String(h + 4).padStart(2, "0")} IST`; };
+/** Hour bands vs day (2026-12-04): a lower day may only be lower hours. Rows per band, then the latest day against the earlier days in the bands it covers. */
+function hourGroups<T>(g: T[], t0: (x: T) => number): [string, T[]][] {
+  const out: [string, T[]][] = [...new Set(g.map((x) => band(t0(x))))].sort().map((b) => [`hour ${b}`, g.filter((x) => band(t0(x)) === b)]);
+  const last = [...new Set(g.map((x) => istDay(t0(x))))].sort().pop();
+  if (!last) return out;
+  const bands = new Set(g.filter((x) => istDay(t0(x)) === last).map((x) => band(t0(x))));
+  const inB = g.filter((x) => bands.has(band(t0(x))));
+  out.push([`${last} (latest day), its hour bands only`, inB.filter((x) => istDay(t0(x)) === last)],
+    [`earlier days, the same hour bands (${[...bands].sort().join(", ")})`, inB.filter((x) => istDay(t0(x)) !== last)]);
+  return out;
+}
 import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, options: {
@@ -87,6 +101,7 @@ line("earlier half (by create time)", rows.filter((x) => x.t0 < mid)); line("lat
 { const seen = new Set(rows.filter((x) => x.t0 < mid).map((x) => x.deployer));
   line("later half, wallets not seen in the earlier half", rows.filter((x) => x.t0 >= mid && !seen.has(x.deployer))); }
 for (const d of [...new Set(rows.map((x) => istDay(x.t0)))].sort()) line(`${d} (IST)`, rows.filter((x) => istDay(x.t0) === d));
+for (const [name, g] of hourGroups(rows, (x) => x.t0)) line(name, g);
 for (const v of [...new Set(rows.map((x) => Math.round(x.dev)))].sort()) line(`dev buy ${v}.00 SOL`, rows.filter((x) => Math.round(x.dev) === v));
 line("deployer's first coin in our data (like ours)", rows.filter((x) => x.prior === 0)); line("deployer with earlier coins", rows.filter((x) => x.prior > 0));
 // The deployer wallet's own on-chain history before the create (early-buyers' deployerHistory; a new wallet = like a launch from a fresh wallet).
@@ -276,6 +291,7 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
     ["wallet with one launch of the spec here (one-off)", at3.filter((y) => nPer3.get(y.x.deployer) === 1)],
     // Per IST day (2026-12-03 22:00 IST): the drift check of the estimate itself, not only of "the buying comes".
     ...[...new Set(at3.map((y) => istDay(y.x.t0)))].sort().map((d) => [`${d} (IST)`, at3.filter((y) => istDay(y.x.t0) === d)] as [string, R[]]),
+    ...hourGroups(at3, (y) => y.x.t0),
     ...[3, 4, 5].map((v) => [`dev buy ${v}.00 SOL`, at3.filter((y) => Math.round(y.x.dev) === v)] as [string, R[]])] as [string, R[]][]) log(statRow(name, g));
 
   // Execution facts around real devs' sells (closed, one buy, no co-buyers, no linked buyer).
