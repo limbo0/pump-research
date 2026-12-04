@@ -32,8 +32,10 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
      Measured here (shadow mode, 103 live launches): it fires a median ~0.3 s after the create, its update arrives ~0.2 s after its slot.
    - **Sell:** everything, in one sell, **sent as soon as the trigger is seen** (not earlier: sells landing before the buyers' trades lost), landing within
      ~3 slots (~1.2 s). Each later slot costs a little (k = 1 / 3 / 5 / 8 slots: 95% / 95% / 93% / 92% wins). If the trigger hasn't come by 5 s, sell then.
-   - **Sell straight to Pump** (your own sell in `token-launch`, with a tip), not through a trading tool: real devs' sells through routers paid ~1.4% of
-     the sell beyond Pump's fees, a direct sell ~0 plus the tip. Estimate: +1.6 points per launch, worst case −3.7% instead of −4.8%.
+   - **How to send the sell:** real devs' sells through routers paid ~1.4% of the sell beyond Pump's fees; a direct Pump sell ~0 plus a tip
+     (estimate: +1.6 points per launch, worst case −3.7% instead of −4.8%). But 76 of the 79 real sells that landed within 5 slots of the trigger went
+     through one router; a direct sell's speed is unproven. So sell through the fast router at first, and try a direct sell with a tip where speed
+     doesn't matter (the 5 s no-buyer sell) to measure it.
    - **Expected (estimate, `reports/plan/20261204-1431.md`, risk replay on 435 coins):** for a launch like yours **≈ 84–93% wins** (a wallet's first spec coin
      91.8%; funded < 1 h before and first coin 93.2% (44); wallets new in the later half 83.7%; one-off wallets 87.5%); mean ≈ +27–31% of the dev buy
      (≈ +1.3–1.5 SOL per 5 SOL launch). **Worst launch: −4.8%** (nobody buys: fees + ~1.2% overhead), i.e. ≈ −0.24 SOL on 5 SOL.

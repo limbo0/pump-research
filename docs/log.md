@@ -7,6 +7,8 @@ What each run of the scheduled research agent did, newest first. Short and factu
   to Pump" scenario (`--tip`, default 0.01 SOL, assumed). Facts: create tx 0.9%, sells 1.4% (routers' fee; 3 sample sells fetched over the public RPC).
   Estimate (`reports/plan/20261204-1441.md`): mean +31.3% per SOL (was +29.7%), worst −3.7% (was −4.8%).
 - **owner-needs:** the launch spec rewritten as one current recipe (14:36 IST).
+- **14:43 IST, facts:** fast real sells went through one router (76 of the 79 landing ≤ 5 slots after the trigger; 2 direct sells in all): a direct sell's
+  speed is unproven, so the recommendation is the router first, a direct sell tested on the no-buyer case (FINDINGS, owner-needs).
 
 ## 2026-12-04 14:31 IST (local session)
 - **Built:** risk groups "the wallet's first spec coin" 91.8% (134), "funded < 1 h before" 97.6% (125), both 93.2% (44) (`reports/plan/20261204-1431.md`,

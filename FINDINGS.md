@@ -510,6 +510,12 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Scenario (estimate; the tip is assumed 0.01 SOL, `--tip`):** our sell straight to Pump, k = 3: wins 94.9% (was 94.7%), **mean +31.3% per SOL (was
   +29.7%)**, **worst −3.7% (was −4.8%)**, +0.08 SOL per 5 SOL launch. Launch from Axiom (the buyers come there), sell with your own direct Pump sell
   (`token-launch`) and a tip. Whether a direct sell lands within ~3 slots as reliably is not measured here.
+- **Caveat ({T} IST, facts): the fast sells all went through the fee-taking router.** Real devs' first sells after the trigger, by how they were sent:
+  the most used router 231 (median 8 slots after the trigger, 16% within 3), the second 175 (median 15, none within 3), straight to Pump 2 (5 slots).
+  Of the 79 sells that landed within 5 slots, 76 used the first router. So "~1 s is achievable" is shown only through it; a direct sell's landing speed
+  is unproven. Trade-off (estimate): the router at k = 3 is 94.7% / +29.7%; a direct sell that lands at k = 5 instead would be ~93.8% wins with the
+  higher mean and the smaller worst case. **Recommendation: the first live launches sell through the fast router; test a direct sell with a tip separately
+  (e.g. on the loss case, where speed doesn't matter).**
 
 ### How the deployer wallet got its SOL: topped up just before launching leans better (2026-12-04 14:29 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
 early-buyers looks at each deployer's newest 3 transactions before its buy for an incoming SOL transfer (the sender signed and paid it).
