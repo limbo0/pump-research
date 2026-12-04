@@ -384,14 +384,14 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
   const at5 = replayAll(5, base, RATE90), f5 = at5.filter((y) => y.r.fired).map((y) => y.perSol), n5 = at5.filter((y) => !y.r.fired).map((y) => y.perSol), v3 = at3.map((y) => y.perSol);
   log(); log(`**Bankroll over many launches of ${STAKE.toFixed(2)} SOL each** (estimate; results per SOL resampled, launches independent, 4,000 draws, seeded).`);
   log(`"Stressed": the buying comes only at the lower 90% bound for one-off wallets (${Number.isFinite(pLow) ? pct(pLow) : "–"} of ${oneOff.length}), every sell lands 5 slots late, overhead at its 90th pct rate.`);
-  // Series (2026-12-04): each wallet launches up to 5 times and is retired at its first loss (then a fresh wallet): a fresh wallet's launch is drawn from
+  // Series (2026-12-04): each wallet launches up to 10 times and is retired at its first loss (then a fresh wallet): a fresh wallet's launch is drawn from
   // the wallets' first spec coins, a later one from coins whose wallet's previous spec coin won (both replayed at k = 3).
   const prevAt3 = (y: R) => at3.filter((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0).sort((p, q) => q.x.t0 - p.x.t0)[0];
   const firstV = at3.filter((y) => !prevAt3(y)).map((y) => y.perSol), nextV = at3.filter((y) => prevAt3(y) && prevAt3(y)!.res > 0).map((y) => y.perSol);
   const seriesDraw = (n: number) => { let calls = 0, inWallet = 0; // the state resets every n calls: bankroll() draws n launches per repetition
     return (rnd: () => number) => { if (calls++ % n === 0) inWallet = 0; const pool = inWallet === 0 ? firstV : nextV, v = pool[Math.floor(rnd() * pool.length)];
-      inWallet = v <= 0 || inWallet + 1 >= 5 ? 0 : inWallet + 1; return v; }; };
-  log(`"Series": up to 5 launches per wallet, a fresh wallet after a loss (first launches drawn from wallets' first spec coins, ${firstV.length}; later ones from coins after the wallet's previous one won, ${nextV.length}).`);
+      inWallet = v <= 0 || inWallet + 1 >= 10 ? 0 : inWallet + 1; return v; }; };
+  log(`"Series": up to 10 launches per wallet, a fresh wallet after a loss (first launches drawn from wallets' first spec coins, ${firstV.length}; later ones from coins after the wallet's previous one won, ${nextV.length}).`);
   log(); log("| launches | scenario | ending below the start | median total (SOL) | 5th pct total (SOL) | 95th pct worst drawdown (SOL) |"); log("|---|---|---|---|---|---|");
   for (const n of [10, 20, 50]) {
     const rowsB: [string, ((rnd: () => number) => number) | undefined][] = [
