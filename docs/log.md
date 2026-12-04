@@ -2,6 +2,9 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:58 IST (local session)
+- **Tested, no gain (estimate):** a trigger needing ≥ 2 (or 3) net-buying wallets: 94.5% (94.0%) vs 94.5% for the plain trigger, same in both halves.
+
 ## 2026-12-04 14:57 IST (local session)
 - **Built:** `npm run bots` report gains the spec's own game: bots' return on spec coins, where the dev sold within 3 slots of the trigger vs later, and
   per IST day (`reports/bots/20261204-1457.md`; closed launches: spec +0.4%, our plan −4.7%, later sellers +0.8%; by day −0.5 / −4.9 / +0.8 / +3.6%).

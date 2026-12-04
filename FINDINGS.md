@@ -501,6 +501,12 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### Tested, no gain: a trigger that needs several buyers (2026-12-04 14:58 IST, scratch replay, estimate)
+Fired triggers carried by one net buyer won 85.7% in the replay (18 of 21) vs 98.9% with 2+ (393 of 398), and a top buyer holding ≥ 80% of the net 88.9%
+(27). But replaying "+3 pts **and** ≥ 2 net-buying wallets within 5 s" on all 435 coins gives the same 94.5% (411; earlier half 95.9%, later 93.1%) as
+the plain trigger: the one-buyer losers just move to a later trigger or the 5 s sell with about the same loss. ≥ 3 buyers: 94.0%. The trigger stays.
+Losses at k = 3 are 1.5–5% of the dev buy whether the trigger fired or not.
+
 ### The game: bots lose on launches like ours, but break even on the spec as a whole (2026-12-04 14:53 IST; tracked in `npm run bots` from 14:57 IST, `reports/bots/20261204-1457.md`) facts + estimate
 Settled bot positions (the bot bought and sold everything) on spec coins without a linked buyer: 415 coins, 5,429 positions.
 - **Bots' total return on the spec: +0.7%** (win rate 36%: many small losses, a few large wins). By IST day: 30 Nov −0.1%, 1 Dec −4.9%, 2 Dec +1.2%, 3 Dec +3.5%.
