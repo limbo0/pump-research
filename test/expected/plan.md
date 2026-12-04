@@ -143,6 +143,9 @@ By group, landing 3 slots after the trigger slot (~1.2 s):
 | later half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | later half, wallets not seen in the earlier half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | wallet with one launch of the spec here (one-off) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| the wallet's first spec coin in our data | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| deployer wallet funded < 1 h before the create | 0 | – | – | – | – | – | – | – |
+| … and its first spec coin in our data | 0 | – | – | – | – | – | – | – |
 | 2026-11-29 (IST) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | hour 08–12 IST | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | 2026-11-29 (latest day), its hour bands only | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |

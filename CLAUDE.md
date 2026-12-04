@@ -63,6 +63,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 - 2026-12-04 14:24 IST: `npm run plan` adds "One wallet, many launches" (`reports/plan/20261204-1424.md`, facts): no penalty for dumping fast (after a coin whose
   dev sold within ~2 s, the next drew buying 57 of 57); a wallet's coins go as its previous one did (99.0% after buying, 40% after none, 10). 12-03's dip is new
   wallets (79%), not repeat ones (98%). Rule: a fresh wallet per series; retire it after its first coin without buying.
+- 2026-12-04 14:31 IST: plan rows by the deployer's funding: funded < 1 h before the create 99.2% buying (125) vs 97.0%; risk (k = 3) for a wallet's first
+  spec coin 91.8%, funded and first 93.2% (44) → ours ≈ 84–93% (estimate, `reports/plan/20261204-1431.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 

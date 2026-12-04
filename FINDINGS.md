@@ -511,6 +511,9 @@ early-buyers looks at each deployer's newest 3 transactions before its buy for a
 - One funder topped up 15 of these deployer wallets (24 coins, all drew the buying): a shared funding source, not a link to the buyers.
 - **For our launch (a fresh wallet funded right before it):** closest to the "funded < 1 h before" row. It costs nothing, so fund the launch wallet just
   before launching. Not proof of cause: wallets funded per launch may simply be launch-dedicated wallets of better launchers.
+- **Risk replay by these groups (14:31 IST, `reports/plan/20261204-1431.md`, estimate, k = 3):** the wallet's first spec coin in our data 91.8% (134),
+  funded < 1 h before 97.6% (125), both 93.2% (44; mean +30.7% per SOL); vs later-half new wallets 83.7% (86), one-off 87.5% (56).
+  So **ours ≈ 84–93%** depending on the comparison group (estimate); the worst launch stays −4.8%.
 
 ### One wallet, many launches: the buyers don't learn; a wallet's coins go as its first did (2026-12-04 14:24 IST, `npm run plan` → "One wallet, many launches", `reports/plan/20261204-1424.md`) `early` facts
 Each wallet's spec coins in create order (435 coins without a linked buyer, 139 wallets):
