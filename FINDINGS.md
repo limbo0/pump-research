@@ -552,6 +552,10 @@ Settled bot positions (the bot bought and sold everything) on spec coins without
   the bots' return on the spec would reach 0 at roughly 19%. Below that, buying round Axiom launches still pays them on average, and they can't tell a
   fast dumper apart beforehand (no reputation effect: "One wallet, many launches"). So a few launches of ours don't threaten the edge; the plan
   spreading widely would. The drift check and the bots' return by day are the signals to watch.
+- **The buying isn't concentrated (15:09 IST, facts, 419 fired spec coins):** 542 wallets bought up to the trigger; the largest supplied 3.0% of that SOL,
+  the top 10 16.2%, the top 50 43.1%; no wallet was in even 20% of the fired coins; grouped by last funder the top 5 hold 11.1%. Removing the top 1 / 5 /
+  10 wallets altogether, the trigger still fires on 96.3% / 96.1% / 93.8% (from 96.3%). No single bot or operator carries the edge; it would take
+  a broad change in how bots treat these launches.
 
 ### The sell's overhead is a router fee, not the price of speed: sell straight to Pump (2026-12-04 14:41 IST, `npm run plan` → Risk, `reports/plan/20261204-1441.md`) facts + estimate
 - **Where the ~1.2% overhead is paid (facts, 91 clean closed spec launches' transactions):** the create + buy tx 0.9% of its SOL (create rent included),
