@@ -22,6 +22,8 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    (see "When" below).
 
    **The spec (current 2026-12-04 14:36 IST; history in FINDINGS.md):**
+   - **Series (2026-12-04, estimate):** up to 5 launches per wallet, retired at its first loss: 2nd launch after a win 95.8% (71), 3rd–5th after all wins
+     99.0% (97), so ≈ 97% of launches won over a series vs ≈ 92% for one launch (in-sample; see FINDINGS "A series from one wallet").
    - **Wallet:** a fresh wallet, funded with the launch SOL within the hour before launching (deployers funded < 1 h before drew the buying on 99.2% of 125
      coins vs 97.0%; per wallet a lean, 97.7% vs 93.3% of first coins). Keep it for the next launch while its coins draw the buying; **retire it after its
      first coin that draws none** (a wallet's next coin drew the buying 99.0% after one that did, 40% after one that didn't, 10).

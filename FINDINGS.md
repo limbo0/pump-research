@@ -501,6 +501,21 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### A series from one wallet: ≈ 97% of launches won if the wallet is retired after its first loss (2026-12-04 15:04 IST, `npm run plan` → Risk groups, `reports/plan/20261204-1504.md`) estimate built from facts
+The risk replay (k = 3) by a wallet's place in its own series, conditioned the way our policy would be (keep the wallet only while it wins here):
+
+| launch | wins | mean per SOL |
+|---|---|---|
+| the wallet's 1st spec coin in our data | 91.8% (123 of 134) | +27.0% |
+| its 2nd, after the 1st won | **95.8% (68 of 71)** | +35.3% |
+| its 3rd–5th, after every earlier one won | **99.0% (96 of 97)** | +35.0% |
+| any coin after the previous one won / lost | 98.3% (288) / 46.2% (13) | +32.0% / +7.0% |
+
+- **Policy: one wallet launches up to 5 times, retired at its first loss, then a fresh wallet.** Expected per wallet: 4.53 launches, 4.38 wins →
+  **≈ 96.8% of launches won** (estimate, from the rows above). A loss stays capped at ~5%.
+- **Caveats:** in-sample; the real deployers chose to continue (maybe because they saw strong buying, not only a win), which our policy can't copy
+  exactly; their wallets are repeat launchers. The forward rows (after the spec was fixed) only hold 10 first coins (7 won) so far.
+
 ### Forward test: coins created after the spec was fixed (2026-12-04 15:01 IST, `npm run plan` rows "forward test", `reports/plan/20261204-1501.md`) facts + estimate
 The spec (Axiom, round 2–5 SOL, +3 pts within 5 s, else sell at 5 s) was fixed at 2026-12-02 22:12 IST; coins created after it are out of sample for
 every choice in it. So far 75 coins (all on 2026-12-03):

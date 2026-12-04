@@ -352,6 +352,12 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
     ["the wallet's first spec coin in our data", at3.filter((y) => !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
     ["deployer wallet funded < 1 h before the create", at3.filter((y) => y.x.c.deployerFunding && fundedSoon(y.x))],
     ["… and its first spec coin in our data", at3.filter((y) => y.x.c.deployerFunding && fundedSoon(y.x) && !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
+    // A series from one wallet (2026-12-04): the next coin after the wallet's previous spec coin won / lost in this replay (retire a wallet after a loss?).
+    ...(() => { const prevOf = (y: R) => at3.filter((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0).sort((p, q) => q.x.t0 - p.x.t0)[0];
+      const w = at3.filter((y) => prevOf(y)); return [["the wallet's previous spec coin won here", w.filter((y) => prevOf(y)!.res > 0)],
+        ["the wallet's previous spec coin lost here", w.filter((y) => prevOf(y)!.res <= 0)],
+        ["the wallet's 2nd spec coin, its 1st won here (a series of ours)", w.filter((y) => !prevOf(prevOf(y)!) && prevOf(y)!.res > 0)],
+        ["the wallet's 3rd–5th, all earlier ones won here", w.filter((y) => { let n = 0, z: R | undefined = prevOf(y); for (; z; z = prevOf(z)) { if (z.res <= 0) return false; n++; } return n >= 2 && n <= 4; })]] as [string, R[]][]; })(),
     // Per IST day (2026-12-03 22:00 IST): the drift check of the estimate itself, not only of "the buying comes".
     ...[...new Set(at3.map((y) => istDay(y.x.t0)))].sort().map((d) => [`${d} (IST)`, at3.filter((y) => istDay(y.x.t0) === d)] as [string, R[]]),
     ...hourGroups(at3, (y) => y.x.t0),

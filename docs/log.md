@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 15:04 IST (local session)
+- **Built:** risk rows for a series from one wallet (`reports/plan/20261204-1504.md`, estimate): 2nd coin after the 1st won 95.8% (71), 3rd–5th after all won 99.0% (97),
+  after a loss 46.2% (13) → a 5-launch series retired at its first loss ≈ 96.8% of launches won (in-sample; deployers' own choice to continue is a caveat).
+
 ## 2026-12-04 15:01 IST (local session)
 - **Built:** forward-test rows in `npm run plan` (coins after the spec was fixed, 2026-12-02 22:12 IST): 75 coins, buying 92.0%, sellers 46 of 46, risk
   k = 3 90.7%, wallets' first coins 7 of 10 (`reports/plan/20261204-1501.md`). Plus 15:00 IST: metadata lean (ticker ≤ 8 characters).
