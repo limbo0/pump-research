@@ -37,6 +37,9 @@ const { values: a, positionals } = parseArgs({ allowPositionals: true, options: 
   ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, tool: { type: "string", default: "Axiom (j7m.io)" },
   pts: { type: "string", default: "3" }, sec: { type: "string", default: "5" }, stake: { type: "string", default: "5" }, tip: { type: "string", default: "0.01" }, "no-report": { type: "boolean", default: false } } });
 const PTS = Number(a.pts) / 100, SEC = Number(a.sec), TOOL = a.tool!;
+// The forward test (2026-12-04): the spec (Axiom, round 2–5 SOL, +3 pts within 5 s, sell at 5 s otherwise) was fixed at 2026-12-02 22:12 IST
+// (`reports/plan/20261202-2212.md`); coins created after it are out of sample for every choice in it.
+const SPEC_FIXED = Date.UTC(2026, 11, 2, 16, 42) / 1000, FIXED_LABEL = "created after the spec was fixed (2026-12-02 22:12 IST): forward test";
 const walk = (p: string): string[] => !existsSync(p) ? [] : statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => walk(join(p, f))) : /\.json(\.gz)?$/.test(p) ? [p] : [];
 
 const early = new Map<string, EarlyCoin>();
@@ -99,7 +102,8 @@ const sorted = [...rows].sort((x, y) => x.t0 - y.t0), mid = sorted.length ? sort
 line("earlier half (by create time)", rows.filter((x) => x.t0 < mid)); line("later half", rows.filter((x) => x.t0 >= mid));
 // Deployers not seen in the earlier half (2026-12-03): a wallet that repeats the spec could carry its own luck from one half to the other.
 { const seen = new Set(rows.filter((x) => x.t0 < mid).map((x) => x.deployer));
-  line("later half, wallets not seen in the earlier half", rows.filter((x) => x.t0 >= mid && !seen.has(x.deployer))); }
+  line("later half, wallets not seen in the earlier half", rows.filter((x) => x.t0 >= mid && !seen.has(x.deployer)));
+  line(FIXED_LABEL, rows.filter((x) => x.t0 >= SPEC_FIXED)); }
 for (const d of [...new Set(rows.map((x) => istDay(x.t0)))].sort()) line(`${d} (IST)`, rows.filter((x) => istDay(x.t0) === d));
 for (const [name, g] of hourGroups(rows, (x) => x.t0)) line(name, g);
 for (const v of [...new Set(rows.map((x) => Math.round(x.dev)))].sort()) line(`dev buy ${v}.00 SOL`, rows.filter((x) => Math.round(x.dev) === v));
@@ -342,6 +346,8 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
     ["… in a later slot", at3.filter((y) => y.r.fired && !slot0(y))], [`it didn't (sold at ${SEC} s)`, at3.filter((y) => !y.r.fired)],
     ["earlier half (by create time)", at3.filter((y) => y.x.t0 < mid3)], ["later half", at3.filter((y) => y.x.t0 >= mid3)],
     ["later half, wallets not seen in the earlier half", at3.filter((y) => y.x.t0 >= mid3 && !at3.some((z) => z.x.t0 < mid3 && z.x.deployer === y.x.deployer))],
+    [FIXED_LABEL, at3.filter((y) => y.x.t0 >= SPEC_FIXED)],
+    ["… and the wallet's first spec coin in our data", at3.filter((y) => y.x.t0 >= SPEC_FIXED && !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
     ["wallet with one launch of the spec here (one-off)", at3.filter((y) => nPer3.get(y.x.deployer) === 1)],
     ["the wallet's first spec coin in our data", at3.filter((y) => !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
     ["deployer wallet funded < 1 h before the create", at3.filter((y) => y.x.c.deployerFunding && fundedSoon(y.x))],

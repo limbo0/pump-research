@@ -501,6 +501,14 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### Forward test: coins created after the spec was fixed (2026-12-04 15:01 IST, `npm run plan` rows "forward test", `reports/plan/20261204-1501.md`) facts + estimate
+The spec (Axiom, round 2–5 SOL, +3 pts within 5 s, else sell at 5 s) was fixed at 2026-12-02 22:12 IST; coins created after it are out of sample for
+every choice in it. So far 75 coins (all on 2026-12-03):
+- **The buying came 92.0% (69 of 75); devs who sold into it won 46 of 46** (facts). **Risk replay, k = 3: 90.7% wins (68 of 75), mean +30.2% per SOL,
+  worst −4.8%** (estimate). In-sample it was 94–95%: the forward number is lower, within the drift seen on 3 Dec (new wallets).
+- **The wallet's first spec coin: 7 of 10 (70%)** (estimate; too few to read much into, but it is the row closest to ours). The forward rows grow with
+  every run: they are the number to quote once they hold ~100 coins.
+
 ### Tested, no gain: a trigger that needs several buyers (2026-12-04 14:58 IST, scratch replay, estimate)
 Fired triggers carried by one net buyer won 85.7% in the replay (18 of 21) vs 98.9% with 2+ (393 of 398), and a top buyer holding ≥ 80% of the net 88.9%
 (27). But replaying "+3 pts **and** ≥ 2 net-buying wallets within 5 s" on all 435 coins gives the same 94.5% (411; earlier half 95.9%, later 93.1%) as

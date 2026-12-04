@@ -41,6 +41,8 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Expected (estimate, `reports/plan/20261204-1431.md`, risk replay on 435 coins):** for a launch like yours **≈ 84–93% wins** (a wallet's first spec coin
      91.8%; funded < 1 h before and first coin 93.2% (44); wallets new in the later half 83.7%; one-off wallets 87.5%); mean ≈ +27–31% of the dev buy
      (≈ +1.3–1.5 SOL per 5 SOL launch). **Worst launch: −4.8%** (nobody buys: fees + ~1.2% overhead), i.e. ≈ −0.24 SOL on 5 SOL.
+   - **Forward test (2026-12-04, coins after the spec was fixed, `reports/plan/20261204-1501.md`):** 90.7% wins of 75 (estimate), 7 of 10 on wallets' first
+     coins: lower than in-sample, all from 2026-12-03 so far. The number to watch as it grows.
    - **Still assumed:** the send-to-land time (this repo never sends: 11% of real devs land within 3 slots of the trigger, so it's achievable, not
      measured for you), and that your launch draws the same buyers as the sample.
 

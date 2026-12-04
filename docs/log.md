@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 15:01 IST (local session)
+- **Built:** forward-test rows in `npm run plan` (coins after the spec was fixed, 2026-12-02 22:12 IST): 75 coins, buying 92.0%, sellers 46 of 46, risk
+  k = 3 90.7%, wallets' first coins 7 of 10 (`reports/plan/20261204-1501.md`). Plus 15:00 IST: metadata lean (ticker ≤ 8 characters).
+
 ## 2026-12-04 14:58 IST (local session)
 - **Metadata (14:59 IST, facts):** tickers of 9+ characters 86.1% (36) vs 95.8–98.3%, both halves: a free lean (ticker ≤ 8). Link kind, website: no difference.
 - **No market-heat rule (facts):** other wallets' recent misses don't predict the next launch (16 of 16 drew buying after one); busy vs quiet hours 96–100%.

@@ -9,6 +9,7 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | earlier half (by create time) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | later half | – | – | – | – |
 | later half, wallets not seen in the earlier half | – | – | – | – |
+| created after the spec was fixed (2026-12-02 22:12 IST): forward test | – | – | – | – |
 | 2026-11-29 (IST) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | hour 08–12 IST | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | 2026-11-29 (latest day), its hour bands only | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
@@ -147,6 +148,8 @@ By group, landing 3 slots after the trigger slot (~1.2 s):
 | earlier half (by create time) | 0 | – | – | – | – | – | – | – |
 | later half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | later half, wallets not seen in the earlier half | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| created after the spec was fixed (2026-12-02 22:12 IST): forward test | 0 | – | – | – | – | – | – | – |
+| … and the wallet's first spec coin in our data | 0 | – | – | – | – | – | – | – |
 | wallet with one launch of the spec here (one-off) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | the wallet's first spec coin in our data | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | deployer wallet funded < 1 h before the create | 0 | – | – | – | – | – | – | – |
