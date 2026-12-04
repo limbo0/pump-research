@@ -176,7 +176,10 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     log("hadn't changed (binomial at the earlier days' rate). Below 0.05 = watch; the split says whether it is the wallets launching that day or everyone."); log();
     log("| coins | latest day | earlier days | chance | |"); log("|---|---|---|---|---|");
     chk("all", L, before); chk("wallets seen on earlier days", L.filter((x) => seen.has(x.deployer)), before.filter((x) => seen.has(x.deployer)));
-    chk("wallets new that day (each one's coins)", L.filter((x) => !seen.has(x.deployer)), before.filter((x) => !before.some((z) => z.deployer === x.deployer && z.t0 < x.t0))); } }
+    const newL = L.filter((x) => !seen.has(x.deployer)), firstsBefore = before.filter((x) => !before.some((z) => z.deployer === x.deployer && z.t0 < x.t0));
+    chk("wallets new that day (each one's coins)", newL, firstsBefore);
+    // 2026-12-04: one spam wallet (17 dead coins in an hour) made this row "low" alone; one coin per wallet shows whether it's the market or one wallet.
+    chk("wallets new that day (each one's first coin only)", newL.filter((x) => !newL.some((z) => z.deployer === x.deployer && z.t0 < x.t0)), firstsBefore); } }
 
 // One wallet, many launches (2026-12-04): does the buying fade for a wallet that keeps launching and selling fast (do the buyers learn), and does a
 // wallet's previous coin tell how its next one goes? Each wallet's spec coins in create order; scored on coins without a linked buyer. Facts.

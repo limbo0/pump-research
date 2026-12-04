@@ -42,7 +42,7 @@ Read both reports (`reports/<type>/<new>.md` and the previous one in the same fo
    (HTTPS only, ~3 min, cached) refreshes the socials if you need them.
 4d. **The plan report** (`reports/plan/<ts>.md`, refresh writes it): the current launch spec scored on facts. Its later-half and per-day rows are the
    drift check of the whole strategy: if "the buying comes" or "devs who did it: won" drops on a new day, say so first in FINDINGS and owner-needs.
-   Start with its **"Drift check"** table (latest IST day vs earlier days, binomial chance): "low: watch" on "wallets new that day" matters most, since
+   Start with its **"Drift check"** table (latest IST day vs earlier days, binomial chance): "low: watch" on "wallets new that day" matters most (check the "first coin only" row: if only "each one's coins" is low, it is likely one wallet launching many dead coins, as on 2026-12-04), since
    our launch is a new wallet; "low" only there while "wallets seen on earlier days" is ok means the dip is the wallets launching, not the market.
    A "low" on two days in a row on the new-wallet row → set the owner-needs default to "wait" with the numbers.
    Then the "forward test" rows (coins created after the spec was fixed): quote them first once they hold ~100 coins; they are out of sample by construction.
