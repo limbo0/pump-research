@@ -501,6 +501,16 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **Simulation (like for like 2–5 SOL):** all 10 runs `mkt-all-at +2pt` 89.3% (2,033 coins), out of sample 91.0%; the 4 fast-sampled runs (790 coins,
   0.02 SOL launch cost) 92.5% (91–94%), out of sample 91.9%.
 
+### The game: bots lose on launches like ours, but break even on the spec as a whole (2026-12-04 14:53 IST, scratch analysis of `bots/bots.json`) facts + estimate
+Settled bot positions (the bot bought and sold everything) on spec coins without a linked buyer: 415 coins, 5,429 positions.
+- **Bots' total return on the spec: +0.7%** (win rate 36%: many small losses, a few large wins). By IST day: 30 Nov −0.1%, 1 Dec −4.9%, 2 Dec +1.2%, 3 Dec +3.5%.
+- **Where the dev sold within 3 slots of the trigger (our plan): bots −4.7%** (345 positions); dev's first sell 6–12 slots after the create −1.4%,
+  13–25 slots +3.3%, later +1.8%. Our plan is the bots' worst case, as expected: we sell into them before they sell.
+- **How much of it the bots can absorb (estimate, a mix calculation):** fast dumps hold ~6% of the bots' positions now; at −4.7% there vs ~+1.1% elsewhere,
+  the bots' return on the spec would reach 0 at roughly 19%. Below that, buying round Axiom launches still pays them on average, and they can't tell a
+  fast dumper apart beforehand (no reputation effect: "One wallet, many launches"). So a few launches of ours don't threaten the edge; the plan
+  spreading widely would. The drift check and the bots' return by day are the signals to watch.
+
 ### The sell's overhead is a router fee, not the price of speed: sell straight to Pump (2026-12-04 14:41 IST, `npm run plan` → Risk, `reports/plan/20261204-1441.md`) facts + estimate
 - **Where the ~1.2% overhead is paid (facts, 91 clean closed spec launches' transactions):** the create + buy tx 0.9% of its SOL (create rent included),
   each sell **1.4%** of its SOL (396 sells; only 5 sent straight to Pump, the rest through router programs). Over all spec dev txs (scratch, 5,809 sells):

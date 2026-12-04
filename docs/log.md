@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-04 14:53 IST (local session)
+- **Game (facts, bots.json):** bots' total return on spec coins +0.7% (5,429 positions), −4.7% where the dev sold within 3 slots of the trigger (our plan),
+  by day −0.1 / −4.9 / +1.2 / +3.5%. Estimate: they'd break even on the spec at ~19% fast dumps (now ~6%): a few launches of ours are absorbed.
+
 ## 2026-12-04 14:52 IST (local session)
 - **Facts:** the fastest real sells (≤ 3 slots after the trigger, 37, all through one router) paid the same tx fee (≈ 0.0001 SOL priority) and router
   fee + tips (~1.3–1.4%) as slow ones: speed = when the sell is sent, not fees (FINDINGS, owner-needs).
