@@ -184,7 +184,7 @@ log(); log(`Deployer wallet rows (facts): ${hist.length} coins with the deployer
   const groups = [...dep.values()], mean = (v: number[]) => v.reduce((s, y) => s + y, 0) / v.length;
   const R = groups.filter((g) => g.some((x) => x.noLinked)).map((g) => mean(g.filter((x) => x.noLinked).map((x) => +x.reach)));
   const F = groups.filter((g) => g.some((x) => x.followed)).map((g) => mean(g.filter((x) => x.followed).map((x) => +x.win)));
-  let seed = 1; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648; const ests: number[] = [];
+  let seed = 1; const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 2147483648; const ests: number[] = []; // exact mod 2^31 (2026-12-05 review)
   for (let b = 0; b < 2000 && groups.length; b++) { let rr = 0, rn = 0, ww = 0, wn = 0;
     for (let i = 0; i < groups.length; i++) for (const x of groups[Math.floor(rnd() * groups.length)]) { if (x.noLinked) { rr += +x.reach; rn++; } if (x.followed) { ww += +x.win; wn++; } }
     if (rn && wn) ests.push((rr / rn) * (ww / wn)); }

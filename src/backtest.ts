@@ -248,7 +248,8 @@ for (const id of ["sell-immediately", "hold-to-end", "all-at 20%", "all-at 50%",
   const cols = [top, ...(spec && spec !== top ? [spec] : [])];
   const idx = new Map(items.map((it, i) => [it, i]));
   const firstAt = new Map<string, number>();
-  for (const c of allTypes) { const w = c.deployer ?? c.creator; firstAt.set(w, Math.min(firstAt.get(w) ?? Infinity, c.t0)); }
+  // Every loaded copy, before the lag and window filters (2026-12-05 review: a filtered-out earlier coin made the wallet's next one look like its first).
+  for (const cs of copies.values()) for (const { coin: c } of cs) { const w = c.deployer ?? c.creator; firstAt.set(w, Math.min(firstAt.get(w) ?? Infinity, c.t0)); }
   const isFirst = (it: Item) => (firstAt.get(it.coin.deployer ?? it.coin.creator) ?? it.coin.t0) >= it.coin.t0;
   const cell = (r: Row, g: Item[]) => { if (!g.length) return "–"; const v = g.map((it) => r.vals[idx.get(it)!]), p = pWin(v); return `${pc(p)} (${v.filter((x) => x > DEV_BUY).length} of ${v.length}; ${wilson(p, v.length)})`; };
   const days = [...new Set(items.map((it) => istDay(it.coin.t0)))].sort();

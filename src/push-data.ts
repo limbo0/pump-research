@@ -151,7 +151,8 @@ function pushRuns() { // returns instead of exiting, so the worktree above is al
     const dest = join(wt, "usage/history.json");
     const onBranch: { at: string }[] = existsSync(dest) ? JSON.parse(readFileSync(dest, "utf8")) : [];
     const merged = [...new Map([...onBranch, ...usageHist].map((x) => [x.at, x])).values()].sort((x, y) => (x.at < y.at ? -1 : 1)).slice(-2000);
-    if (merged.length !== onBranch.length) {
+    // Compare the newest snapshot, not the count (2026-12-05 review: at the 2,000 cap the counts match and new snapshots were never pushed).
+    if (merged.length !== onBranch.length || merged[merged.length - 1]?.at !== onBranch[onBranch.length - 1]?.at) {
       console.log(`update    data/usage/history.json → usage/history.json (${merged.length} snapshots)`);
       changed.push("usage/history.json");
       if (!a["dry-run"]) { mkdirSync(join(wt, "usage"), { recursive: true }); writeFileSync(dest, JSON.stringify(merged, null, 1)); }

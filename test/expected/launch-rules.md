@@ -1,6 +1,6 @@
 
-**28 closed plain SOL launches without co-buyers in the create tx** (win or loss, from 2 ledger file(s)), all wins: 53.6%.
-Earlier half (choose): 14 launches created before 2026-11-29 11:29 IST, win rate 50.0%. Later half (score): 14, win rate 57.1%.
+**28 closed plain SOL launches without co-buyers in the create tx** (win or loss, from 2 ledger file(s)), all wins: 50.0%.
+Earlier half (choose): 14 launches created before 2026-11-29 11:29 IST, win rate 42.9%. Later half (score): 14, win rate 57.1%.
 
 A rule = one or two choices a launcher makes **before** launching (dev buy size, a round amount, launching again within
 an hour, a ticker other coins used in the last hour, hour, name). Each launch's outcome is what its real dev got, with that dev's own selling: a rule says
@@ -45,19 +45,19 @@ and even it is one draw (a rule that holds on several later batches counts more)
 | dev buy 2.5–3 SOL | 3 | 100.0% (53%–100%) | 0.0% (0) | 100.0% (3) | +0.626 |
 | dev buy 4–5 SOL | 4 | 100.0% (60%–100%) | 100.0% (4) | 0.0% (0) | +0.379 |
 | round dev buy (x.00 SOL) | 6 | 83.3% (50%–96%) | 100.0% (2) | 75.0% (4) | +0.748 |
-| dev buy not a round amount | 22 | 45.5% (29%–62%) | 41.7% (12) | 50.0% (10) | +0.339 |
-| hour (IST): 08–12 IST | 25 | 56.0% (40%–71%) | 50.0% (14) | 63.6% (11) | +0.568 |
-| hour (IST): 20–24 IST | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.010 |
-| theme: animal | 4 | 50.0% (18%–82%) | 33.3% (3) | 100.0% (1) | +0.613 |
+| dev buy not a round amount | 22 | 40.9% (26%–58%) | 33.3% (12) | 50.0% (10) | +0.338 |
+| hour (IST): 08–12 IST | 25 | 52.0% (36%–67%) | 42.9% (14) | 63.6% (11) | +0.568 |
+| hour (IST): 20–24 IST | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.011 |
+| theme: animal | 4 | 25.0% (6%–64%) | 0.0% (3) | 100.0% (1) | +0.611 |
 | theme: crypto/money | 5 | 100.0% (65%–100%) | 100.0% (3) | 100.0% (2) | +0.819 |
 | theme: no keyword | 17 | 41.2% (24%–61%) | 37.5% (8) | 44.4% (9) | +0.278 |
-| script: Latin | 28 | 53.6% (38%–68%) | 50.0% (14) | 57.1% (14) | +0.519 |
-| spam/test name: no | 28 | 53.6% (38%–68%) | 50.0% (14) | 57.1% (14) | +0.519 |
+| script: Latin | 28 | 50.0% (35%–65%) | 42.9% (14) | 57.1% (14) | +0.519 |
+| spam/test name: no | 28 | 50.0% (35%–65%) | 42.9% (14) | 57.1% (14) | +0.519 |
 | ticker from the name: no | 6 | 16.7% (4%–50%) | 0.0% (4) | 50.0% (2) | +0.035 |
-| ticker from the name: yes | 22 | 63.6% (46%–78%) | 70.0% (10) | 58.3% (12) | +0.582 |
-| known memecoin ticker: no | 28 | 53.6% (38%–68%) | 50.0% (14) | 57.1% (14) | +0.519 |
-| metadata URI: has URI | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.010 |
-| launch tool: pump.fun site (ipfs.io) | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.010 |
+| ticker from the name: yes | 22 | 59.1% (42%–74%) | 60.0% (10) | 58.3% (12) | +0.582 |
+| known memecoin ticker: no | 28 | 50.0% (35%–65%) | 42.9% (14) | 57.1% (14) | +0.519 |
+| metadata URI: has URI | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.011 |
+| launch tool: pump.fun site (ipfs.io) | 3 | 33.3% (8%–75%) | 0.0% (0) | 33.3% (3) | -0.011 |
 
 ## Bundles, left out above (dev wallet only)
 

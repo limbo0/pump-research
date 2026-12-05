@@ -44,6 +44,7 @@ for (const { file, rf } of runs) {
     gapMin > 1 ? `${gapMin.toFixed(0)} min without websocket` : "",
     r.wsReconnects > 3 ? "many reconnects" : "",
     rf.coins.length === 0 ? "no coins" : "",
+    r.budgetOutAt !== undefined ? `polls out of budget after ${((r.budgetOutAt - r.startedAt) / 3600).toFixed(1)} h` : "",
   ].filter(Boolean);
   if (flags.length) problems++;
   console.log(`| ${file} | ${iso(r.startedAt)} | ${hours.toFixed(1)} | ${r.rpcHost} | ${r.wsGaps.length} / ${r.wsReconnects} | ${r.counts.creates} | ${r.counts.tracked} | ${rf.coins.filter((c) => c.completeAt !== null).length} | ${flags.join("; ") || "ok"} |`);

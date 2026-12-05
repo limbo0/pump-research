@@ -534,6 +534,19 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### Shadow session 9 and code-review fixes (2026-12-05 22:41 IST, `reports/shadow/20261205-2240.md`, `reports/plan/20261205-2241.md`) `early` facts
+- **Session 9 (20:10–22:10 IST, live, public RPC):** 19 spec launches (9.5 an hour, a normal evening); the facts' buying came on **19 of 19**; the live
+  trigger fired on 18 (one live miss, no false fire; all sessions 206 of 216 agree). 5 Dec evening (sessions 8 + 9) 27 of 28 vs the night's 44 of 59:
+  the 5 Dec dip was the night only. 5 Dec now 81.6% (87).
+- Our launch as we'd run it (every rule, first coin, straight to Pump, creator fees claimed; estimate): 92.0% (150), mean +28.1% per SOL; forward test
+  82.9% (41), mean +19.5%.
+- **Code review (5 fixes, 1 older bug, 2 minor):** the ledger counted a create tx without a dev buy as a "sweep" (rent only), dropping the create cost:
+  20 of 39,678 closed launches move from win to loss (plain SOL 36.8% → 36.7%; 2–5 SOL and the spec unchanged: their devs buy in the create tx;
+  `reports/deployers/20261205-2240.md`). Also fixed: the collector's credit budget kept back its own 20% reserve (0 polls on a plan > 80% used) and
+  never flagged a run whose endpoints all ran out of budget (now `budgetOutAt`, flagged by `refresh`); `recover-cost` re-ordered pending sells with a
+  fill delay ≥ 2 polls; usage snapshots stopped reaching `data` at 2,000; `fetch-data` overwrote local usage snapshots; the backtest's "first coin"
+  split missed filtered-out earlier coins; the bankroll / interval random generator lost precision (now exact 32-bit).
+
 ### Market gate on every collected coin: a dip detector, it splits 5 Dec and almost never closes otherwise (2026-12-05 22:40 IST, `reports/backtest/20261205-2223-real.md`, `-2225-real.md`, `-2225-real-axiom-round.md`) simulation
 The facts' market gate (`npm run plan`: the buying came on ≥ 80% of the hour's earlier spec launches) rested on 36 closed-gate coins, 35 of them 5 Dec.
 The backtest now scores the same idea on every coin the collector followed (like for like, 2–5 SOL): before each create, the share of the hour's earlier

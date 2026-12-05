@@ -14,7 +14,7 @@ import { PUMP_SDK } from "@pump-fun/pump-sdk";
 import { parseArgs } from "node:util";
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { LogsStream, fetchPumpParams, mapLimit, poolSummary, publicOnly, rpc, rpcCalls, rpcHosts, rpcUrls, sdkInfo, sleep, wsUrls } from "./rpc";
+import { LogsStream, fetchPumpParams, mapLimit, poolExhausted, poolSummary, publicOnly, rpc, rpcCalls, rpcHosts, rpcUrls, sdkInfo, sleep, wsUrls } from "./rpc";
 import { ataOf } from "./pda";
 import type { CoinRecord, RunFile } from "./types";
 import { istClock } from "./time";
@@ -37,7 +37,7 @@ const OUT = a.out ?? `data/${new Date(startedAt * 1000).toISOString().slice(0, 1
 const now = () => Date.now() / 1000;
 
 async function main() {
-  if (!a["no-budget"] && !publicOnly()) await applyBudgets("collect"); // Helius credits / Alchemy CU: keep the collector inside its share
+  if (!a["no-budget"] && !publicOnly()) await applyBudgets("collect", { reserve: 0 }); // the 20% reserve the bulk jobs keep is the collector's (2026-12-05 review); Helius credits / Alchemy CU: keep the collector inside its share
   const { g, fc } = await fetchPumpParams();
   const R0 = Number(g.initialRealTokenReserves.toString());
 
@@ -123,7 +123,9 @@ async function main() {
           if (prog > x.peak) { x.peak = prog; x.peakAt = rel; }
           if (bc.complete && x.completeAt === null) { x.completeAt = rel; x.done = true; }
         });
-      } catch (e) { console.error(`poll error: ${(e as Error).message}`); }
+      } catch (e) { console.error(`poll error: ${(e as Error).message}`);
+        // 2026-12-05 review: once every endpoint is over budget, polls fail and coins keep only their t=0 sample; record it so the health check flags the run.
+        if (file.run.budgetOutAt === undefined && poolExhausted("getMultipleAccounts")) { file.run.budgetOutAt = Math.round(now()); console.error("every endpoint is over its budget: polls stop; the run is flagged"); } }
     });
   };
   let finished = false; const lanePolls = { fast: 0, plain: 0 };

@@ -36,7 +36,9 @@ export function replay(coin: CoinRecord, strat: Strategy, curve: Curve, bag0: nu
     peak = Math.max(peak, progress); peakMarket = Math.max(peakMarket, market);
     const prog = progress, free = held - ordered;
     const s: TickState = {
-      t, progress: prog, market, peak, peakMarket, mcap: curve.mcapSol(prog), bag0, held: free, entrySol, soldSol: sol, sells, curve,
+      // soldSol counts the pending orders at this poll's price (2026-12-05 review: with a fill delay of 2+ polls, recover-cost re-ordered the same
+      // sell each poll while the first was pending, and sold about twice what it meant to).
+      t, progress: prog, market, peak, peakMarket, mcap: curve.mcapSol(prog), bag0, held: free, entrySol, soldSol: sol + (ordered > 0 ? curve.devSellSol(prog, ordered) : 0), sells, curve,
       quote: (tokens) => curve.devSellSol(prog, Math.min(tokens, free)),
     };
     const want = Math.max(0, Math.min(free, strat.target(s)));

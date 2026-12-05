@@ -15,6 +15,12 @@ What each run of the scheduled research agent did, newest first. Short and factu
   Reports `reports/backtest/20261205-2223-real.md`, `-2225-real.md`, `-2225-real-axiom-round.md`.
 - **Next:** a gate column in `npm run shadow` (live, per spec launch); the Sat 23:00 IST collect's day rows (does 6 Dec dip, and does the gate split it).
 
+## 2026-12-05 22:41 IST (local session)
+- Shadow session 9 (20:10–22:10 IST): 19 spec launches, buying came on 19 of 19 (facts), live trigger 18. 5 Dec evening 27 of 28 vs night 44 of 59.
+- Code-review fixes: ledger create tx without a dev buy no longer a "sweep" (20 of 39,678 launches win → loss; spec unchanged); collector budget
+  reserve 0 + `budgetOutAt` flag; engine pending sells in `soldSol`; usage snapshot push / fetch merge; backtest first-coin split; exact LCG.
+  `reports/deployers/20261205-2240.md`, `reports/plan/20261205-2241.md`, `reports/shadow/20261205-2240.md`.
+
 ## 2026-12-05 21:38 IST (local session)
 - `npm run plan` risk: the launch as we'd run it (straight to Pump + creator fees claimed): 93.2% wins, mean +30.9%; a miss −2.6% (worst −4.1%) vs −4.4%
   (−5.8%) through a router; our launch (every rule, first coin) 91.7% (144), mean +28.1%, forward test 80.0% (35), mean +18.0% (estimate).

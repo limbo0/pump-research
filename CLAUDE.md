@@ -81,6 +81,7 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 - 2026-12-05 17:25 IST: plan "following every rule" (spec + ticker ≤ 8 + a fresh wallet per series retired at its first miss): buying 97.1% (482), risk replay 95.2%; first coin (our launch) 90.1%, series coins 97.4%, forward-test first coins 75.8% (33): the first launch is the weak point (`reports/plan/20261205-1724.md`).
 - 2026-12-05 20:04 IST: shadow session 8 joined (9 of 9 agree; 5 Dec evening 8 of 9 drew the buying vs the night's 44 of 59: the dip was the night). The register is also scored on first spec coins (our launch): only ticker ≤ 8 keeps its sign (93.7% vs 75.0%), the rest flips, so first-coin misses are base risk; topical name words lean on first coins only (`reports/plan/20261205-2004.md`, `reports/shadow/20261205-2004.md`).
 - 2026-12-05 22:40 IST: backtest "Market gate" (simulation, every collected coin; the hour's earlier coins' +3 pts within 20 s): on 5 Dec it splits the day (2–5 SOL 78.9% open vs 54.9% closed, spec coins 90.5% vs 45.5%), on the other six days it closed on 30 of 2,109 coins: a lean, one dip event (`reports/backtest/20261205-2223-real.md`, `-2225-real.md`, `-2225-real-axiom-round.md`).
+- 2026-12-05 22:41 IST: shadow session 9 (19 of 19 drew the buying; 5 Dec evening 27 of 28 vs the night's 44 of 59). Risk "as we'd run it" (straight to Pump + creator fees claimed): a miss −2.6% vs −4.4%; our launch 92.0% (150), forward test 82.9% (41) (estimate). Code-review fixes (ledger create-tx sweep: 20 of 39,678 wins → losses, spec unchanged; collector budget; engine fill delay; usage sync; LCG) (`reports/plan/20261205-2241.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
@@ -173,7 +174,7 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   **Fast lane** (2026-12-02, `--fast-sec 2 --fast-min 2`): coins younger than 2 min are polled every 2 s instead (the 15 s loop takes them over after);
   the first change is seen at a median ~2 s (was ~9 s). **Faster sampling (owner, 2026-12-02 19:15 IST):** fast lane **1 s** (all types, first 2 min),
   **plain lane** `--plain-sec 5 --plain-min 30` (plain SOL coins, the only ones scored, every 5 s until 30 min old), 15 s for everything else; each lane
-  has its own loop. ~60k requests per 5-hour run (was ~40k); the collector calls `applyBudgets("collect")` (Helius/Alchemy credit share, as the bulk jobs;
+  has its own loop. ~60k requests per 5-hour run (was ~40k); the collector calls `applyBudgets("collect", { reserve: 0 })` (Helius/Alchemy credit share, as the bulk jobs but without holding back the 20% reserve, which is its own; a run whose endpoints all run out records `budgetOutAt` and `refresh` flags it;
   an endpoint over budget gets no more polls, Chainstack has no usage API and so no budget). Run files record `fastSec`/`fastMin`/`plainSec`/`plainMin`;
   runs before 2026-12-02 have 15 s samples only, `runs/20261202-0824` 2 s / 15 s.
   Each coin followed `follow-min` after creation. Snapshot saved every 60 s and on SIGINT/SIGTERM.

@@ -2,7 +2,7 @@
 // Fetches from `origin` (SSH) without prompting; if that fails (no SSH key loaded, e.g. in Claude's shell), falls back to the
 // public HTTPS URL of the same GitHub repo. The repo is public, so HTTPS needs no credentials.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "buffer", maxBuffer: 1 << 30 });
@@ -37,7 +37,13 @@ export function copyRuns(): string[] {
   if (shadow.length) mkdirSync("data/shadow", { recursive: true });
   for (const f of shadow) writeFileSync(join("data/shadow", basename(f)), git("show", `FETCH_HEAD:${f}`));
   copied.shadow = shadow.length;
-  if (all.includes("usage/history.json")) { mkdirSync("data/usage", { recursive: true }); writeFileSync("data/usage/history.json", git("show", "FETCH_HEAD:usage/history.json")); }
+  // Merged by time with the local copy (2026-12-05 review: overwriting lost local snapshots not pushed yet), capped as push-data does.
+  if (all.includes("usage/history.json")) {
+    mkdirSync("data/usage", { recursive: true }); const f = "data/usage/history.json";
+    const branch: { at: string }[] = JSON.parse(git("show", "FETCH_HEAD:usage/history.json").toString("utf8"));
+    let local: { at: string }[] = []; try { if (existsSync(f)) local = JSON.parse(readFileSync(f, "utf8")); } catch { local = []; }
+    const merged = [...new Map([...branch, ...local].map((x) => [x.at, x])).values()].sort((x, y) => (x.at < y.at ? -1 : 1)).slice(-2000);
+    writeFileSync(f, JSON.stringify(merged, null, 1)); }
   if (all.includes("bots/bots.json.gz")) { mkdirSync("data/bots", { recursive: true }); writeFileSync("data/bots/bots.json.gz", git("show", "FETCH_HEAD:bots/bots.json.gz")); }
   return files.map((f) => basename(f));
 }

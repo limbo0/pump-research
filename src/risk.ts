@@ -94,7 +94,7 @@ export function failedBeforeSell(lc: LedgerCoin): { failed: number; firstFailedT
 
 /** Bankroll over `n` launches of `stake` SOL each, resampling per-SOL results (seeded, so reports repeat). */
 export function bankroll(draw: (rnd: () => number) => number, n: number, stake: number, reps = 4000, seed = 1) {
-  let s = seed; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  let s = seed; const rnd = () => (s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff) / 2147483648; // exact mod 2^31 (2026-12-05 review: the float product lost low bits)
   const totals: number[] = [], dds: number[] = [];
   for (let r = 0; r < reps; r++) {
     let tot = 0, peak = 0, dd = 0;

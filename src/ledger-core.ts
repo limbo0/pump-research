@@ -203,7 +203,8 @@ export function summarize(c: LedgerCoin): Launch {
     const solSum = Object.values(t.sol).reduce((s, x) => s + x, 0);
     const devFee = W.has(t.payer) ? t.fee : 0;
     if (mixed) { L.mixedTxs++; L.result += devTrades.reduce((s, e) => s + tradeNet(e), 0); }
-    else if (!devTrades.length && !tokDelta && !t.err) { const part = (t.closed ?? Math.max(0, solSum + devFee)) - devFee; if (part !== solSum) L.sweptOut += part - solSum; L.result += part; }
+    // The create tx is never a sweep (2026-12-05 review): a create without a dev buy still pays the mint, curve and metadata rent.
+    else if (!devTrades.length && !tokDelta && !t.err && t.sig !== c.createSig) { const part = (t.closed ?? Math.max(0, solSum + devFee)) - devFee; if (part !== solSum) L.sweptOut += part - solSum; L.result += part; }
     else L.result += solSum;
     for (const e of devTrades) {
       if (e.buy) { L.buys++; L.solIn += -tradeNet(e); } else { L.sells++; L.solOut += tradeNet(e); if (L.firstSellAt === null) L.firstSellAt = t.time - c.t0; }
