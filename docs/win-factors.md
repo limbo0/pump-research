@@ -85,7 +85,7 @@ what we know before launching: base risk, each capped at about −4.8% (estimate
 | factor | status | evidence (latest) | source |
 |---|---|---|---|
 | **Day-to-day drift** | **watch** | 5 Dec: the buying came on 74.6% (59) vs 96.2% before (chance 0.000), on repeat wallets too (85.7%, chance 0.010): market-wide, not the hours (fact) | plan "Drift check" |
-| Bots' recent profit on the spec (the day before) | watch: no signal yet, checked 2026-12-05 | bots' spec return on day d → the buying on d+1: 11-30 −0.6% → 100%, 12-01 −4.9% → 96.4%, 12-02 +0.7% → 93.5%, 12-03 +3.7% → 94.3%, **12-04 −10.2% → 74.6%** (5 Dec). Of the two days below −2%, one came before the dip, one before a normal day: 5 pairs, no signal (fact) | `reports/bots/20261205-1113.md`, plan per-day rows |
+| Bots' recent profit on the spec (the day before) | watch: no signal yet, checked 2026-12-05 | bots' spec return on day d → the buying on d+1: 11-30 −0.6% → 100%, 12-01 −4.9% → 96.4%, 12-02 +0.7% → 93.5%, 12-03 +3.7% → 94.3%, **12-04 −10.2% → 76.5%** (5 Dec, 68 coins with the evening session); 12-05 −0.2% (27 coins, 20:06 IST) → 6 Dec: a normal day if the signal is real (a test written down before the day). Of the two days below −2%, one came before the dip, one before a normal day: 5 pairs, no signal (fact) | `reports/bots/20261205-2006.md`, plan per-day rows |
 | Bots adapting to the plan | watch | no sign yet (dumping fast doesn't burn the wallet); the edge can vanish if bots change (risk: every launch becomes a −4.4% no-buyer launch) | plan "Risk" |
 
 ## Next to test
