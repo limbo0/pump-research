@@ -54,6 +54,11 @@ const runParams: [number, CurveParamsSnap][] = [], recorded = new Set<string>();
 // For the factor register (2026-12-05): each coin's ticker, every recorded create time (market heat) and the spec-like creates (Axiom round 2–5 SOL),
 // and each run's discovery window (heat is only known for coins whose previous 10 minutes a run recorded).
 const symbol = new Map<string, string>(), names = new Map<string, string>(), tickerTimes = new Map<string, number[]>(), creates: number[] = [], specCreates: number[] = [], windows: [number, number][] = [];
+// Topical words (2026-12-05): each word of ≥ 4 letters in a recorded coin's name or ticker → [create time, deployer], to ask whether a launch rides
+// a word other deployers' new coins used in the hour before (a trend). Common words are left out.
+const wordTimes = new Map<string, [number, string][]>();
+const STOP = new Set(["coin", "token", "the", "this", "that", "with", "from", "official", "pump", "fun", "meme", "inu", "sol", "solana", "just", "will", "your", "have", "what", "when", "more", "like", "only"]);
+const wordsOf = (name: string, sym: string) => new Set(`${name} ${sym}`.toLowerCase().normalize("NFKD").split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w)));
 const depTimes = new Map<string, number[]>(); // every recorded coin's create time per deployer: "first coin in our data" vs repeat
 // The full runs only (finished, ≥ 30 min of discovery; as `refresh`): the same set wherever the data branch is fetched, so a local test run doesn't
 // change "earlier coins" (2026-12-02: two 10-minute local tests made 7 first coins look like repeats here but not in the cloud agent's copy).
@@ -64,7 +69,8 @@ for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
   windows.push([rf.run.startedAt, rf.run.startedAt + rf.run.collectMin * 60]);
   for (const c of rf.coins) { if (recorded.has(c.mint)) continue;
     creates.push(c.t0); if (c.symbol !== undefined) { symbol.set(c.mint, c.symbol); const T = c.symbol.trim().toUpperCase(); tickerTimes.set(T, [...(tickerTimes.get(T) ?? []), c.t0]); }
-    if (c.name !== undefined) names.set(c.mint, c.name); if (isSpecLaunch(c.devSol0, c.uri, TOOL)) specCreates.push(c.t0); recorded.add(c.mint); if (c.uri !== undefined) uri.set(c.mint, c.uri); if (rf.params) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
+    if (c.name !== undefined) { names.set(c.mint, c.name); for (const w of wordsOf(c.name, c.symbol ?? "")) wordTimes.set(w, [...(wordTimes.get(w) ?? []), [c.t0, c.deployer ?? c.creator]]); }
+    if (isSpecLaunch(c.devSol0, c.uri, TOOL)) specCreates.push(c.t0); recorded.add(c.mint); if (c.uri !== undefined) uri.set(c.mint, c.uri); if (rf.params) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
 }
 // Shadow sessions (2026-12-04): their spec coins get early facts too (`early-buyers` on the session file) but are in no run file. The session holds
 // each coin's URI; the curve parameters are the nearest earlier full run's (Global changes rarely; a session doesn't snapshot it).
@@ -244,6 +250,9 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     ["ticker derived from the name: equal, a prefix, the initials (vs not)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => tickerMatches(names.get(x.c.mint)!, sym(x)!)],
     ["new ticker: no coin of any type used it in the 60 min before (vs a copy)", "choice", (x) => sym(x) !== undefined && windows.some(([s0, e]) => x.t0 - 3600 >= s0 && x.t0 <= e),
       (x) => !(tickerTimes.get(sym(x)!.trim().toUpperCase()) ?? []).some((t) => t < x.t0 && t >= x.t0 - 3600)],
+    ["topical: a word of the name used by ≥ 3 coins of other deployers in the 60 min before (vs not)", "choice",
+      (x) => names.has(x.c.mint) && windows.some(([s0, e]) => x.t0 - 3600 >= s0 && x.t0 <= e), (x) => [...wordsOf(names.get(x.c.mint)!, sym(x) ?? "")].some((w) =>
+        new Set((wordTimes.get(w) ?? []).filter(([t, dep]) => t < x.t0 && t >= x.t0 - 3600 && dep !== x.deployer).map(([t, dep]) => `${dep}${t}`)).size >= 3)],
     // Name content (2026-12-05): a known memecoin ticker, a theme keyword, a test-looking name, the script. Facts about the name only.
     ["ticker of a known memecoin (PEPE, DOGE, TRUMP, …; vs not)", "choice", (x) => sym(x) !== undefined, (x) => KNOWN_TICKERS.has(sym(x)!.trim().toUpperCase())],
     ["name has a theme keyword (animal, AI, politics, celebrity, money, food; vs none)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => theme(names.get(x.c.mint)!, sym(x)!) !== "no keyword"],

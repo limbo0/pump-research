@@ -50,6 +50,7 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 |---|---|---|---|---|---|---|---|---|
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| topical: a word of the name used by ≥ 3 coins of other deployers in the 60 min before (vs not) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | metadata: a description of any length (vs empty) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | metadata: links a tweet (x.com/…/status/…; vs a profile or nothing) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
@@ -67,6 +68,7 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 |---|---|---|---|---|---|---|---|---|
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| topical: a word of the name used by ≥ 3 coins of other deployers in the 60 min before (vs not) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | metadata: a description of any length (vs empty) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | metadata: links a tweet (x.com/…/status/…; vs a profile or nothing) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |

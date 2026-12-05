@@ -544,6 +544,9 @@ the 162 first spec coins without a linked buyer (the buying came on ~92%):
 | wallet ≥ 3,000 earlier txs | +4.8 / +11.4 / +6.7 / +9.5 | 93.7% (126) vs 83.3% (36) | lean; flips among one-off launchers (87.2% vs 88.9%) |
 | quiet market, hour 12–24 IST, funded < 1 h, 4–5 SOL, name, metadata | mixed signs | – | flips / no clear difference |
 
+Added 19:20 IST: **topical name** (a word of ≥ 4 letters in the name used by ≥ 3 coins of other deployers in the hour before; e.g. quantum, Buffett,
+Fortnite): no clear difference on all coins (95.0% vs 92.6%), a lean on first coins (95.8% of 48 vs 88.4% of 43, same sign in every slice, chance 0.18). Watch.
+
 So beyond the ticker rule we already follow, a first coin's miss can't be foreseen from these facts: it stays a base risk of ~6–8%, each miss capped at
 about −4.8% of the dev buy (estimate). Correlations from other deployers' coins, not causes.
 
@@ -1071,7 +1074,7 @@ Axiom's CDN), `ipfs.io` = pump.fun's own site upload (also GMGN-launched coins),
 - **For our launches:** `token-launch` uploads its own metadata (Pinata/pump.fun IPFS), so its coins would look like the pump.fun-site row (~60%), not
   Axiom's. Launching from Axiom is the owner's choice (docs/owner-needs.md). Imitating Axiom's metadata from another tool is out (it would mislead buyers).
 
-### Selling into buying: the condition that decides a fast sell (2026-12-02 19:35 IST, `reports/early/20261202-1934.md`) `early` `ledger`
+### Selling into buying: the condition that decides a fast sell (2026-12-02 19:20 IST, `reports/early/20261202-1934.md`) `early` `ledger`
 Facts. Closed launches with one dev buy and no co-buyers in the create tx whose dev first sold inside the early window (856, all early files, 0.5–5 SOL).
 "Net buying" = every other wallet's Pump buys minus sells before the dev's first sell, in chain order, in curve points (+2 pts ≈ 0.54 SOL of others'
 buying after a 3.00 SOL dev buy, +3 ≈ 0.82, +10 ≈ 2.9).
