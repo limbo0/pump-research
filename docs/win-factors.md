@@ -1,0 +1,81 @@
+# Win factors: every element that moves a win
+
+The register of everything known to matter (or tested and found not to matter) for one launch of ours, each with its evidence, status and where
+it is re-measured. A **win** = more SOL back than the dev buy cost. Kept current as data comes in; the history of each number is in `FINDINGS.md`,
+the plan built on them in `docs/playbook.md`.
+
+**Status words:** **rule** = part of the spec, held out of sample · **holds** = consistent in every slice, not yet in the spec or a condition we
+can't choose · **lean** = same direction, not strong enough · **no effect** = tested, no clear difference · **flips** = the slices disagree ·
+**watch** = an outside condition that changes over time · **assumed** = not measured yet.
+Evidence is **fact** (on-chain, other deployers' coins), **simulation** (backtest) or **estimate** (built from facts, e.g. the risk replay).
+
+**Auto-updated:** `npm run plan` → "Factor register" re-scores every pre-launch factor below marked *(register)* on each run: the earlier half,
+the later half, the forward test (coins after the spec was fixed) and without the latest day, with the status computed the same way every time.
+
+## How a launch wins (the chain)
+1. **The buying comes:** wallets not linked to us net-buy ≥ +3 curve points within 5 s. **This is where wins are lost**: devs who sold into it
+   won 99.7% (342 of 343, fact); the buying came on 94.0% of spec coins (581), forward test 88.7% (221).
+2. **We see it:** live detection (shadow mode).
+3. **Our sell lands** while the buying is still there.
+4. **Costs** (fees, overhead, router) stay below what the buying gives. When the buying doesn't come, the loss is capped at about −3 to −5%.
+
+So the factors that matter most are the ones that move step 1, and anything that delays steps 2–3.
+
+## 1. Launch choices (known before launching)
+| factor | status | evidence (latest) | source |
+|---|---|---|---|
+| Launch tool: **Axiom** (j7m.io) | **rule** | Axiom round launches won 91.7% (300) vs the pump.fun site's 56% (25); out of sample "2.5–5 SOL + Axiom" 90.8% (262), new deployers 87.1% (fact) | `reports/launch-rules/20261202-1957.md` |
+| Dev buy **round (x.00), > 2 and ≤ 5 SOL** | **rule** | the only launch rule that held out of sample: 86.8% of later launches (fact); independent buying ≥ 2 pts within 10 s: 3.00 SOL 94.8%, other 2–5 SOL amounts 61% (fact) | `reports/launch-rules/20261202-0708.md`, `reports/early/20261202-0918.md` |
+| Which round amount: 3, 4 or 5 SOL | no effect *(register)* | 4–5 SOL vs 3: 94.6% vs 93.4%, the halves near 0 (fact) | `reports/plan/` Factor register |
+| **Ticker ≤ 8 characters** | **holds** *(register)*, new 2026-12-05 | 96.6% (439) vs 78.2% (55); each wallet once 95.3% (138) vs 82.4% (37); by length 1–4 95.5%, 5–6 97.6%, 7–8 97.3%, 9–10 82.1% (39), 11+ 68.8% (16); without 5 Dec 97.1% vs 85.7%; first coins 95.2% vs 76.5% (17) (fact) | `reports/plan/20261205-1518.md` |
+| Ticker all capitals | flips *(register)* | earlier half −0.3, later half +11.1 (fact) | Factor register |
+| No bundle (no other buyer in the create tx), no linked buyers | **rule** | bundles and operator series ("97–100%" at 3.46/3.49 SOL) hide the operator's own wallets' losses (fact) | `reports/early/20261202-0842.md` |
+| Launch hour (IST) | lean *(register)* | 12–24 IST 97.3% vs 00–12 91.3%, but without 5 Dec only 97.3% vs 95.0% (5 Dec's dip was 03–08 IST) (fact) | Factor register, plan "hour" rows |
+| Market heat (creates of any type in the 10 min before) | flips *(register)* | below vs above the median: 94.1% vs 94.5% (fact) | Factor register |
+| Another spec-like launch in the 60 s before | no effect *(register)* | 93.8% vs 94.4% (fact) | Factor register |
+| **Market gate:** the buying came on ≥ 80% of the hour's earlier spec launches | **watch / untested** *(register)*, new 2026-12-05 | gate closed: 80.0% (35) vs open 94.8%, but 35 of 36 closed-gate coins are 5 Dec: needs a second dip day to validate (fact) | Factor register |
+| How the deployer wallet got its SOL (funded < 1 h before, or among its last 3 txs) | no effect *(register)*, corrected 2026-12-05 | 94.5% vs 93.8%; the earlier 99.2% lean was a selection artefact (fact) | FINDINGS "Correction: the deployer's funding" |
+| Socials (a tweet link) in the metadata | no effect | doesn't explain the Axiom effect (fact) | `reports/launch-rules/20261202-1957.md` |
+| Extra launch costs (rent, priority fee, tips) ≤ ~0.02 SOL | holds (simulation) | at 0.05–0.08 SOL the +2 pt plan drops to 87–89%; +3 pts is then better (91%) | `reports/backtest/` |
+
+## 2. The deployer wallet
+| factor | status | evidence (latest) | source |
+|---|---|---|---|
+| **Wallet with ≥ 1,000 earlier transactions** (an active trading wallet) | **holds** *(register)* as a condition, new 2026-12-05; small group | 94.8% (554) vs 77.8% (27 coins, 22 wallets; declining by day: 100% on 11-30/12-01, 50–67% on 12-03…12-05) (fact). A fresh wallet, as ours would be, may draw less. Whether launching from an aged wallet *causes* more buying is unknown (bots may check the dev's history) | Factor register |
+| The deployer's first coin in our data (like ours) | no effect *(register)* | 92.2% (51) vs 94.2% (fact) | Factor register |
+| **Retire a wallet after its first miss** | **rule** | next coin drew the buying 99.0% after a coin that did (294), 40% after one that didn't (10) (fact) | `reports/plan/20261204-1424.md` |
+| Dumping fast doesn't burn the wallet | holds | after a coin whose dev sold within ~2 s, the next drew buying 57 of 57 (fact) | `reports/plan/20261204-1424.md` |
+| One wallet, many launches | holds | 2nd coin after a win 95.8%, 3rd–5th 99.0% (risk replay, estimate) | `reports/plan/20261204-1508.md` |
+
+## 3. Trigger and timing
+| factor | status | evidence (latest) | source |
+|---|---|---|---|
+| Trigger **+3 pts of unlinked net buying within 5 s** | **rule** | chosen on the earlier half, held on the later; leave-one-IST-day-out never beaten (fact) | plan "Which trigger" |
+| **Sell at 5 s if the trigger hasn't come** | **rule** | where it hadn't come by 5 s, it came by 10 s on 0 of 10; their devs held and lost a mean 13% (fact) | `reports/plan/20261202-2212.md` |
+| Sell everything at once, not in parts | **rule** | parts 91% vs at once 95% (simulation); one sell 97.9% (fact) | FINDINGS |
+| **Reaction time** (trigger seen → sell lands) | **rule: ≤ ~1 s** | buying still ≥ +2 pts 0 s after the trigger on 99.0%, 1 s 97.3%, 2 s 96.0%, 5 s 94.9% (fact) | plan "Reaction time" |
+| Landing slot | **rule: 1–3 slots after the trigger slot, never in it** | ≥ +2 pts 3 slots (~1.2 s) after on 98.6%; sells landing in the trigger's slot before the buys won 1 of 11 (fact) | plan "Reaction in slots" |
+| Live detection lag | measured | shadow mode: trigger fires at slot +1, seen ~0.5 s after the create; 7 sessions, 190 spec launches: live fired 84.7%, no false fire (fact about our own detection) | `reports/shadow/` |
+| Send-to-land time of our sell | **assumed** | this repo never sends; the estimate assumes it lands within ~1 s. Only a live launch (token-launch) measures it | `docs/owner-needs.md` |
+
+## 4. Costs
+| factor | status | evidence (latest) | source |
+|---|---|---|---|
+| Overhead beyond the Pump trades | measured | ≈ 1.2% of buy + sells; create tx ~0.9% (fact, real spec devs) | plan "Risk", `src/risk.ts` |
+| **Sell straight to Pump, not through a router** | holds | router sells cost ~1.4% extra; a direct Pump sell skips it (fact) | plan "Risk" (`txOverhead`) |
+| Priority fee / tip | scenario | `--tip` row in the risk section (estimate) | plan "Risk" |
+| The loss case (no buying) | measured | −3 to −5% per launch (estimate from facts; worst −5.8% on 5 Dec) | plan "Risk" |
+
+## 5. Outside conditions (not ours to choose: watch, and wait out)
+| factor | status | evidence (latest) | source |
+|---|---|---|---|
+| **Day-to-day drift** | **watch** | 5 Dec: the buying came on 74.6% (59) vs 96.2% before (chance 0.000), on repeat wallets too (85.7%, chance 0.010): market-wide, not the hours (fact) | plan "Drift check" |
+| Bots' recent profit on the spec | watch | bots' spec return 4 Dec −10.2% (first day below −2%); hypothesis: bots buy less after losing (fact; hypothesis untested) | `reports/bots/` |
+| Bots adapting to the plan | watch | no sign yet (dumping fast doesn't burn the wallet); the edge can vanish if bots change (risk: every launch becomes a −4.4% no-buyer launch) | plan "Risk" |
+
+## Next to test
+- **Ticker ≤ 8** into the spec (shadow mode should filter on it too) once the forward test keeps it; the register re-checks it each run.
+- **Wallet history:** more fresh-wallet coins (only 27). If it holds, the choice is between a fresh wallet (privacy, retire after a miss) and an aged one.
+- **Market gate:** needs a second dip day. Live, shadow mode can compute it for every spec launch.
+- **Bots' P&L as a leading signal** for the next day's buying (`npm run bots` per day vs the plan's per-day rows).
+- Name or ticker content (theme, topical words, a known memecoin ticker) inside the spec: candidate register rows.

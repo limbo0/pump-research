@@ -50,6 +50,9 @@ for (const f of walk(a.ledgers!).sort()) for (const c of readJson<LedgerFile>(f)
 const uri = new Map<string, string>();
 const params = new Map<string, CurveParamsSnap>(); // each coin's run parameters (curve + fee tiers in force when it was recorded): the risk replay
 const runParams: [number, CurveParamsSnap][] = [], recorded = new Set<string>();
+// For the factor register (2026-12-05): each coin's ticker, every recorded create time (market heat) and the spec-like creates (Axiom round 2–5 SOL),
+// and each run's discovery window (heat is only known for coins whose previous 10 minutes a run recorded).
+const symbol = new Map<string, string>(), creates: number[] = [], specCreates: number[] = [], windows: [number, number][] = [];
 const depTimes = new Map<string, number[]>(); // every recorded coin's create time per deployer: "first coin in our data" vs repeat
 // The full runs only (finished, ≥ 30 min of discovery; as `refresh`): the same set wherever the data branch is fetched, so a local test run doesn't
 // change "earlier coins" (2026-12-02: two 10-minute local tests made 7 first coins look like repeats here but not in the cloud agent's copy).
@@ -57,7 +60,9 @@ for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
   let rf: RunFile; try { rf = readJson<RunFile>(f); } catch { continue; }
   if (rf?.version !== 1 || !Array.isArray(rf.coins)) continue;
   if (rf.params) runParams.push([rf.run.startedAt, rf.params]);
-  for (const c of rf.coins) { if (recorded.has(c.mint)) continue; recorded.add(c.mint); if (c.uri !== undefined) uri.set(c.mint, c.uri); if (rf.params) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
+  windows.push([rf.run.startedAt, rf.run.startedAt + rf.run.collectMin * 60]);
+  for (const c of rf.coins) { if (recorded.has(c.mint)) continue;
+    creates.push(c.t0); if (c.symbol !== undefined) symbol.set(c.mint, c.symbol); if (isSpecLaunch(c.devSol0, c.uri, TOOL)) specCreates.push(c.t0); recorded.add(c.mint); if (c.uri !== undefined) uri.set(c.mint, c.uri); if (rf.params) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
 }
 // Shadow sessions (2026-12-04): their spec coins get early facts too (`early-buyers` on the session file) but are in no run file. The session holds
 // each coin's URI; the curve parameters are the nearest earlier full run's (Global changes rarely; a session doesn't snapshot it).
@@ -189,6 +194,65 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     chk("wallets new that day (each one's coins)", newL, firstsBefore);
     // 2026-12-04: one spam wallet (17 dead coins in an hour) made this row "low" alone; one coin per wallet shows whether it's the market or one wallet.
     chk("wallets new that day (each one's first coin only)", newL.filter((x) => !newL.some((z) => z.deployer === x.deployer && z.t0 < x.t0)), firstsBefore); } }
+
+// Factor register (2026-12-05, owner: "keep every small element which will impact our wins"): every choice or condition known before the launch,
+// as a split A vs the rest, scored on "the buying comes" (devs who sold into it won ~100%, so this is what moves the win rate) in the earlier half,
+// the later half and the forward test, with a status that updates itself each run. Facts about other deployers' coins; correlations, not causes.
+// docs/win-factors.md holds the full list (also the elements this report can't score from these facts: reaction, landing, costs, …).
+{ const r = rows.filter((x) => x.noLinked);
+  const sortedT = [...creates].sort((u, v) => u - v), sortedS = [...specCreates].sort((u, v) => u - v);
+  const countIn = (arr: number[], lo: number, hi: number) => { const lb = (v: number) => { let i = 0, j = arr.length; while (i < j) { const m = (i + j) >> 1; if (arr[m] < v) i = m + 1; else j = m; } return i; }; return lb(hi) - lb(lo); };
+  const heatKnown = (x: Row) => windows.some(([s, e]) => x.t0 - 600 >= s && x.t0 <= e);
+  const heat = (x: Row) => countIn(sortedT, x.t0 - 600, x.t0); // creates of every type in the 10 minutes before
+  const hk = r.filter(heatKnown), heatMed = hk.length ? [...hk.map(heat)].sort((u, v) => u - v)[Math.floor(hk.length / 2)] : 0;
+  const sym = (x: Row) => symbol.get(x.c.mint);
+  // Market gate (2026-12-05): the spec launches of the hour before (≥ 3 with early facts, created and through their 5 s window before this create):
+  // did the buying come on them? A live launcher sees this (shadow mode watches every spec launch), so a dip like 5 Dec could be waited out.
+  const byT = [...r].sort((u, v) => u.t0 - v.t0);
+  const recent = (x: Row) => byT.filter((z) => z.t0 < x.t0 - SEC && z.t0 >= x.t0 - 3600);
+  const gateKnown = (x: Row) => recent(x).length >= 3, gateOk = (x: Row) => { const g = recent(x); return g.filter((z) => z.reach).length / g.length >= 0.8; };
+  // [name, kind, applies to (the coins where the factor is known), A]
+  const F: [string, string, (x: Row) => boolean, (x: Row) => boolean][] = [
+    ["dev buy 4.00–5.00 SOL (vs 3.00)", "choice", () => true, (x) => x.dev >= 3.5],
+    ["deployer wallet funded < 1 h before (vs not)", "choice", (x) => !!x.c.deployerFunding, fundedSoon],
+    ["ticker ≤ 8 characters (vs longer)", "choice", (x) => sym(x) !== undefined, (x) => [...sym(x)!].length <= 8],
+    ["ticker all capitals (vs any lower case)", "choice", (x) => sym(x) !== undefined, (x) => sym(x) === sym(x)!.toUpperCase()],
+    ["launch hour 12–24 IST (vs 00–12)", "choice", () => true, (x) => istHour(x.t0) >= 12],
+    [`quiet market: < ${heatMed} creates of any type in the 10 min before, the median (vs busier)`, "choice", heatKnown, (x) => heat(x) < heatMed],
+    ["no other spec-like launch (Axiom round 2–5 SOL) in the 60 s before (vs one or more)", "choice", heatKnown, (x) => countIn(sortedS, x.t0 - 60, x.t0) === 0],
+    ["market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer)", "choice", gateKnown, gateOk],
+    ["deployer wallet with ≥ 1,000 earlier transactions (vs fewer)", "condition", (x) => x.wTxs !== undefined, (x) => x.wTxs! >= 1000],
+    ["deployer's first coin in our data, like ours (vs later coins)", "condition", () => true, (x) => x.prior === 0],
+  ];
+  const rate = (g: Row[]) => (g.length ? g.filter((x) => x.reach).length / g.length : NaN);
+  const Phi = (z: number) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp((-z * z) / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  const pTwo = (k1: number, n1: number, k2: number, n2: number) => { const p = (k1 + k2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
+    return se > 0 ? 2 * (1 - Phi(Math.abs(k1 / n1 - k2 / n2) / se)) : 1; };
+  const sorted2 = [...r].sort((u, v) => u.t0 - v.t0), mid2 = sorted2.length ? sorted2[Math.floor(sorted2.length / 2)].t0 : 0;
+  // "without the latest day" (2026-12-05): a single bad day (5 Dec) made launch hour look like a factor; a factor must hold without it too.
+  const lastDay = r.length ? istDay(Math.max(...r.map((x) => x.t0))) : "";
+  const slices: [string, (x: Row) => boolean][] = [["earlier half", (x) => x.t0 < mid2], ["later half", (x) => x.t0 >= mid2], ["forward test", (x) => x.t0 >= SPEC_FIXED],
+    ["without the latest day", (x) => istDay(x.t0) !== lastDay]];
+  const d = (g: Row[], A: (x: Row) => boolean) => { const a1 = g.filter(A), b1 = g.filter((x) => !A(x)); return { a1, b1, v: rate(a1) - rate(b1) }; };
+  const pts = (v: number, na: number, nb: number) => (Number.isFinite(v) && na >= 5 && nb >= 5 ? `${v >= 0 ? "+" : "−"}${Math.abs(100 * v).toFixed(1)} (${na}/${nb})` : `– (${na}/${nb})`);
+  log(); log(`## Factor register: what known before the launch moves "the buying comes" (${r.length} coins without a linked buyer)`);
+  log("Facts about other deployers' coins, each factor a split: A (named) vs the rest. Δ = A's rate − the rest's, in points (coins A/rest).");
+  log("Status: **holds** = same sign in the earlier half, the later half, the forward test and without the latest day, and chance < 0.05 on all coins and without the latest day; **lean** = same sign in both halves,");
+  log("chance < 0.2; **flips** = the halves disagree (no stable effect); otherwise no clear difference. Chance = two-sided, two-proportion test (launches");
+  log("of one wallet aren't independent, so it is optimistic). Correlations, not causes. The full list with costs and timing: `docs/win-factors.md`.");
+  log(); log(`| factor | kind | ${slices.map(([n]) => `Δ ${n}`).join(" | ")} | all: A vs rest | chance | status |`); log(`|---|---|${slices.map(() => "---|").join("")}---|---|---|`);
+  for (const [name, kind, known, A] of F) {
+    const g = r.filter(known), all1 = d(g, A), parts = slices.map(([, s]) => d(g.filter(s), A));
+    const ka = all1.a1.filter((x) => x.reach).length, kb = all1.b1.filter((x) => x.reach).length, na = all1.a1.length, nb = all1.b1.length;
+    const p = na && nb ? pTwo(ka, na, kb, nb) : NaN, sgn = (v: number) => (Number.isFinite(v) ? Math.sign(v) : 0);
+    const [e, l, f, w] = parts.map((q) => (q.a1.length >= 5 && q.b1.length >= 5 ? sgn(q.v) : 0));
+    const pw = (() => { const q = parts[3], k1 = q.a1.filter((x) => x.reach).length, k2 = q.b1.filter((x) => x.reach).length; return q.a1.length && q.b1.length ? pTwo(k1, q.a1.length, k2, q.b1.length) : NaN; })();
+    const status = na < 20 || nb < 20 ? "too few" : e && l && e !== l ? "flips" : e && e === l && e === f && e === w && p < 0.05 && pw < 0.05 ? `**holds** (${e > 0 ? "A helps" : "A hurts"})`
+      : e && e === l && p < 0.2 ? `lean (${e > 0 ? "A helps" : "A hurts"})` : "no clear difference";
+    log(`| ${name} | ${kind} | ${parts.map((q) => pts(q.v, q.a1.length, q.b1.length)).join(" | ")} | ${na ? `${(100 * ka / na).toFixed(1)}%` : "–"} vs ${nb ? `${(100 * kb / nb).toFixed(1)}%` : "–"} | ${Number.isFinite(p) ? p.toFixed(3) : "–"} | ${status} |`);
+  }
+  log(); log(`Ticker known for ${r.filter((x) => sym(x) !== undefined).length} coins (run files); market heat for ${hk.length} (a run recorded the 10 minutes before; shadow-only coins have neither).`); }
 
 // One wallet, many launches (2026-12-04): does the buying fade for a wallet that keeps launching and selling fast (do the buyers learn), and does a
 // wallet's previous coin tell how its next one goes? Each wallet's spec coins in create order; scored on coins without a linked buyer. Facts.

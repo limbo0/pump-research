@@ -75,6 +75,7 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
 - 2026-12-05 05:45 IST: 6 shadow sessions (176 spec launches; live and facts disagree on 8 of 170, no false fire). 5 Dec night 74.1% buying (27):
   repeat wallets 14 of 15, new wallets 6 of 12, as 3 Dec. Forward test 189: risk k = 3 89.4%, first coins 72.7% (33) (`reports/plan/20261205-0534.md`). Helius 81% used: jobs run on Alchemy + Chainstack until 29 Dec.
 - 2026-12-05 09:25 IST: 12 full runs (+ `20261204-2150`, 5 Dec 03:20–08:20 IST; ledger + early facts pending). The backtest prints "By IST day of create" (drift check, simulation; first coin vs wallets with earlier coins): 5 Dec `mkt-all-at +2pt` 70.3% (229, 2–5 SOL like for like) vs 92–97% on 12-02…12-04, Axiom round 69.6% (46); facts 5 Dec buying 71.9% (32). One night, not the hours: watch (`reports/backtest/20261205-0921-real.md`, FINDINGS "5 Dec night run").
+- 2026-12-05 15:25 IST: **win-factor register** (`docs/win-factors.md`: every element that moves a win, status + evidence; `npm run plan` → "Factor register" re-scores each pre-launch factor per run: earlier half, later half, forward test, without the latest day). New: **ticker ≤ 8 characters** 96.6% vs 78.2% buying (holds in every slice and per wallet); deployer wallets with < 1,000 earlier txs 77.8% (27) vs 94.8%; launch hour was 5 Dec; 3 vs 4–5 SOL no difference (`reports/plan/20261205-1518.md`).
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 
@@ -186,6 +187,7 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
   host: `j7m.io` = Axiom, `ipfs.io` = pump.fun's site, Uxento, …; 2026-12-02: the strongest launch choice after size). The backtest's "By deployment feature" tables compare them on
   every coin type, with "others ≥ bag" (others' net buying ever exceeded our bag, so a win was possible at all). Keyword lists are small on purpose: extend them from the data.
 - **Strategies:** catalogue of the 12 families and building blocks, with the best result of each so far: `docs/strategies.md`.
+- **Win factors** (`docs/win-factors.md`, 2026-12-05, owner: "keep every small element which will impact our wins"): the register of every element (launch choices, wallet, trigger/timing, costs, outside conditions) with status (rule / holds / lean / no effect / flips / watch / assumed), evidence and source. Keep it current with each finding; a new pre-launch factor gets a row in `npm run plan`'s factor register (`F` in `src/plan.ts`).
 - **Playbook** (`docs/playbook.md`): the current answer to "how does a deployer become profitable" (best deployers and what they do, best sell plans,
   open questions), every number labelled fact or simulation; `/new-run` rewrites it.
 - **Backtest** (`src/backtest.ts`): a **simulation** (labelled so in the report): population stats, what real devs did (from 15 s samples),

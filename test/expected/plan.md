@@ -35,6 +35,27 @@ Up to 3,000 transactions before the create are counted; the age is the oldest co
 Losses of the plan come from launches where the buying never reaches the trigger (the dev sells into nothing: fees and costs, a few %),
 and from bots or the tool's traders changing their habits: watch the later-half and per-day rows.
 
+## Factor register: what known before the launch moves "the buying comes" (1 coins without a linked buyer)
+Facts about other deployers' coins, each factor a split: A (named) vs the rest. Δ = A's rate − the rest's, in points (coins A/rest).
+Status: **holds** = same sign in the earlier half, the later half, the forward test and without the latest day, and chance < 0.05 on all coins and without the latest day; **lean** = same sign in both halves,
+chance < 0.2; **flips** = the halves disagree (no stable effect); otherwise no clear difference. Chance = two-sided, two-proportion test (launches
+of one wallet aren't independent, so it is optimistic). Correlations, not causes. The full list with costs and timing: `docs/win-factors.md`.
+
+| factor | kind | Δ earlier half | Δ later half | Δ forward test | Δ without the latest day | all: A vs rest | chance | status |
+|---|---|---|---|---|---|---|---|---|
+| dev buy 4.00–5.00 SOL (vs 3.00) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+| deployer wallet funded < 1 h before (vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
+| ticker ≤ 8 characters (vs longer) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+| ticker all capitals (vs any lower case) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+| launch hour 12–24 IST (vs 00–12) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
+| quiet market: < 7 creates of any type in the 10 min before, the median (vs busier) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
+| no other spec-like launch (Axiom round 2–5 SOL) in the 60 s before (vs one or more) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+| market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| deployer's first coin in our data, like ours (vs later coins) | condition | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+
+Ticker known for 1 coins (run files); market heat for 1 (a run recorded the 10 minutes before; shadow-only coins have neither).
+
 ## One wallet, many launches: does the buying fade? (1 coins without a linked buyer, 2 deployer wallets)
 Facts: each wallet's spec coins in create order. Do the buyers learn to avoid a wallet that keeps dumping on them, and does its previous coin tell
 how the next goes? (A wallet's later launches are survivors: wallets whose coins drew nothing may have stopped launching.)

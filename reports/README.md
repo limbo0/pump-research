@@ -15,7 +15,7 @@ Read them in this order:
 
 | folder | type | based on | answers | written by |
 |---|---|---|---|---|
-| [`plan/`](plan/) | **Launch plan (start here)** | facts + estimate | Does the current launch spec still work? It checks two things: does the buying come, and did devs who sold into it win? Also the combined estimate, plus per-day and later-half rows (drift). | `npm run plan` (in `refresh`) |
+| [`plan/`](plan/) | **Launch plan (start here)** | facts + estimate | Does the current launch spec still work? It checks two things: does the buying come, and did devs who sold into it win? Also the combined estimate, plus per-day and later-half rows (drift), and the factor register (every pre-launch factor re-scored each run; `docs/win-factors.md`). | `npm run plan` (in `refresh`) |
 | [`deployers/`](deployers/) | Real devs' wins and losses | facts | Win rate of closed launches by coin type, dev-buy size, bundle and launch feature; how winners traded vs losers; deployers who are net positive; data quality. | `npm run deployers` (in `refresh`) |
 | [`launch-rules/`](launch-rules/) | Launch rules | facts | Which launch choices (dev buy, round amount, launch tool, …) hold up: each is picked on the earlier half of launches and scored on the later half and on new deployers. | `npm run launch-rules` (in `refresh`) |
 | [`launch-model/`](launch-model/) | Launch model | estimate | P(win) for each candidate launch (dev buy, tool, …) from a model fitted on the facts, with its accuracy on later launches. | `npm run launch-model` (in `refresh`) |

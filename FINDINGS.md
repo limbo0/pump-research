@@ -534,6 +534,34 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### Win-factor register: the ticker's length holds, the wallet's history matters (2026-12-05 15:25 IST, `reports/plan/20261205-1518.md`, `docs/win-factors.md`) `early` facts
+Every element that moves a win now has one place: `docs/win-factors.md` (launch choices, wallet, trigger and timing, costs, outside conditions; status,
+evidence, source). `npm run plan` adds a **factor register** that re-scores each pre-launch factor every run, as a split A vs the rest on "the buying comes"
+(devs who sold into it won 99.7%, so this is what moves the win rate), in the earlier half, the later half, the forward test and without the latest day.
+581 spec coins without a linked buyer:
+
+| factor (A vs the rest) | Δ earlier half | Δ later half | Δ forward test | Δ without 5 Dec | all | status |
+|---|---|---|---|---|---|---|
+| **ticker ≤ 8 characters** | +4.7 | +31.2 | +39.2 | +11.4 | 96.6% (439) vs 78.2% (55) | **holds** |
+| **deployer wallet ≥ 1,000 earlier txs** (condition) | +4.2 | +30.9 | +32.1 | +15.0 | 94.8% (554) vs 77.8% (27) | **holds** (small) |
+| launch hour 12–24 IST | +2.5 | +15.1 | +13.9 | +2.3 | 97.3% vs 91.3% | lean (mostly 5 Dec) |
+| ticker all capitals | −0.3 | +11.1 | +17.7 | +3.1 | 96.2% vs 91.6% | flips |
+| dev buy 4–5 SOL vs 3 | +2.8 | +0.4 | −0.6 | +1.9 | 94.6% vs 93.4% | no clear difference |
+| deployer funded < 1 h before | −0.4 | +1.3 | +1.1 | +0.6 | 94.5% vs 93.8% | flips |
+| quiet market (creates in the 10 min before < median 293) | +2.3 | −0.7 | +9.5 | −1.1 | 94.1% vs 94.5% | flips |
+| no other spec-like launch in the 60 s before | −0.1 | −2.1 | −3.8 | −0.4 | 93.8% vs 94.4% | no clear difference |
+| market gate: ≥ 80% of the hour's earlier spec launches drew buying | – | +12.8 | +11.2 | – | 94.8% vs 80.0% (35) | untested (only 5 Dec closes it) |
+| deployer's first coin (like ours) | −2.3 | −8.1 | −14.2 | −2.7 | 92.2% vs 94.2% | no clear difference |
+
+**The ticker** (checked for confounds by hand): each wallet counted once 95.3% (138 wallets) vs 82.4% (37); by length 1–4 95.5% (200), 5–6 97.6% (127),
+7–8 97.3% (112), 9–10 82.1% (39), 11+ 68.8% (16), a dose-response; without 5 Dec 97.1% vs 85.7%; first coins 95.2% (126) vs 76.5% (17). Long tickers look
+like words or phrases (CHRISTMAS, CRYPTOCALYPSE, "coinat30k btw"); a guess: fast buyers skip names that don't read as a ticker. A correlation, but
+consistent everywhere and free to follow: **the spec gains "ticker ≤ 8 characters"** as a lean until the forward test keeps it (the register re-checks it).
+**The wallet's history:** < 1,000 earlier txs 77.8% (27 coins from 22 wallets), lower each day (100% on 11-30/12-01, 50–67% on 12-03…12-05). Ours would
+be a fresh wallet: our estimate may be a little high. Too few to change the plan; collected as more come in.
+**Launch hour** was a 5 Dec artefact (the dip was 03–08 IST): without that day 97.3% vs 95.0%. With all three good (ticker ≤ 8, wallet ≥ 1,000 txs, 12–24 IST):
+98.3% (178), in-sample, a description, not an estimate.
+
 ### 5 Dec: the dip reaches repeat launchers (2026-12-05 11:13 IST, `reports/plan/20261205-1113.md`, `reports/shadow/20261205-1112.md`) `early` facts + estimate
 - **The full early facts of `20261204-2150` (03:20–08:20 IST) plus shadow sessions 6–7 give 59 spec launches on 5 Dec: the buying came on 74.6% (44)**.
   The same hour bands on earlier days ran 95.0% (262), so the hours don't explain it.
