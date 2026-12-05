@@ -534,7 +534,25 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
-### Wallet history: no gap for one-off launchers like ours (2026-12-05 17:40 IST, `reports/plan/20261205-1715.md` factor register) `early` facts
+### Following every rule: 97.1% buying, our first launch 93.7%; risk replay 95.2% / 90.1% (2026-12-05 17:25 IST, `reports/plan/20261205-1724.md`) `early` facts + estimate
+New rows in `npm run plan`: the spec plus every rule we'd follow: a ticker of ≤ 8 characters, and the wallet's first spec coin or all its earlier
+ones drew the buying (a fresh wallet per series, retired at its first miss). The ticker rule was found on these coins (in-sample).
+
+| following every rule | the buying comes (facts) | sellers won (facts) | risk replay, k = 3 (estimate) |
+|---|---|---|---|
+| all | 97.1% (468 of 482) | 99.7% (315 of 316) | **95.2%** (482), mean +30.2% per SOL, losing −3.8% |
+| the wallet's first spec coin (a launch of ours) | 93.7% (133 of 142) | 100.0% (89) | 90.1% (142) |
+| a later coin of the series | 98.5% (335 of 340) | 99.6% (227) | **97.4%** (340) |
+| forward test (after the spec was fixed) | 95.4% (165 of 173) | 98.5% (67) | 93.6% (173) |
+| forward test, first coins | – | – | **75.8% (33)** |
+| launched 12–24 IST (a lean) | 99.1% (226 of 228) | 100.0% (144) | – |
+
+- **What it means:** "almost 100%" holds for a series once its first coin has drawn the buying (97–98%). The first launch from a fresh wallet is
+  the weak point: 90% over all data, 76% in the forward test (33 coins, 5 Dec included). A miss costs ~4.8% of the dev buy, a win makes ~+30% on average.
+- The 14 remaining misses: 9 are first coins, 10 of 14 were launched 01–06 IST (5 on 5 Dec), "rope"/"ROPE" twice. Launching 12–24 IST: 226 of 228,
+  but the night hours were covered on 3 days only (one is 5 Dec): a lean, free to follow.
+
+### Wallet history: no gap for one-off launchers like ours (2026-12-05 17:15 IST, `reports/plan/20261205-1715.md` factor register) `early` facts
 The register's "≥ 1,000 earlier transactions" row (94.8% vs 77.8%) hid a non-monotonic split: by the deployer wallet's earlier transactions
 (counted up to 3,000), < 20: 66.7% (6), 20–99: 66.7% (6), 100–999: 86.7% (15), **1,000–2,999: 54.5% (22)**, at the cap (≥ 3,000): 96.4% (532).
 

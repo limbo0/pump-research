@@ -155,6 +155,20 @@ line("… and its first spec coin in our data", rows.filter((x) => x.c.deployerF
 // One-off launchers (a single launch of the spec by this wallet in our data) vs wallets that repeat it: ours would be a one-off.
 const nPer = new Map<string, number>(); for (const x of rows) nPer.set(x.deployer, (nPer.get(x.deployer) ?? 0) + 1);
 line("wallet with one launch of the spec here (one-off)", rows.filter((x) => nPer.get(x.deployer) === 1)); line("wallet with 2+ launches of the spec", rows.filter((x) => nPer.get(x.deployer)! > 1));
+// Following every rule we would follow (2026-12-05): the spec, a ticker of ≤ 8 characters, and the wallet's first spec coin here or all its earlier
+// ones drew the buying (a fresh wallet per series, retired at its first miss). A launch of ours = the "first coin" row; later ones = the series row.
+// In-sample for the ticker rule (found 2026-12-05); the forward-test row is out of sample for the spec, not for the ticker.
+{
+  const short = (x: Row) => symbol.has(x.c.mint) && [...symbol.get(x.c.mint)!].length <= 8;
+  const earlier = (x: Row) => rows.filter((z) => z.deployer === x.deployer && z.t0 < x.t0);
+  const rule = (x: Row) => short(x) && earlier(x).every((z) => z.reach);
+  const R = rows.filter(rule);
+  line("following every rule: ticker ≤ 8, the wallet's first spec coin or all its earlier ones drew the buying", R);
+  line("… the wallet's first spec coin (a launch of ours)", R.filter((x) => earlier(x).length === 0));
+  line("… a later coin of the series (all earlier ones drew the buying)", R.filter((x) => earlier(x).length > 0));
+  line("… created after the spec was fixed (forward test)", R.filter((x) => x.t0 >= SPEC_FIXED));
+  line("… launched 12–24 IST (a lean, free to choose)", R.filter((x) => istHour(x.t0) >= 12));
+}
 const noHist = rows.length - hist.length;
 const noFund = rows.filter((x) => !x.c.deployerFunding).length;
 log(); log(`Deployer wallet rows (facts): ${hist.length} coins with the deployer wallet's history fetched${noHist ? `, ${noHist} without (\`npm run early-buyers -- --deployer-history\`)` : ""}`
@@ -492,6 +506,15 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
         ["the wallet's 2nd spec coin, its 1st won here (a series of ours)", w.filter((y) => !prevOf(prevOf(y)!) && prevOf(y)!.res > 0)],
         ["the wallet's 3rd–5th, all earlier ones won here", w.filter((y) => { let n = 0, z: R | undefined = prevOf(y); for (; z; z = prevOf(z)) { if (z.res <= 0) return false; n++; } return n >= 2 && n <= 4; })],
         ["forward test: the wallet's previous spec coin won here", w.filter((y) => y.x.t0 >= SPEC_FIXED && prevOf(y)!.res > 0)]] as [string, R[]][]; })(),
+    // Following every rule (2026-12-05): ticker ≤ 8, and the wallet's first spec coin or all its earlier ones drew the buying (the series rule).
+    ...(() => { const short = (y: R) => symbol.has(y.x.c.mint) && [...symbol.get(y.x.c.mint)!].length <= 8;
+      const earlier = (y: R) => rows.filter((z) => z.deployer === y.x.deployer && z.t0 < y.x.t0);
+      const R0 = at3.filter((y) => short(y) && earlier(y).every((z) => z.reach));
+      return [["following every rule (ticker ≤ 8; first coin, or all earlier ones drew the buying)", R0],
+        ["… the wallet's first spec coin (a launch of ours)", R0.filter((y) => earlier(y).length === 0)],
+        ["… a later coin of the series", R0.filter((y) => earlier(y).length > 0)],
+        ["… forward test (created after the spec was fixed)", R0.filter((y) => y.x.t0 >= SPEC_FIXED)],
+        ["… forward test, the wallet's first spec coin", R0.filter((y) => y.x.t0 >= SPEC_FIXED && earlier(y).length === 0)]] as [string, R[]][]; })(),
     // Per IST day (2026-12-03 22:00 IST): the drift check of the estimate itself, not only of "the buying comes".
     ...[...new Set(at3.map((y) => istDay(y.x.t0)))].sort().map((d) => [`${d} (IST)`, at3.filter((y) => istDay(y.x.t0) === d)] as [string, R[]]),
     ...hourGroups(at3, (y) => y.x.t0),

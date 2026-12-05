@@ -21,6 +21,10 @@ the later half, the forward test (coins after the spec was fixed) and without th
 
 So the factors that matter most are the ones that move step 1, and anything that delays steps 2–3.
 
+**Following every rule** (spec + ticker ≤ 8 + a fresh wallet per series, retired at its first miss; `npm run plan`, 2026-12-05 17:25 IST):
+the buying came 97.1% (482), risk replay 95.2% (estimate); a wallet's first coin (our launch) 93.7% / 90.1%, later coins of a series 98.5% / 97.4%;
+forward test first coins 75.8% (33, estimate). The first launch is the weak point.
+
 ## 1. Launch choices (known before launching)
 | factor | status | evidence (latest) | source |
 |---|---|---|---|
@@ -34,7 +38,7 @@ So the factors that matter most are the ones that move step 1, and anything that
 | Name content: a known memecoin ticker, a test-looking name, a non-Latin or emoji name | too few *(register)* | 10, 6 and 4 of 581 spec coins: spec launchers almost never do these; nothing to learn yet (fact) | Factor register |
 | Ticker all capitals | flips *(register)* | earlier half −0.3, later half +11.1 (fact) | Factor register |
 | No bundle (no other buyer in the create tx), no linked buyers | **rule** | bundles and operator series ("97–100%" at 3.46/3.49 SOL) hide the operator's own wallets' losses (fact) | `reports/early/20261202-0842.md` |
-| Launch hour (IST) | lean *(register)* | 12–24 IST 97.3% vs 00–12 91.3%, but without 5 Dec only 97.3% vs 95.0% (5 Dec's dip was 03–08 IST) (fact) | Factor register, plan "hour" rows |
+| Launch hour (IST) | lean *(register)*: prefer 12–24 IST (free) | 12–24 IST 97.3% vs 00–12 91.3%, without 5 Dec 97.3% vs 95.0%; following every rule 12–24 IST 226 of 228 (99.1%), 10 of the 14 remaining misses at 01–06 IST; night hours covered on 3 days only (fact) | Factor register, plan "following every rule" |
 | Market heat (creates of any type in the 10 min before) | flips *(register)* | below vs above the median: 94.1% vs 94.5% (fact) | Factor register |
 | Another spec-like launch in the 60 s before | no effect *(register)* | 93.8% vs 94.4% (fact) | Factor register |
 | **Market gate:** the buying came on ≥ 80% of the hour's earlier spec launches | **watch / untested** *(register)*, new 2026-12-05 | gate closed: 80.0% (35) vs open 94.8%, but 35 of 36 closed-gate coins are 5 Dec: needs a second dip day to validate (fact) | Factor register |
@@ -46,7 +50,7 @@ So the factors that matter most are the ones that move step 1, and anything that
 ## 2. The deployer wallet
 | factor | status | evidence (latest) | source |
 |---|---|---|---|
-| Wallet history: ≥ 3,000 earlier transactions (the count's cap) vs fewer | **no effect for a launch like ours** *(register)*, 2026-12-05 17:40 IST | all coins: 96.4% (532, 130 wallets) vs 67.3% (49, 36 wallets), every slice (the cut chosen after seeing the 1,000–2,999 bucket at 54.5%); each wallet's first coin 93.8% vs 83.3%; but **one-off launchers 87.8% (41) vs 88.9% (27): no gap** (flips in the register). The gap is light wallets launching on after misses (two wallets, 8 misses in 9 coins), which the retire rule stops. Ticker ≤ 8 helps within heavy wallets too (96.2% vs 82.8%): independent (fact) | Factor register |
+| Wallet history: ≥ 3,000 earlier transactions (the count's cap) vs fewer | **no effect for a launch like ours** *(register)*, 2026-12-05 17:15 IST | all coins: 96.4% (532, 130 wallets) vs 67.3% (49, 36 wallets), every slice (the cut chosen after seeing the 1,000–2,999 bucket at 54.5%); each wallet's first coin 93.8% vs 83.3%; but **one-off launchers 87.8% (41) vs 88.9% (27): no gap** (flips in the register). The gap is light wallets launching on after misses (two wallets, 8 misses in 9 coins), which the retire rule stops. Ticker ≤ 8 helps within heavy wallets too (96.2% vs 82.8%): independent (fact) | Factor register |
 | The deployer's first coin in our data (like ours) | no effect *(register)* | 92.2% (51) vs 94.2% (fact) | Factor register |
 | **Retire a wallet after its first miss** | **rule** | next coin drew the buying 99.0% after a coin that did (294), 40% after one that didn't (10) (fact) | `reports/plan/20261204-1424.md` |
 | Dumping fast doesn't burn the wallet | holds | after a coin whose dev sold within ~2 s, the next drew buying 57 of 57 (fact) | `reports/plan/20261204-1424.md` |

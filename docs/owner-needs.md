@@ -34,7 +34,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Fresh wallet (2026-12-04 18:40 IST, facts):** no penalty once matched: one-off launchers on Axiom drew the buying 87.5% from fresh and from used
      wallets alike (24 each). What a first launch lacks is a track record (series effect), not wallet age. Avoid looking like a spam launcher
      (many coins, same ticker repeated, from a wallet minutes old: one such wallet had 17 dead coins on 4 Dec).
-     Rechecked 2026-12-05 17:40 IST by transaction count: one-off launchers 88.9% (27, < 3,000 earlier txs) vs 87.8% (41, ≥ 3,000): still no gap.
+     Rechecked 2026-12-05 17:15 IST by transaction count: one-off launchers 88.9% (27, < 3,000 earlier txs) vs 87.8% (41, ≥ 3,000): still no gap.
    - **Wallet:** a fresh wallet, funded with the launch SOL before launching (when doesn't matter: corrected 2026-12-05, the earlier "funded < 1 h
      before: 99.2%" lean was an artefact of which coins had their funding checked; with all checked, 95.6% vs 94.9%). Keep it for the next launch while its coins draw the buying; **retire it after its
      first coin that draws none** (a wallet's next coin drew the buying 99.0% after one that did, 40% after one that didn't, 10).
@@ -98,7 +98,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
 
 ## Good to know (no action)
 - GitHub sometimes skips a scheduled run (the 2026-12-02 12:30 IST collect never fired). The sessions start missed runs by hand.
-- `HELIUS_PROJECT_ID` is a repository variable (2026-12-02); the workflows read the secret or the variable. **2026-12-05:** variables print in the public job logs: both project ids (`HELIUS_PROJECT_ID`, `_2`) are readable in the ledger job's log. A project id alone grants no access (the usage API also needs the key in the RPC URL), so this is optional: to keep logs clean, set them as secrets only (`gh secret set HELIUS_PROJECT_ID_2`) and delete the variables (`gh variable delete HELIUS_PROJECT_ID HELIUS_PROJECT_ID_2`); the workflows already prefer the secret.
+- `HELIUS_PROJECT_ID` is a repository variable (2026-12-02); the workflows read the secret or the variable. **2026-12-05:** variables print in the public job logs: both project ids (`HELIUS_PROJECT_ID`, `_2`) are readable in the ledger job's log. A project id alone grants no access (the usage API also needs the key in the RPC URL), so this is optional: to keep logs clean, set them as secrets only (`gh secret set HELIUS_PROJECT_ID_2`) and delete the variables (`gh variable delete HELIUS_PROJECT_ID`, then the same for `HELIUS_PROJECT_ID_2`); the workflows already prefer the secret.
 
 ## Done (newest first)
 - 2026-12-02 19:20 IST: faster sampling (1 s first 2 min, 5 s plain SOL coins to 30 min, 15 s the rest); ~50% more RPC calls per run, kept within the credit budgets.

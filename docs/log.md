@@ -2,7 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
-## 2026-12-05 17:40 IST (local session)
+## 2026-12-05 17:25 IST (local session)
+- `npm run plan` adds "following every rule" rows (spec + ticker ≤ 8 + series rule), facts and risk replay: buying 97.1% (482), replay 95.2%;
+  first coins 93.7% / 90.1%, series coins 98.5% / 97.4%, forward-test first coins 75.8% (33). Launch 12–24 IST 226 of 228 (lean). `reports/plan/20261205-1724.md`.
+
+## 2026-12-05 17:15 IST (local session)
 - Factor register: name content (theme keyword no effect; memecoin ticker, test-looking, non-Latin too few among spec coins); bots' spec return the day
   before vs the next day's buying: 5 pairs, no signal (12-01 −4.9% → 96.4%; 12-04 −10.2% → 74.6%).
 - **Wallet history:** < 3,000 earlier txs 67.3% (49) vs 96.4% (532), but one-off launchers 88.9% (27) vs 87.8% (41): no gap for a launch like ours;

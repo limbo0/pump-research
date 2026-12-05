@@ -26,6 +26,11 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | … and its first spec coin in our data | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | wallet with one launch of the spec here (one-off) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | wallet with 2+ launches of the spec | – | – | – | – |
+| following every rule: ticker ≤ 8, the wallet's first spec coin or all its earlier ones drew the buying | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| … the wallet's first spec coin (a launch of ours) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| … a later coin of the series (all earlier ones drew the buying) | – | – | – | – |
+| … created after the spec was fixed (forward test) | – | – | – | – |
+| … launched 12–24 IST (a lean, free to choose) | – | – | – | – |
 
 Deployer wallet rows (facts): 0 coins with the deployer wallet's history fetched, 2 without (`npm run early-buyers -- --deployer-history`).
 
@@ -204,6 +209,11 @@ By group, landing 3 slots after the trigger slot (~1.2 s):
 | the wallet's 2nd spec coin, its 1st won here (a series of ours) | 0 | – | – | – | – | – | – | – |
 | the wallet's 3rd–5th, all earlier ones won here | 0 | – | – | – | – | – | – | – |
 | forward test: the wallet's previous spec coin won here | 0 | – | – | – | – | – | – | – |
+| following every rule (ticker ≤ 8; first coin, or all earlier ones drew the buying) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| … the wallet's first spec coin (a launch of ours) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
+| … a later coin of the series | 0 | – | – | – | – | – | – | – |
+| … forward test (created after the spec was fixed) | 0 | – | – | – | – | – | – | – |
+| … forward test, the wallet's first spec coin | 0 | – | – | – | – | – | – | – |
 | 2026-11-29 (IST) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | hour 08–12 IST | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | 2026-11-29 (latest day), its hour bands only | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
