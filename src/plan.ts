@@ -506,7 +506,50 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
     log(statRow(`… where the trigger didn't fire (a miss, sold at ${SEC} s)`, both.filter((y) => !y.r.fired)));
     const firstRule = (y: R) => symbol.has(y.x.c.mint) && [...symbol.get(y.x.c.mint)!].length <= 8 && !rows.some((z) => z.deployer === y.x.deployer && z.t0 < y.x.t0);
     log(statRow("… following every rule, the wallet's first spec coin (our launch)", both.filter(firstRule)));
-    log(statRow("… the same, forward test (created after the spec was fixed)", both.filter((y) => firstRule(y) && y.x.t0 >= SPEC_FIXED))); }
+    log(statRow("… the same, forward test (created after the spec was fixed)", both.filter((y) => firstRule(y) && y.x.t0 >= SPEC_FIXED)));
+
+    // Dynamic exit (2026-12-06, optimal stopping on slots): after the trigger, hold while the others' net buying keeps rising; decide to sell at the
+    // first slot where it is d points below its peak so far, or at C slots after the trigger; the sell lands L = K slots after the decision (the
+    // fixed rule is C = 0). Costs as we'd run it. (d, C) chosen on the earlier half (most wins, then the highest mean), scored on the later half
+    // and the forward test, all on the same coins (those whose early window covers the longest hold). Estimate built from facts.
+    const asRun = (g: Row[], decide: (x: Row) => number | undefined): R[] => g.flatMap((x) => {
+      const r = replay(x.c, curveOf(x.c.mint)!, x.linked, decide(x), K, SEC); if (!r) return [];
+      const res = sol(r.trade) - cr.med * sol(r.cost) - TIP + sol(r.creatorFees); return [{ x, r, res, perSol: res / sol(r.cost) }]; });
+    const dyn = (d: number, C: number) => (x: Row) => { const F = fireSlotOf(x); if (F === undefined) return undefined;
+      let peak = -Infinity; for (let s0 = F; s0 < F + C; s0++) { const n = 100 * netAtPath(x.slots, s0); peak = Math.max(peak, n); if (peak - n >= d) return s0; } return F + C; };
+    const DS = [0.5, 1, 2, 3, 5, Infinity], CS = [0, 2, 5, 8, 13, 20], CMAX = Math.max(...CS);
+    const cover = new Set(asRun(base, (x) => { const F = fireSlotOf(x); return F === undefined ? undefined : F + CMAX; }).map((y) => y.x));
+    const pool = base.filter((x) => cover.has(x)), sortedP = [...pool].sort((p, q) => p.t0 - q.t0), midP = sortedP.length ? sortedP[Math.floor(sortedP.length / 2)].t0 : 0;
+    const score = (g: R[]) => ({ w: g.filter((y) => y.perSol > 0).length / (g.length || 1), m: g.reduce((s0, y) => s0 + y.perSol, 0) / (g.length || 1) });
+    const grid = DS.flatMap((d) => CS.filter((C) => C > 0 || d === Infinity).map((C) => ({ d, C, e: score(asRun(pool.filter((x) => x.t0 < midP), dyn(d, C))) })))
+      .sort((p, q) => q.e.w - p.e.w || q.e.m - p.e.m);
+    const name = (d: number, C: number) => (C === 0 ? `fixed: sell at the trigger (lands ${K} slots later)` : d === Infinity ? `hold ${C} slots after the trigger, then sell` : `sell when ${d} pts below the peak, at most ${C} slots after the trigger`);
+    log(); log(`**Dynamic exit** (optimal stopping on slots, estimate, as we'd run it): hold while the others' net buying rises, sell when it falls d pts below its`);
+    log(`peak or C slots after the trigger; the sell lands ${K} slots after the decision. ${pool.length} coins whose early window covers ${CMAX} slots after the trigger;`);
+    log(`(d, C) chosen on the earlier half (most wins, then the highest mean). Earlier half, top 5 of ${grid.length}: ${grid.slice(0, 5).map((g) => `${g.C === 0 ? "fixed" : `${g.d === Infinity ? "–" : g.d} pts / ${g.C} slots`} ${(100 * g.e.w).toFixed(1)}% ${(100 * g.e.m).toFixed(1)}%`).join("; ")}.`);
+    const pick = grid[0], later = pool.filter((x) => x.t0 >= midP), fwd = pool.filter((x) => x.t0 >= SPEC_FIXED);
+    const best = [...grid].sort((p, q) => q.e.m - p.e.m)[0];
+    if (best) log(`Highest mean on the earlier half instead: ${name(best.d, best.C)}: ${(100 * best.e.w).toFixed(1)}% wins, mean ${(100 * best.e.m).toFixed(1)}% (what chasing the upside costs in wins).`);
+    log(); log(`| exit rule | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per ${STAKE.toFixed(2)} SOL launch (n) |`); log("|---|---|---|---|---|---|---|---|---|");
+    for (const [lab, g] of [["later half", later], ["forward test", fwd]] as [string, Row[]][]) {
+      log(statRow(`${lab}: ${name(Infinity, 0)}`, asRun(g, dyn(Infinity, 0))));
+      if (pick && pick.C > 0) log(statRow(`${lab}: ${name(pick.d, pick.C)} (chosen)`, asRun(g, dyn(pick.d, pick.C))));
+      if (best && best !== pick) log(statRow(`${lab}: ${name(best.d, best.C)} (highest mean, earlier half)`, asRun(g, dyn(best.d, best.C))));
+    }
+    // The frontier (win rate vs mean) by hold length, earlier and later half: the owner's goal ranks wins first, but the mean is what a bankroll earns.
+    log(); log("Hold length after the trigger, wins and mean result per SOL (earlier half → later half):"); log();
+    log("| hold | earlier half | later half | forward test |"); log("|---|---|---|---|");
+    for (const C of CS) { const f = (g: Row[]) => { const e = score(asRun(g, dyn(Infinity, C))); return `${(100 * e.w).toFixed(1)}% / ${e.m >= 0 ? "+" : ""}${(100 * e.m).toFixed(1)}%`; };
+      log(`| ${C ? `${C} slots (~${(C * SLOT_SEC).toFixed(1)} s)` : "none (sell at the trigger)"} | ${f(pool.filter((x) => x.t0 < midP))} | ${f(later)} | ${f(fwd)} |`); }
+    log();
+    // The replay keeps the others' real trades up to our sell; where the real dev sold before it, those trades reacted to a dump our holding launch
+    // wouldn't make. Both rules again on the coins where the real dev's first sell came after the longer hold's sell (faithful for both).
+    if (best && best.C > 0) {
+      const devSell = (x: Row) => { const W = new Set(x.c.wallets); const sl = x.c.trades.filter((t) => W.has(t.user) && !t.buy).map((t) => t.slot); return sl.length ? Math.min(...sl) : Infinity; };
+      const faithful = pool.filter((x) => { const D = dyn(best.d, best.C)(x); const sellAt = (D ?? x.c.createSlot + Math.round(SEC / SLOT_SEC)) + K; return devSell(x) > sellAt; });
+      log(statRow(`real dev still holding at the longer sell (${faithful.length} coins): ${name(Infinity, 0)}`, asRun(faithful, dyn(Infinity, 0))));
+      log(statRow(`… same coins: ${name(best.d, best.C)}`, asRun(faithful, dyn(best.d, best.C))));
+    } }
   const sorted3 = [...at3].sort((p, q) => p.x.t0 - q.x.t0), mid3 = sorted3.length ? sorted3[Math.floor(sorted3.length / 2)].x.t0 : 0;
   const nPer3 = new Map<string, number>(); for (const x of rows) nPer3.set(x.deployer, (nPer3.get(x.deployer) ?? 0) + 1);
   log(); log(`By group, landing ${K} slots after the trigger slot (~${(K * SLOT_SEC).toFixed(1)} s):`);

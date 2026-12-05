@@ -82,6 +82,7 @@ what we know before launching: base risk, each capped at about −4.8% (estimate
 | **Claim our creator fees** | holds (ours by protocol) | our own buy and sell + the others' trades before our sell: mean 0.046 SOL per launch; counted, the mean when losing −4.2% → −3.6% (estimate) | plan "Risk" |
 | The loss case (no buying) | measured | through a router, fees unclaimed: −4.4% mean, worst −5.8%; **as we'd run it (straight to Pump + creator fees claimed): −2.6% mean, worst −4.1%** (36 misses, estimate, 2026-12-05 21:38 IST) | plan "Risk" |
 | **The launch as we'd run it** (every rule, first coin, straight to Pump, creator fees claimed) | estimate | 91.7% wins (144), mean +28.1% per SOL, worst −3.1%; forward test 80.0% (35), mean +18.0%. Assumed: a direct sell with a 0.01 SOL tip lands as fast as a router's (unmeasured) | plan "Risk" |
+| Sell timing: hold after the trigger (optimal stopping on slots) | **sell at the trigger** for wins; holding is a mean-vs-wins trade-off *(plan risk)*, 2026-12-05 23:59 IST | later half: none 90.1% / +29.3%, 8 slots 89.8% / +34.3%, 20 slots 87.3% / +44.4%; no peak-drop rule beat selling at once on the earlier half (estimate) | plan "Dynamic exit" |
 
 ## 5. Outside conditions (not ours to choose: watch, and wait out)
 | factor | status | evidence (latest) | source |

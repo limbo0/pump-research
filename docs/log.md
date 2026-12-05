@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 23:59 IST (local session)
+- `npm run plan` risk: "Dynamic exit" (optimal stopping on slots, chosen on the earlier half): selling at the trigger keeps the most wins; holding
+  ~8 s: later half 87.3% / +44.4% vs 90.1% / +29.3% (a mean-vs-wins trade-off; same direction where the real dev still held). `reports/plan/20261205-2359.md`.
+- `npm run json` (formatted view of data files through jq); `data/` test runs and old logs deleted; collect run started by hand 23:14 IST (schedule late).
+
 ## 2026-12-05 22:45 IST (scheduled agent)
 - **Data:** nothing new since the 21:38 IST session (12 runs, 12 ledgers, 12 early files + 8 shadow; shadow session 9 still local). Refresh reports
   duplicated the earlier ones: dropped. `gh`: no failures to retry (the 13:40 UTC early-buyers failure was the missing file, re-run ok). The daily

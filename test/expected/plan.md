@@ -193,6 +193,32 @@ A sell sent straight to Pump skips the router's fee (scenario, estimate: the cre
 | … following every rule, the wallet's first spec coin (our launch) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
 | … the same, forward test (created after the spec was fixed) | 0 | – | – | – | – | – | – | – |
 
+**Dynamic exit** (optimal stopping on slots, estimate, as we'd run it): hold while the others' net buying rises, sell when it falls d pts below its
+peak or C slots after the trigger; the sell lands 3 slots after the decision. 1 coins whose early window covers 20 slots after the trigger;
+(d, C) chosen on the earlier half (most wins, then the highest mean). Earlier half, top 5 of 31: 0.5 pts / 2 slots 0.0% 0.0%; 0.5 pts / 5 slots 0.0% 0.0%; 0.5 pts / 8 slots 0.0% 0.0%; 0.5 pts / 13 slots 0.0% 0.0%; 0.5 pts / 20 slots 0.0% 0.0%.
+Highest mean on the earlier half instead: sell when 0.5 pts below the peak, at most 2 slots after the trigger: 0.0% wins, mean 0.0% (what chasing the upside costs in wins).
+
+| exit rule | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per 5.00 SOL launch (n) |
+|---|---|---|---|---|---|---|---|---|
+| later half: fixed: sell at the trigger (lands 3 slots later) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
+| later half: sell when 0.5 pts below the peak, at most 2 slots after the trigger (chosen) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
+| forward test: fixed: sell at the trigger (lands 3 slots later) | 0 | – | – | – | – | – | – | – |
+| forward test: sell when 0.5 pts below the peak, at most 2 slots after the trigger (chosen) | 0 | – | – | – | – | – | – | – |
+
+Hold length after the trigger, wins and mean result per SOL (earlier half → later half):
+
+| hold | earlier half | later half | forward test |
+|---|---|---|---|
+| none (sell at the trigger) | 0.0% / +0.0% | 0.0% / -1.8% | 0.0% / +0.0% |
+| 2 slots (~0.8 s) | 0.0% / +0.0% | 0.0% / -1.8% | 0.0% / +0.0% |
+| 5 slots (~2.0 s) | 0.0% / +0.0% | 0.0% / -1.8% | 0.0% / +0.0% |
+| 8 slots (~3.2 s) | 0.0% / +0.0% | 0.0% / -1.8% | 0.0% / +0.0% |
+| 13 slots (~5.2 s) | 0.0% / +0.0% | 0.0% / -1.8% | 0.0% / +0.0% |
+| 20 slots (~8.0 s) | 0.0% / +0.0% | 0.0% / -1.8% | 0.0% / +0.0% |
+
+| real dev still holding at the longer sell (1 coins): fixed: sell at the trigger (lands 3 slots later) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
+| … same coins: sell when 0.5 pts below the peak, at most 2 slots after the trigger | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
+
 By group, landing 3 slots after the trigger slot (~1.2 s):
 
 | group | launches | wins | mean result per SOL | median | 5th pct | worst | mean when losing | mean SOL per 5.00 SOL launch (n) |

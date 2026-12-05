@@ -534,6 +534,24 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### Sell timing as optimal stopping: selling at the trigger wins most; holding ~3 s costs ~nothing on newer data and adds ~5 points (2026-12-05 23:59 IST, `reports/plan/20261205-2359.md`) estimate from facts
+Does holding after the trigger pay? A stopping rule: hold while the others' net buying rises, sell when it falls d points below its peak or C slots
+after the trigger (the sell lands 3 slots after the decision; costs as we'd run it). 567 coins whose early window covers 20 slots after the trigger;
+(d, C) chosen on the earlier half (most wins, then the highest mean), scored on the later half and the forward test.
+
+| hold after the trigger | earlier half (wins / mean) | later half | forward test |
+|---|---|---|---|
+| none (today's rule) | 95.4% / +29.2% | 90.1% / +29.3% | 88.2% / +27.6% |
+| 8 slots (~3 s) | 92.6% / +34.2% | 89.8% / +34.3% | 88.2% / +32.0% |
+| 13 slots (~5 s) | 92.2% / +41.7% | 89.1% / +39.2% | 87.3% / +36.3% |
+| 20 slots (~8 s) | 92.6% / +47.9% | 87.3% / +44.4% | 85.7% / +40.6% |
+
+- **For the win-rate goal, the rule stays: sell at the trigger.** It was chosen on the earlier half; no peak-drop rule (0.5–5 points) beat it.
+- **A trade-off for the bankroll:** holding ~8 s lowers wins ~3 points but raises the mean by ~15 points (a 5 SOL launch returns 2.55 vs 1.69 SOL
+  on the later half); the worst case doesn't change (−4.1%: the dev bought first). On the newer halves a ~3 s hold costs ≤ 0.3 points of wins.
+- **Bias check:** the replay keeps the others' real trades; where the real dev sold before our later sell, those trades reacted to a dump a holding
+  launch wouldn't make. On the 115 coins whose real dev was still holding: fixed 73.9% / +19.5%, hold 20 slots 70.4% / +29.3%: same direction.
+
 ### Shadow session 9 and code-review fixes (2026-12-05 22:41 IST, `reports/shadow/20261205-2240.md`, `reports/plan/20261205-2241.md`) `early` facts
 - **Session 9 (20:10–22:10 IST, live, public RPC):** 19 spec launches (9.5 an hour, a normal evening); the facts' buying came on **19 of 19**; the live
   trigger fired on 18 (one live miss, no false fire; all sessions 206 of 216 agree). 5 Dec evening (sessions 8 + 9) 27 of 28 vs the night's 44 of 59:
