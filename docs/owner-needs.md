@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-05 05:45 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-05 09:25 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -62,7 +62,11 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Still assumed:** the send-to-land time (this repo never sends: 11% of real devs land within 3 slots of the trigger, so it's achievable, not
      measured for you), and that your launch draws the same buyers as the sample.
 
-   **When:** the buying came less often on 2026-12-03 (91.8% vs 96–100% on earlier days); that dip was the wallets launching that day (repeat wallets 98.0%,
+   **When (2026-12-05 09:25 IST): keep waiting.** The 5 Dec night (03:20–08:20 IST) was the weakest day on record: the buying came on 71.9% of
+   spec launches (23 of 32, facts; wallets new that day: first coins 5 of 9), and the sell plan, replayed on that night's collect run, won 70.3%
+   of 229 coins like yours (69.6% of 46 Axiom round launches; simulation) against 92–97% on each of the three days before. Not the hours (the same
+   hours on earlier days: 95.4%). 4 Dec was normal, so it is one night so far; if the next run's day is also low, the edge may be fading.
+   Earlier: the buying came less often on 2026-12-03 (91.8% vs 96–100% on earlier days); that dip was the wallets launching that day (repeat wallets 98.0%,
    wallets new that day 79.2%), not the market or the hours. Today's (12-04) runs show whether it holds. If you test, start small (a few launches): a
    launch can't lose much, and the real risk is the buyers changing habits, which the daily plan reports and shadow sessions watch.
 

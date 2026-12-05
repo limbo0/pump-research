@@ -514,6 +514,26 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
   lost broadly on 4 Dec's spec coins (whose devs also made less: mean +38.6% per SOL vs +64.3% on 12-03). One part-day (12:42–17:42 IST); the alarm
   is two days below −2% in a row (SKILL step 4d). If 5 Dec's run repeats it, bots have a reason to cut their buying of round Axiom launches.
 
+### 5 Dec night run: the weakest day on record, in the simulation too (2026-12-05 09:25 IST, `reports/backtest/20261205-0918-real.md`, `-0921-real.md`, `reports/plan/20261205-0909.md`, `reports/shadow/20261205-0909.md`) simulation + facts
+- **Data:** run `20261204-2150` (5 Dec 03:20–08:20 IST, 7,115 coins, health ok) → 12 full runs. Its ledger and early-buyers jobs were still running
+  at 09:25 IST, so the real-dev (ledger) numbers don't include it yet; the plan's 5 Dec rows come from shadow sessions 6–7 and the early-facts re-run.
+- **New (code):** the backtest prints **"By IST day of create (drift check, simulation)"**: P(profit) of the top plan and of the spec's +3 pt sell per
+  IST day, split into a wallet's first coin in our data vs wallets with earlier coins. It covers every coin the collector followed, far more than the
+  early-buyer facts.
+- **Simulation, like for like 2–5 SOL, fast-sampled runs (0.02 SOL launch cost), `mkt-all-at +2pt` by IST day:** 12-02 92.8% (446), 12-03 92.2% (344),
+  12-04 96.5% (143), **12-05 70.3% (229; 90% CI 65–75%)**. Wallets' first coins on 5 Dec 61.7% (107), wallets with earlier coins 77.9% (122).
+  Axiom round only: 12-02 96.9% (98), 12-03 97.8% (89), 12-04 97.1% (34), **12-05 69.6% (46)**. No earlier day was below 84.8% (11-30, at 15 s polls,
+  which score lower). All 6 fast-sampled runs pooled: 88.6% (1,162; was 92.5% of 790 on 2026-12-03), out of sample 85.7% (was 91.9%): the later half
+  now holds 5 Dec.
+- **Not the hours:** the same 00–08 IST hours on earlier days: buying 95.4% (plan facts); the 2 Dec night run (03:23 IST, 15 s polls) simulated 85.6%.
+- **Facts (plan, early data):** 5 Dec buying 71.9% (23 of 32) vs 96.2% earlier; drift check: wallets seen on earlier days 16 of 18 (ok), wallets
+  new that day 7 of 14 and first coins 5 of 9 (**low**, chance 0.001). The collector view adds: many 5 Dec misses are repeat dead launchers (round Axiom
+  2–5 SOL coins of any type: one wallet launched 8 with no buying on any, another 9 in 15 minutes), which our series rule would have retired after the first miss.
+- **Shadow session 7** (05:52–08:22 IST, 14 spec launches, public RPC) is in `reports/shadow/20261205-0909.md`: across 7 sessions live and facts agree
+  167 of 175 (no false fire); the session's own early facts are still being fetched.
+- **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
+  the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
+
 ### Correction: the deployer's funding makes no clear difference (2026-12-05 05:50 IST, `reports/plan/20261205-0551.md`) `early` facts + estimate
 - **The bug:** early-buyers looked up the deployer's funding only when it had checked some big buyer's funding. Coins with no big buyer had no record
   (209 of 2,467 coins), so most coins nobody bought fell out of every funding row. Their own group, "funding not checked", drew the buying 0 of 10.

@@ -74,6 +74,7 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   buying 93.0%, risk k = 3 92.3% (estimate, `reports/plan/20261204-2200.md`). Bots' spec return 4 Dec −10.2% (−10.0% without the worst coin, a new column in `npm run bots`): first day below −2%, watch.
 - 2026-12-05 05:45 IST: 6 shadow sessions (176 spec launches; live and facts disagree on 8 of 170, no false fire). 5 Dec night 74.1% buying (27):
   repeat wallets 14 of 15, new wallets 6 of 12, as 3 Dec. Forward test 189: risk k = 3 89.4%, first coins 72.7% (33) (`reports/plan/20261205-0534.md`). Helius 81% used: jobs run on Alchemy + Chainstack until 29 Dec.
+- 2026-12-05 09:25 IST: 12 full runs (+ `20261204-2150`, 5 Dec 03:20–08:20 IST; ledger + early facts pending). The backtest prints "By IST day of create" (drift check, simulation; first coin vs wallets with earlier coins): 5 Dec `mkt-all-at +2pt` 70.3% (229, 2–5 SOL like for like) vs 92–97% on 12-02…12-04, Axiom round 69.6% (46); facts 5 Dec buying 71.9% (32). One night, not the hours: watch (`reports/backtest/20261205-0921-real.md`, FINDINGS "5 Dec night run").
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 

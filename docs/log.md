@@ -2,6 +2,21 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 09:25 IST (scheduled agent)
+- **Data:** new collect run `20261204-2150` (GitHub 47432388706, 5 Dec 03:20–08:20 IST, 7,115 coins, ok) → 12 full runs; shadow session 7
+  (`shadow/20261205-0022`, 05:52–08:22 IST, 14 spec launches) on `data`. Still running at 09:25 IST: its ledger (47469918219) and early-buyers
+  (47470183485); no workflow dispatched (both pending/running, today's Sat 23:00 IST collect not due). Bot pairs fetched 27,230 of 27,234.
+- **Reports:** refresh `reports/backtest/20261205-0908.md`, `deployers/`, `launch-rules/`, `launch-model/`, `early/`, `bots/`, `plan/` `20261205-0908/0909`
+  (ledgers and early data unchanged except 5 re-fetched shadow-6 coins); like for like `reports/backtest/20261205-0918-real.md` (12 runs, 2,405 coins)
+  and fast-sampled runs `-0921-real.md` (1,162 coins); `reports/shadow/20261205-0909.md` (7 sessions: live vs facts agree 167 of 175, no false fire).
+- **Simulation:** fast runs `mkt-all-at +2pt` 88.6% (was 92.5% of 790), out of sample 85.7% (was 91.9%). By IST day: 12-02 92.8%, 12-03 92.2%,
+  12-04 96.5%, **12-05 70.3% (229)**; Axiom round 12-05 69.6% (46) vs 97–98%.
+- **Facts:** 5 Dec buying 71.9% (23 of 32); drift check new wallets' first coins 5 of 9 (low), seen wallets 16 of 18 (ok). 4 Dec's first-coin row
+  was ok, so not two days in a row; owner-needs "When" says keep waiting. Owner notified.
+- **Built:** backtest section "By IST day of create (drift check, simulation)" (top plan + spec sell per day, wallet's first coin vs earlier coins);
+  `test/expected/backtest*.md` updated (one new table, nothing else moved).
+- **Next:** 22:00 IST run: the 2150 ledger + early facts → are 5 Dec's misses first coins or repeat dead launchers; Sat 23:00 IST collect → a second day?
+
 ## 2026-12-05 05:55 IST (local session)
 - **Correction (facts):** the deployer's funding was only looked up when a big buyer's funding was checked, so 209 of 2,467 coins (mostly coins nobody
   bought) had none. Fixed (`early-buyers` always records it; `--deployer-funding` fills it in: 678 public-RPC requests; 17 early files pushed).
