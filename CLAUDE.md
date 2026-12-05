@@ -138,7 +138,7 @@ and smoke files. `npm run refresh` picks only full runs (≥ 30 min discovery, f
 
 ## How it works
 - **RPC endpoints** (`src/rpc.ts`, 2026-12-01): `SOLANA_RPC_URL` (one URL or several, comma/space-separated) plus `SOLANA_RPC_URL_2`, `_3`, … (GitHub secrets of the
-  same names, up to `_3` in the workflows); unset → the public RPC. Every `rpc()` call goes through one **pool**: the ready endpoint with the lowest
+  same names, up to `_4` in the workflows; budgets per endpoint, so two accounts of one provider each keep their own; Helius project ids `HELIUS_PROJECT_ID`, `_2`, …, each key finds its own); unset → the public RPC. Every `rpc()` call goes through one **pool**: the ready endpoint with the lowest
   (in flight + 1) × recent latency gets the request, so faster endpoints take more; one that answers 429/5xx or fails cools down (0.5 s doubling to 30 s,
   a burst counts once) and the retry goes elsewhere; a `getTransaction` that one endpoint returns null for is asked of the others first. Each endpoint learns its rate limit
   (requests in flight: a 429 halves it, successes raise it) and its plan: a "not on your plan" answer (403, archive not available, method not found)

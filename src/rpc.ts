@@ -87,8 +87,9 @@ function pick(skip: Set<Endpoint>, method: string): Endpoint | { waitMs: number 
 // and `poolExhausted()` tells the job to save and stop. The collector sets none.
 const overBudget = (e: Endpoint) => e.budget !== undefined && e.spent >= e.budget;
 /** Gives the endpoint(s) with this host a budget for the rest of this process, in the unit of `cost` (per successful request of a method). */
-export function setBudget(host: string, units: number, cost: (method: string) => number) {
-  for (const e of endpoints()) if (e.host === host) { e.budget = units; e.cost = cost; }
+export function setBudget(host: string, units: number, cost: (method: string) => number, index?: number) {
+  // `index` (2026-12-05): the endpoint's place in rpcUrls(), so two accounts of one provider on the same host keep their own budgets.
+  endpoints().forEach((e, i) => { if (index !== undefined ? i === index : e.host === host) { e.budget = units; e.cost = cost; } });
 }
 /** True when no endpoint can take `method` any more (all over budget or not serving it): the job should save and stop. */
 export function poolExhausted(method = "getTransaction"): boolean { return endpoints().every((e) => overBudget(e) || e.unsupported.has(method)); }

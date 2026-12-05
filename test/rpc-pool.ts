@@ -3,7 +3,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { defaultConcurrency, mapLimit, poolExhausted, poolSummary, publicOnly, resetPool, rpc, rpcHosts, rpcUrls, setBudget } from "../src/rpc";
-import { costOf, jobBudget, parseAlchemy, parseHelius } from "../src/rpc-usage";
+import { costOf, heliusProjects, jobBudget, parseAlchemy, parseHelius } from "../src/rpc-usage";
 
 const counts: Record<string, number> = { A: 0, B: 0, C: 0 };
 function fake(name: string, delayMs: number, opts: { limitFirst?: number; noTx?: boolean; maxAtOnce?: number; noArchive?: boolean; gtfa?: boolean } = {}): Promise<Server> {
@@ -122,6 +122,8 @@ const check = (name: string, ok: boolean, detail = "") => results.push([name, ok
   // 10 days left, 486,100 left of 500,000: reserve 20% → spare 386,100; pace 2 days of 48,610/day = 97,220 → the job may use 97,220.
   check("job budget = min(remaining − reserve, 2 days at the even pace)", jobBudget(hu, new Date("2026-04-21T00:00:00Z")) === 97220 && jobBudget({ ...hu, remaining: null }, new Date()) === null,
     String(jobBudget(hu, new Date("2026-04-21T00:00:00Z"))));
+  const hp = heliusProjects({ HELIUS_PROJECT_ID: " p1 ", HELIUS_PROJECT_ID_2: "p2, p3", HELIUS_PROJECT_ID_3: "p1", HELIUS_PROJECT_IDX: "no" });
+  check("Helius project ids: _ID, then _ID_2 …, split and deduplicated (one per account)", JSON.stringify(hp) === '["p1","p2","p3"]' && heliusProjects({}).length === 0, JSON.stringify(hp));
   check("cost per request: Alchemy CU by method, Helius 1 credit", costOf("alchemy", "getTransaction") === 40 && costOf("alchemy", "getMultipleAccounts") === 20 && costOf("helius", "getTransaction") === 1);
 
   env["SOLANA_RPC_URL"] = "0123456789abcdef"; resetPool();

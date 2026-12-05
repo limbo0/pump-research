@@ -248,7 +248,7 @@ Example: `npm run backtest -- data/20261129-0540.json.gz --dev-buy 2`.
 | `ledger` | after every `collect` run, daily at 17:30 IST | **Run workflow**; `args` box for extra options, e.g. `--refetch` or `--limit 100` | `ledgers/<id>.json.gz` on `data` |
 | `early-buyers` | never on its own (RPC-heavy: the owner decides) | **Run workflow**; `args` box, default `--min-dev-sol 2 --max-dev-sol 5` | `early/<id>.json.gz` on `data` |
 
-All need the `SOLANA_RPC_URL` secret (`SOLANA_RPC_URL_2`, `_3`: optional extra endpoints that share the work). Step-by-step: `docs/github-actions.md`.
+All need the `SOLANA_RPC_URL` secret (`SOLANA_RPC_URL_2`, `_3`, `_4`: optional extra endpoints that share the work; `HELIUS_PROJECT_ID_2` for a second Helius account's usage). Step-by-step: `docs/github-actions.md`.
 
 ## A typical week
 

@@ -40,13 +40,14 @@ The job runs on a fresh `ubuntu-latest` machine, and GitHub kills it after **330
 | Save to `data` branch | gzip, then commit `runs/YYYYMMDD-HHMM.json.gz` | seconds |
 | Upload artifact | Same file as a 30-day backup | seconds |
 
-Usage budgets for the `ledger` and `early-buyers` jobs (optional): `HELIUS_PROJECT_ID` (a secret or a repository variable: not a key; Helius dashboard → your project's id) and `ALCHEMY_ADMIN_KEY`
+Usage budgets for the `ledger` and `early-buyers` jobs (optional): `HELIUS_PROJECT_ID` (a secret or a repository variable: not a key; Helius dashboard → your project's id; a second Helius account's id in `HELIUS_PROJECT_ID_2`: each key finds its own project) and `ALCHEMY_ADMIN_KEY`
 (Alchemy dashboard → Security → Access Keys, with usage read), and the repository variable `ALCHEMY_MONTHLY_CU` (your plan's monthly compute units);
 without them the jobs run unbudgeted, as before (see `npm run rpc-usage` in docs/commands.md).
-Secrets: `SOLANA_RPC_URL`, `SOLANA_RPC_URL_2`, `SOLANA_RPC_URL_3` and `SOLANA_WS_URL` (all optional) are passed in as environment variables. If they're all empty,
+Secrets: `SOLANA_RPC_URL`, `SOLANA_RPC_URL_2`, `SOLANA_RPC_URL_3`, `SOLANA_RPC_URL_4` and `SOLANA_WS_URL` (all optional) are passed in as environment variables. If they're all empty,
 the collector uses the free public mainnet RPC. With several endpoints, polling is shared across them and the collector subscribes on each one's websocket
 (duplicates dropped), so a websocket drop on one endpoint loses no coins. To add one: repo Settings → Secrets and variables → Actions → New secret `SOLANA_RPC_URL_2`.
-The URL can contain an API key, so logs only ever show its host (e.g. `mainnet.helius-rpc.com`).
+The URL can contain an API key, so logs only ever show its host (e.g. `mainnet.helius-rpc.com`). A second Helius account: use its Gatekeeper URL
+(`beta.helius-rpc.com`, same key, credits and methods, routed through Helius's edge), so the logs tell the two accounts apart (budgets are per endpoint either way).
 
 ## 3. Inside the Collect step (`src/collect.ts`)
 

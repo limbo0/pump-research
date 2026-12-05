@@ -5,7 +5,7 @@
 //
 // Providers (only hosts and numbers are ever printed or saved, never keys):
 // - Helius: Admin API `GET https://admin-api.helius.xyz/v0/admin/projects/{id}/usage`, header X-Api-Key = the key in the Helius RPC URL, project id from
-//   env HELIUS_PROJECT_ID (Helius dashboard → project). Unit: credits (standard RPC calls: 1 each). Fields used: creditsUsed, creditsRemaining,
+//   env HELIUS_PROJECT_ID, HELIUS_PROJECT_ID_2, … (Helius dashboard → project; one per account, each key finds its own). Unit: credits (standard RPC calls: 1 each). Fields used: creditsUsed, creditsRemaining,
 //   subscriptionDetails.creditsLimit, subscriptionDetails.plan, creditCycle.end.
 // - Alchemy: Usage API `GET https://admin-api.alchemy.com/v1/usage/summary`, header `Authorization: Bearer <ALCHEMY_ADMIN_KEY>` (an Access Key with
 //   usage read, not the app key). Unit: compute units (CU). Fields: data.totals.monthToDate.amount, data.usageLimit.{limit,remaining} when a cap is
@@ -25,6 +25,12 @@ export function costOf(provider: string, method: string): number {
 }
 export const providerOf = (url: string) => /helius/i.test(hostOf(url)) ? "helius" : /alchemy/i.test(hostOf(url)) ? "alchemy" : "other";
 const clean = (t: string) => t.replace(/(https?|wss?):\/\/\S+/g, "<url>").replace(/[A-Za-z0-9_-]{24,}/g, "<…>").slice(0, 120);
+
+/** Helius project ids, one per account: HELIUS_PROJECT_ID, then HELIUS_PROJECT_ID_2 … _9 (each may also hold several, comma- or space-separated). */
+export function heliusProjects(vars: Record<string, string | undefined> = ENV): string[] {
+  const names = ["HELIUS_PROJECT_ID", ...Array.from({ length: 8 }, (_, i) => `HELIUS_PROJECT_ID_${i + 2}`)];
+  return [...new Set(names.flatMap((n) => (vars[n] ?? "").split(/[\s,]+/).filter(Boolean)))];
+}
 
 /** Parses a Helius project-usage response (pure; tested). */
 export function parseHelius(host: string, j: any): Usage {
@@ -55,10 +61,17 @@ export async function fetchUsage(): Promise<Usage[]> {
     const unknown = (why: string): Usage => ({ host, provider, unit: provider === "alchemy" ? "CU" : "credits", used: NaN, limit: null, remaining: null, error: why });
     try {
       if (provider === "helius") {
-        const key = new URL(url).searchParams.get("api-key"), project = (ENV["HELIUS_PROJECT_ID"] ?? "").trim();
+        const key = new URL(url).searchParams.get("api-key"), projects = heliusProjects();
         if (!key) { out.push(unknown("no api-key in the Helius URL")); continue; }
-        if (!project) { out.push(unknown("HELIUS_PROJECT_ID not set")); continue; }
-        out.push(parseHelius(host, await getJson(`https://admin-api.helius.xyz/v0/admin/projects/${encodeURIComponent(project)}/usage`, { "X-Api-Key": key })));
+        if (!projects.length) { out.push(unknown("HELIUS_PROJECT_ID not set")); continue; }
+        // Several Helius accounts (2026-12-05): each key reads its own project's usage. The admin API refuses a key that isn't the project's, so try
+        // each project id until one answers. Hosts must differ per account (e.g. mainnet. and the Gatekeeper beta.): budgets are per host.
+        let got: Usage | undefined, err = "";
+        for (const project of projects) {
+          try { got = parseHelius(host, await getJson(`https://admin-api.helius.xyz/v0/admin/projects/${encodeURIComponent(project)}/usage`, { "X-Api-Key": key })); break; }
+          catch (e) { err = clean((e as Error).message); }
+        }
+        out.push(got ?? unknown(err || "usage unknown"));
       } else if (provider === "alchemy") {
         const admin = (ENV["ALCHEMY_ADMIN_KEY"] ?? "").trim(), monthly = Number(ENV["ALCHEMY_MONTHLY_CU"] ?? "") || undefined;
         if (!admin) { out.push(unknown("ALCHEMY_ADMIN_KEY not set")); continue; }
@@ -90,9 +103,9 @@ export const usageLine = (u: Usage) => u.error ? `${u.host}: usage unknown (${u.
 export async function applyBudgets(job: string, opts: { reserve?: number; pace?: number } = {}): Promise<void> {
   let usage: Usage[];
   try { usage = await fetchUsage(); } catch (e) { console.log(`${job}: usage check failed (${(e as Error).message}); running without budgets`); return; }
-  for (const u of usage) {
+  for (const [i, u] of usage.entries()) { // fetchUsage() returns one entry per rpcUrls() endpoint, in order
     const b = jobBudget(u, new Date(), opts.reserve, opts.pace);
-    if (b !== null) setBudget(u.host, b, (method: string) => costOf(u.provider, method));
+    if (b !== null) setBudget(u.host, b, (method: string) => costOf(u.provider, method), i);
     console.log(`${job} budget: ${usageLine(u)}${b !== null ? ` → this job may use ${b.toLocaleString("en-US")} ${u.unit}` : " → no budget"}`);
   }
   saveSnapshot(usage);
