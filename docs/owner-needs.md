@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-05 09:52 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-05 10:14 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -15,14 +15,10 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    slower (Alchemy rate-limits; 5 of 29 coins failed in the last early-buyers run and are being re-run). An upgrade would only speed up history jobs;
    it isn't needed for the findings. Default: stay on the free plan.
 
-   **Your second Helius account (2026-12-05 09:52 IST): ready for it, two secrets to add** (repo Settings → Secrets and variables → Actions → New
-   repository secret; never paste them in chat or a file):
-   - `SOLANA_RPC_URL_4` = that account's **Gatekeeper** URL (`https://beta.helius-rpc.com/?api-key=…`, from its dashboard). Same key, credits and
-     methods as the normal URL, slightly faster; its different host keeps the two accounts apart in the logs.
-   - `HELIUS_PROJECT_ID_2` = that account's project id (dashboard → project), so its usage is read and every job keeps within its share (20% kept
-     back, ≤ 2 days' even pace per job). Without it the endpoint still works but runs without a budget.
-
-   The collect, ledger and early-buyers workflows already pass both. The next run picks them up and its log lists `beta.helius-rpc.com` with its budget.
+   **Second Helius account: live (2026-12-05 10:14 IST).** `SOLANA_RPC_URL_4` (its Gatekeeper URL, `beta.helius-rpc.com`, a regenerated key) is a
+   secret and `HELIUS_PROJECT_ID_2` a variable. The `rpc-check` workflow (manual, new) confirmed it: http, history and websocket ok; 999,966 of 1,000,000
+   credits left (cycle to 2027-01-05), so a bulk job may now use ~65,000 credits. The key once stored as a plain variable was deleted from the repo,
+   and that key was regenerated. Alchemy's websocket failed in that check (http and history ok); the collector also listens on the other three.
 2. **Which tool to launch with (new, 2026-12-02 19:57 IST).** In the facts, coins launched from **Axiom** win far more than coins from pump.fun's own
    site: 2–5 SOL round amounts 91.7% (300) vs 56% (25); buying arrives within 10 s on 97% vs 72%. Your `token-launch` script uploads its own metadata, so
    its coins would look like the pump.fun-site group. The research can't launch for you; if you test live, launching through Axiom is the evidence-backed
@@ -87,7 +83,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
      At today's sampling, 24/7 would need 3–4× the RPC plans' credits.
 
    Before it can be built, you'd need to:
-   - **free disk space** (`/home` was 99% full, 1.3 GB free);
+   - ~~free disk space~~ a 1.8 TB drive is now mounted at `/mnt/hdd` (auto-mounts at boot, 2026-12-05); `/` and `/home` itself is full (199 MB free);
    - **choose how a background job pushes** to `data`: a deploy key for this repo, or HTTPS with your `gh` login;
    - **decide on `loginctl enable-linger`** (whether to run while you're logged out);
    - keep the laptop on mains power;

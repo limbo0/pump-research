@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 10:14 IST (local session)
+- **Second Helius account live:** `SOLANA_RPC_URL_4` = `beta.helius-rpc.com` (Gatekeeper), `HELIUS_PROJECT_ID_2`; new manual workflow `rpc-check`
+  (endpoint test + plan usage, hosts only): 4 endpoints http/history ok, websockets ok except Alchemy's; the new account 999,966 credits left.
+  The owner first set the URL as a variable: deleted, key regenerated, no trace in the repo, git history or Actions logs.
+- Owner mounted a 1.8 TB drive at `/mnt/hdd` (ext4, fstab by label, `nofail`): checked; `/` is full (199 MB free).
+
 ## 2026-12-05 09:52 IST (local session)
 - **Built:** a 4th RPC endpoint (`SOLANA_RPC_URL_4`) in the collect, ledger and early-buyers workflows, and several Helius accounts:
   `HELIUS_PROJECT_ID_2`, … (each key tries the project ids until its own answers). Budgets are now per endpoint, not per host, so two accounts on
