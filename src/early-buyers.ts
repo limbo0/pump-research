@@ -213,6 +213,11 @@ function shadowCoins(sf: { coins: { mint: string; sig: string; curve: string; de
 }
 
 async function main() {
+  // 2026-12-05: "<session file> --deployer-history" ran the fill mode, fetched nothing ("done: 0 coins") and the job still succeeded. New fetches
+  // record the deployer's history and funding anyway, so the flags only fill in older coins: refuse run files with them.
+  if ((a["deployer-history"] || a["deployer-funding"]) && positionals.length) {
+    console.error("--deployer-history / --deployer-funding only fill in coins already fetched (new fetches record both): drop the flag to fetch "
+      + positionals.join(", ") + ", or drop the files to fill in older coins."); process.exit(2); }
   if (!a["no-budget"]) await applyBudgets("early-buyers"); // per-endpoint budget from the providers' usage; the job stops when it's used up
   if (a["deployer-history"] || a["deployer-funding"]) return fillDeployer();
   const runFiles = positionals.length ? positionals : pickFullRuns("data").runs.map((r) => r.file);
