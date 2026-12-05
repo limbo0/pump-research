@@ -534,6 +534,13 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### Market gate as a model: a Bayesian gate adds nothing over the simple one; when the gate is closed, a launch still pays on average (2026-12-06 00:02 IST, `reports/plan/20261206-0002.md`) facts + estimate
+- **Bayesian gate** (beta-binomial, the recent spec coins weighted exp(−age/τ), a prior worth 10 coins at the earlier half's rate; parameters fixed
+  before looking: τ 1 h / 3 h, gate 0.85): τ 3 h closes on 28 coins, buying 82.1% vs 94.6% open; the simple gate (≥ 80% of the hour's ≥ 3) closes
+  on 36, 81.1% vs 95.0%. Both close almost only in the 5 Dec dip (one event); on first coins neither helps (6–7 coins closed). Facts.
+- **In money** (as we'd run it, estimate): gate open 93.9% wins, mean +32.1% (523); **gate closed, launching anyway 83.8%, mean +18.0% (37)**. A miss
+  costs ~−2.6%, so even a dip hour pays on average: the gate is a win-rate tool (wait ~1 h), not a money one.
+
 ### Sell timing as optimal stopping: selling at the trigger wins most; holding ~3 s costs ~nothing on newer data and adds ~5 points (2026-12-05 23:59 IST, `reports/plan/20261205-2359.md`) estimate from facts
 Does holding after the trigger pay? A stopping rule: hold while the others' net buying rises, sell when it falls d points below its peak or C slots
 after the trigger (the sell lands 3 slots after the decision; costs as we'd run it). 567 coins whose early window covers 20 slots after the trigger;

@@ -49,6 +49,8 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 | factor | kind | Δ earlier half | Δ later half | Δ forward test | Δ without the latest day | all: A vs rest | chance | status |
 |---|---|---|---|---|---|---|---|---|
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/1 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/3 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | topical: a word of the name used by ≥ 3 coins of other deployers in the 60 min before (vs not) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | metadata: a description of any length (vs empty) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
@@ -67,6 +69,8 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 | factor | kind | Δ earlier half | Δ later half | Δ forward test | Δ without the latest day | all: A vs rest | chance | status |
 |---|---|---|---|---|---|---|---|---|
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/1 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/3 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | topical: a word of the name used by ≥ 3 coins of other deployers in the 60 min before (vs not) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | metadata: a description of any length (vs empty) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
@@ -204,6 +208,8 @@ Highest mean on the earlier half instead: sell when 0.5 pts below the peak, at m
 | later half: sell when 0.5 pts below the peak, at most 2 slots after the trigger (chosen) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
 | forward test: fixed: sell at the trigger (lands 3 slots later) | 0 | – | – | – | – | – | – | – |
 | forward test: sell when 0.5 pts below the peak, at most 2 slots after the trigger (chosen) | 0 | – | – | – | – | – | – | – |
+| market gate open (≥ 80% of the hour's ≥ 3 earlier spec launches drew the buying) | 0 | – | – | – | – | – | – | – |
+| market gate closed (below 80%): launching anyway | 0 | – | – | – | – | – | – | – |
 
 Hold length after the trigger, wins and mean result per SOL (earlier half → later half):
 

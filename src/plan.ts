@@ -233,6 +233,13 @@ log("and from bots or the tool's traders changing their habits: watch the later-
   const byT = [...r].sort((u, v) => u.t0 - v.t0);
   const recent = (x: Row) => byT.filter((z) => z.t0 < x.t0 - SEC && z.t0 >= x.t0 - 3600);
   const gateKnown = (x: Row) => recent(x).length >= 3, gateOk = (x: Row) => { const g = recent(x); return g.filter((z) => z.reach).length / g.length >= 0.8; };
+  // Bayesian market gate (2026-12-06): beta-binomial with exponential forgetting. Each earlier spec coin whose 5 s window closed counts with weight
+  // exp(−age/τ); prior Beta(10·p0, 10·(1−p0)) at the earlier half's rate p0 (a prior worth 10 coins). Posterior mean of "the buying comes" now.
+  // Parameters fixed before looking (τ 1 h and 3 h, gate 0.85): the earlier half holds almost no dips, so tuning on it would be noise. Known when
+  // the recent coins weigh ≥ 1 (otherwise the posterior is the prior).
+  const half0 = byT.slice(0, Math.floor(byT.length / 2)), p0 = half0.length ? half0.filter((z) => z.reach).length / half0.length : 0.9;
+  const post = (x: Row, tau: number) => { let w = 0, k = 0; for (const z of byT) { if (z.t0 >= x.t0 - SEC) break; const wi = Math.exp(-(x.t0 - z.t0) / tau); if (wi < 1e-3) continue; w += wi; k += wi * +z.reach; }
+    return { w, m: (10 * p0 + k) / (10 + w) }; };
   // Each coin's public metadata (`npm run metadata`, a local cache; `--meta none` skips it): description, tweet link. 2026-12-05.
   type Meta = { ok: boolean; twitter?: string; descLen?: number; imageHost?: string };
   const metaAll: Record<string, Meta> = a.meta !== "none" && existsSync(a.meta!) ? JSON.parse(readFileSync(a.meta!, "utf8")) : {};
@@ -247,6 +254,8 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     [`quiet market: < ${heatMed} creates of any type in the 10 min before, the median (vs busier)`, "choice", heatKnown, (x) => heat(x) < heatMed],
     ["no other spec-like launch (Axiom round 2–5 SOL) in the 60 s before (vs one or more)", "choice", heatKnown, (x) => countIn(sortedS, x.t0 - 60, x.t0) === 0],
     ["market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer)", "choice", gateKnown, gateOk],
+    ...[3600, 10800].map((tau) => [`Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/${tau / 3600} h) (vs below)`, "choice",
+      (x: Row) => post(x, tau).w >= 1, (x: Row) => post(x, tau).m >= 0.85] as [string, string, (x: Row) => boolean, (x: Row) => boolean]),
     ["ticker derived from the name: equal, a prefix, the initials (vs not)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => tickerMatches(names.get(x.c.mint)!, sym(x)!)],
     ["new ticker: no coin of any type used it in the 60 min before (vs a copy)", "choice", (x) => sym(x) !== undefined && windows.some(([s0, e]) => x.t0 - 3600 >= s0 && x.t0 <= e),
       (x) => !(tickerTimes.get(sym(x)!.trim().toUpperCase()) ?? []).some((t) => t < x.t0 && t >= x.t0 - 3600)],
@@ -536,6 +545,14 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
       if (pick && pick.C > 0) log(statRow(`${lab}: ${name(pick.d, pick.C)} (chosen)`, asRun(g, dyn(pick.d, pick.C))));
       if (best && best !== pick) log(statRow(`${lab}: ${name(best.d, best.C)} (highest mean, earlier half)`, asRun(g, dyn(best.d, best.C))));
     }
+    // The market gate in money (2026-12-06): when the hour's earlier spec launches mostly drew no buying (the gate closed: < 80% of ≥ 3), does a
+    // launch still pay on average? A miss costs little, so the gate matters for the win rate more than for the mean.
+    { const byT2 = [...rows.filter((x) => x.noLinked)].sort((p, q) => p.t0 - q.t0);
+      const rec = (x: Row) => byT2.filter((z) => z.t0 < x.t0 - SEC && z.t0 >= x.t0 - 3600);
+      const closedGate = (y: R) => { const g = rec(y.x); return g.length >= 3 && g.filter((z) => z.reach).length / g.length < 0.8; };
+      const openGate = (y: R) => { const g = rec(y.x); return g.length >= 3 && g.filter((z) => z.reach).length / g.length >= 0.8; };
+      log(statRow("market gate open (≥ 80% of the hour's ≥ 3 earlier spec launches drew the buying)", both.filter(openGate)));
+      log(statRow("market gate closed (below 80%): launching anyway", both.filter(closedGate))); }
     // The frontier (win rate vs mean) by hold length, earlier and later half: the owner's goal ranks wins first, but the mean is what a bankroll earns.
     log(); log("Hold length after the trigger, wins and mean result per SOL (earlier half → later half):"); log();
     log("| hold | earlier half | later half | forward test |"); log("|---|---|---|---|");

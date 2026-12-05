@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-06 00:02 IST (local session)
+- Factor register: Bayesian market gate (beta-binomial, exponential forgetting): no gain over the simple gate (both close only in the 5 Dec dip).
+  Risk: gate closed, launching anyway 83.8% / +18.0% vs open 93.9% / +32.1% (estimate). `reports/plan/20261206-0002.md`.
+
 ## 2026-12-05 23:59 IST (local session)
 - `npm run plan` risk: "Dynamic exit" (optimal stopping on slots, chosen on the earlier half): selling at the trigger keeps the most wins; holding
   ~8 s: later half 87.3% / +44.4% vs 90.1% / +29.3% (a mean-vs-wins trade-off; same direction where the real dev still held). `reports/plan/20261205-2359.md`.
