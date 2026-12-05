@@ -258,6 +258,31 @@ wallet had an earlier coin in our data (any type) or this is its first (as a lau
 |---|---|---|---|---|---|
 | 2026-11-29 | 172 | 44.2% (76 of 172; 38%–50%) | 40.7% (70 of 172; 35%–47%) | 41.7% (58 of 139; 35%–49%) | 54.5% (18 of 33; 40%–68%) |
 
+### Market gate (simulation; the outcome is the top plan's P(profit))
+
+Before each coin's create: of this population's coins created in the hour before (≥ 3, their first 20 s over), the share where others' net
+buying reached +3 pts within 20 s (observable live then). Gate open = share ≥ the cut; the cut (of 0.5, 0.6, 0.7, 0.8, 0.9) is chosen on the earlier
+half of the 164 coins with a known gate (largest open − closed gap), then scored on the later half and without 2026-11-29. "reach" = the coin's own +3 pts within 20 s.
+
+| slice (cut 0.5) | gate open | gate closed |
+|---|---|---|
+| all coins with a known gate | 48.4% (15 of 31; 34%–63%); reach 48.4% | 42.1% (56 of 133; 35%–49%); reach 38.3% |
+| earlier half (cut chosen here) | 46.2% (12 of 26; 31%–62%); reach 46.2% | 41.1% (23 of 56; 31%–52%); reach 39.3% |
+| later half | 60.0% (3 of 5; 27%–86%); reach 60.0% | 42.9% (33 of 77; 34%–52%); reach 37.7% |
+| without 2026-11-29 | – | – |
+| wallet's first coin | 40.0% (10 of 25; 26%–56%); reach 40.0% | 40.6% (43 of 106; 33%–49%); reach 37.7% |
+| 2026-11-29 | 48.4% (15 of 31; 34%–63%); reach 48.4% | 42.1% (56 of 133; 35%–49%); reach 38.3% |
+
+Every cut (all coins with a known gate): open vs closed.
+
+| cut | gate open | gate closed |
+|---|---|---|
+| 0.5 | 48.4% (15 of 31; 34%–63%); reach 48.4% | 42.1% (56 of 133; 35%–49%); reach 38.3% |
+| 0.6 | 50.0% (1 of 2; 12%–88%); reach 50.0% | 43.2% (70 of 162; 37%–50%); reach 40.1% |
+| 0.7 | – | 43.3% (71 of 164; 37%–50%); reach 40.2% |
+| 0.8 | – | 43.3% (71 of 164; 37%–50%); reach 40.2% |
+| 0.9 | – | 43.3% (71 of 164; 37%–50%); reach 40.2% |
+
 ## Out-of-sample check (rank on the first 86 coins, score on the later 86)
 With hundreds of strategies, the in-sample winner is partly luck. Trust strategies that stay near the top on the later coins.
 

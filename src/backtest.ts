@@ -261,6 +261,36 @@ for (const id of ["sell-immediately", "hold-to-end", "all-at 20%", "all-at 50%",
     const g = items.filter((it) => istDay(it.coin.t0) === d);
     log(`| ${d} | ${g.length} | ${cols.map((r) => cell(r, g)).join(" | ")} | ${cell(top, g.filter(isFirst))} | ${cell(top, g.filter((it) => !isFirst(it)))} |`);
   }
+
+  // ---- market gate (2026-12-05 22:30 IST): the facts' gate (npm run plan) rests on one dip day (5 Dec). Here the same idea on every coin the
+  // collector followed: before a coin's create, look at the coins of this population created in the hour before (and old enough that their first
+  // GATE_W s are over): on what share did others' net buying reach +3 pts within GATE_W s (observable live then)? Gate open = share ≥ the cut,
+  // known = ≥ 3 such coins. Cut chosen on the earlier half of coins (by the top plan's P(profit) gap), scored on the later half and without the latest day.
+  const GATE_W = 20, R = (it: Item) => it.curve.r0;
+  const reach = new Map<Item, boolean>(items.map((it) => [it, it.ticks.some((s) => s[0] - it.coin.t0 <= GATE_W && s[1] < 1 && s[1] - s[2] / R(it) >= 0.03)]));
+  const byT = [...items].sort((x, y) => x.coin.t0 - y.coin.t0);
+  const share = new Map<Item, number>();
+  for (const it of byT) {
+    const g = byT.filter((z) => z !== it && z.coin.t0 >= it.coin.t0 - 3600 && z.coin.t0 <= it.coin.t0 - GATE_W);
+    if (g.length >= 3) share.set(it, g.filter((z) => reach.get(z)).length / g.length);
+  }
+  const known = byT.filter((it) => share.has(it)), cuts = [0.5, 0.6, 0.7, 0.8, 0.9];
+  const gcell = (g: Item[]) => g.length ? `${cell(top, g)}; reach ${pc(g.filter((it) => reach.get(it)).length / g.length)}` : "–";
+  const gap = (g: Item[], c: number) => { const o = g.filter((it) => share.get(it)! >= c), cl = g.filter((it) => share.get(it)! < c); return o.length && cl.length ? pWin(o.map((it) => top.vals[idx.get(it)!])) - pWin(cl.map((it) => top.vals[idx.get(it)!])) : -Infinity; };
+  const half = known.slice(0, Math.floor(known.length / 2)), later = known.slice(Math.floor(known.length / 2));
+  const cut = [...cuts].sort((x, y) => gap(half, y) - gap(half, x))[0];
+  const lastDay = days[days.length - 1];
+  log(); log("### Market gate (simulation; the outcome is the top plan's P(profit))"); log();
+  log(`Before each coin's create: of this population's coins created in the hour before (≥ 3, their first ${GATE_W} s over), the share where others' net`);
+  log(`buying reached +3 pts within ${GATE_W} s (observable live then). Gate open = share ≥ the cut; the cut (of ${cuts.join(", ")}) is chosen on the earlier`);
+  log(`half of the ${known.length} coins with a known gate (largest open − closed gap), then scored on the later half and without ${lastDay}. "reach" = the coin's own +3 pts within ${GATE_W} s.`);
+  log(); log(`| slice (cut ${cut}) | gate open | gate closed |`); log("|---|---|---|");
+  const slice = (name: string, g: Item[]) => log(`| ${name} | ${gcell(g.filter((it) => share.get(it)! >= cut))} | ${gcell(g.filter((it) => share.get(it)! < cut))} |`);
+  slice("all coins with a known gate", known); slice("earlier half (cut chosen here)", half); slice("later half", later);
+  slice(`without ${lastDay}`, known.filter((it) => istDay(it.coin.t0) !== lastDay)); slice("wallet's first coin", known.filter(isFirst));
+  for (const d of days) slice(d, known.filter((it) => istDay(it.coin.t0) === d));
+  log(); log("Every cut (all coins with a known gate): open vs closed."); log(); log("| cut | gate open | gate closed |"); log("|---|---|---|");
+  for (const c of cuts) log(`| ${c} | ${gcell(known.filter((it) => share.get(it)! >= c))} | ${gcell(known.filter((it) => share.get(it)! < c))} |`);
 }
 
 // ---- out-of-sample ----

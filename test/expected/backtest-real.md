@@ -257,6 +257,31 @@ wallet had an earlier coin in our data (any type) or this is its first (as a lau
 |---|---|---|---|---|---|
 | 2026-11-29 | 140 | 48.6% (68 of 140; 42%–55%) | 45.0% (63 of 140; 38%–52%) | 46.3% (50 of 108; 39%–54%) | 56.3% (18 of 32; 42%–70%) |
 
+### Market gate (simulation; the outcome is the top plan's P(profit))
+
+Before each coin's create: of this population's coins created in the hour before (≥ 3, their first 20 s over), the share where others' net
+buying reached +3 pts within 20 s (observable live then). Gate open = share ≥ the cut; the cut (of 0.5, 0.6, 0.7, 0.8, 0.9) is chosen on the earlier
+half of the 133 coins with a known gate (largest open − closed gap), then scored on the later half and without 2026-11-29. "reach" = the coin's own +3 pts within 20 s.
+
+| slice (cut 0.5) | gate open | gate closed |
+|---|---|---|
+| all coins with a known gate | 43.5% (20 of 46; 32%–56%); reach 41.3% | 49.4% (43 of 87; 41%–58%); reach 44.8% |
+| earlier half (cut chosen here) | 45.0% (18 of 40; 33%–58%); reach 42.5% | 42.3% (11 of 26; 28%–58%); reach 42.3% |
+| later half | 33.3% (2 of 6; 12%–65%); reach 33.3% | 52.5% (32 of 61; 42%–63%); reach 45.9% |
+| without 2026-11-29 | – | – |
+| wallet's first coin | 38.5% (15 of 39; 27%–52%); reach 35.9% | 48.4% (30 of 62; 38%–59%); reach 45.2% |
+| 2026-11-29 | 43.5% (20 of 46; 32%–56%); reach 41.3% | 49.4% (43 of 87; 41%–58%); reach 44.8% |
+
+Every cut (all coins with a known gate): open vs closed.
+
+| cut | gate open | gate closed |
+|---|---|---|
+| 0.5 | 43.5% (20 of 46; 32%–56%); reach 41.3% | 49.4% (43 of 87; 41%–58%); reach 44.8% |
+| 0.6 | 47.4% (9 of 19; 30%–65%); reach 47.4% | 47.4% (54 of 114; 40%–55%); reach 43.0% |
+| 0.7 | 50.0% (3 of 6; 22%–78%); reach 50.0% | 47.2% (60 of 127; 40%–55%); reach 43.3% |
+| 0.8 | 33.3% (1 of 3; 8%–75%); reach 33.3% | 47.7% (62 of 130; 41%–55%); reach 43.8% |
+| 0.9 | – | 47.4% (63 of 133; 40%–54%); reach 43.6% |
+
 ## Out-of-sample check (rank on the first 70 coins, score on the later 70)
 With hundreds of strategies, the in-sample winner is partly luck. Trust strategies that stay near the top on the later coins.
 
