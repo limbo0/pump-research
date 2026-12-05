@@ -112,7 +112,7 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
 // 7b. Launch-plan report on the fixture coins. The fixture runs predate recorded metadata URIs, so `--tool any` (every launch tool): 2 round coins,
 // which also run the risk replay (its other paths: test/risk.ts, step 7d).
 {
-  const r = run("node_modules/.bin/tsx", ["src/plan.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--runs", "test/fixtures/runs", "--tool", "any", "--no-report"]);
+  const r = run("node_modules/.bin/tsx", ["src/plan.ts", "test/fixtures/early/coins", "--ledgers", "test/fixtures/early/ledgers", "--runs", "test/fixtures/runs", "--tool", "any", "--meta", "none", "--no-report"]);
   if (r.status !== 0) results.push(["plan regression", false, `plan crashed:\n${r.stderr.trim().split("\n").slice(-10).join("\n")}`]);
   else regress("plan regression", dropTitle(r.stdout, "# The launch plan"), "test/expected/plan.md");
 }

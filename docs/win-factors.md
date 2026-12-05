@@ -39,7 +39,8 @@ So the factors that matter most are the ones that move step 1, and anything that
 | Another spec-like launch in the 60 s before | no effect *(register)* | 93.8% vs 94.4% (fact) | Factor register |
 | **Market gate:** the buying came on ≥ 80% of the hour's earlier spec launches | **watch / untested** *(register)*, new 2026-12-05 | gate closed: 80.0% (35) vs open 94.8%, but 35 of 36 closed-gate coins are 5 Dec: needs a second dip day to validate (fact) | Factor register |
 | How the deployer wallet got its SOL (funded < 1 h before, or among its last 3 txs) | no effect *(register)*, corrected 2026-12-05 | 94.5% vs 93.8%; the earlier 99.2% lean was a selection artefact (fact) | FINDINGS "Correction: the deployer's funding" |
-| Socials (a tweet link) in the metadata | no effect | doesn't explain the Axiom effect (fact) | `reports/launch-rules/20261202-1957.md` |
+| Metadata: a description (any length) vs empty | lean *(register)*, 2026-12-05 | 95.0% (323) vs 90.6% (96); earlier half +7.8, later +0.6, forward +0.3: fading (fact). Free to add one | Factor register (`npm run metadata` cache) |
+| Metadata: links a tweet (Axiom's launch-from-tweet flow) | too few *(register)* | 386 of 402 spec coins with metadata link a tweet: nothing to compare against; the norm, so do it too (fact) | Factor register |
 | Extra launch costs (rent, priority fee, tips) ≤ ~0.02 SOL | holds (simulation) | at 0.05–0.08 SOL the +2 pt plan drops to 87–89%; +3 pts is then better (91%) | `reports/backtest/` |
 
 ## 2. The deployer wallet

@@ -7,6 +7,8 @@ What each run of the scheduled research agent did, newest first. Short and factu
   before vs the next day's buying: 5 pairs, no signal (12-01 −4.9% → 96.4%; 12-04 −10.2% → 74.6%).
 - **Wallet history:** < 3,000 earlier txs 67.3% (49) vs 96.4% (532), but one-off launchers 88.9% (27) vs 87.8% (41): no gap for a launch like ours;
   the gap is light wallets launching on after misses (retire rule). Register rows added (the 3,000 cut, and the one-off check).
+- Metadata fetched for runs `20261204-0712` and `-2150` (346 of 349, HTTPS); register rows: a description 95.0% vs empty 90.6% (lean, fading: earlier half +7.8, later +0.6);
+  a tweet link: 386 of 402 have one (too few without). `npm run plan --meta` (default the local cache; `--meta none` in `npm run check`).
 - Shadow session 8 running 17:08–19:08 IST (public RPC): today's evening buying, more market-gate data.
 
 ## 2026-12-05 17:06 IST (local session)

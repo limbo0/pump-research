@@ -57,6 +57,8 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 | name has a theme keyword (animal, AI, politics, celebrity, money, food; vs none) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
 | name looks like a test or keyboard mash (vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
 | name in Latin letters only, no emoji (vs other scripts, emoji) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+| metadata: a description of any length (vs empty) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| metadata: links a tweet (x.com/…/status/…; vs a profile or nothing) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer wallet at the history count's cap, ≥ 3,000 earlier transactions (vs fewer; cut chosen after seeing the data) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | … among one-off launchers only (like ours) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |

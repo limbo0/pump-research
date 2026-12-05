@@ -6,7 +6,7 @@
 // plus the combined estimate (labelled), a time split (earlier / later half by create time), and each IST day (the drift check).
 // Writes reports/plan/<IST ts>.md.
 import { parseArgs } from "node:util";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pickFullRuns, readJson } from "./runs";
 import { closed, wilson } from "./launches";
@@ -35,7 +35,7 @@ function hourGroups<T>(g: T[], t0: (x: T) => number): [string, T[]][] {
 import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, options: {
-  ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, shadow: { type: "string", default: "data/shadow" }, tool: { type: "string", default: "Axiom (j7m.io)" },
+  ledgers: { type: "string", default: "data/ledgers" }, runs: { type: "string", default: "data" }, shadow: { type: "string", default: "data/shadow" }, meta: { type: "string", default: "data/meta/metadata.json" }, tool: { type: "string", default: "Axiom (j7m.io)" },
   pts: { type: "string", default: "3" }, sec: { type: "string", default: "5" }, stake: { type: "string", default: "5" }, tip: { type: "string", default: "0.01" }, "no-report": { type: "boolean", default: false } } });
 const PTS = Number(a.pts) / 100, SEC = Number(a.sec), TOOL = a.tool!;
 // The forward test (2026-12-04): the spec (Axiom, round 2–5 SOL, +3 pts within 5 s, sell at 5 s otherwise) was fixed at 2026-12-02 22:12 IST
@@ -213,6 +213,10 @@ log("and from bots or the tool's traders changing their habits: watch the later-
   const byT = [...r].sort((u, v) => u.t0 - v.t0);
   const recent = (x: Row) => byT.filter((z) => z.t0 < x.t0 - SEC && z.t0 >= x.t0 - 3600);
   const gateKnown = (x: Row) => recent(x).length >= 3, gateOk = (x: Row) => { const g = recent(x); return g.filter((z) => z.reach).length / g.length >= 0.8; };
+  // Each coin's public metadata (`npm run metadata`, a local cache; `--meta none` skips it): description, tweet link. 2026-12-05.
+  type Meta = { ok: boolean; twitter?: string; descLen?: number; imageHost?: string };
+  const metaAll: Record<string, Meta> = a.meta !== "none" && existsSync(a.meta!) ? JSON.parse(readFileSync(a.meta!, "utf8")) : {};
+  const meta = (x: Row) => (metaAll[x.c.mint]?.ok ? metaAll[x.c.mint] : undefined);
   // [name, kind, applies to (the coins where the factor is known), A]
   const F: [string, string, (x: Row) => boolean, (x: Row) => boolean][] = [
     ["dev buy 4.00–5.00 SOL (vs 3.00)", "choice", () => true, (x) => x.dev >= 3.5],
@@ -231,6 +235,8 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     ["name has a theme keyword (animal, AI, politics, celebrity, money, food; vs none)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => theme(names.get(x.c.mint)!, sym(x)!) !== "no keyword"],
     ["name looks like a test or keyboard mash (vs not)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => looksSpam(names.get(x.c.mint)!, sym(x)!)],
     ["name in Latin letters only, no emoji (vs other scripts, emoji)", "choice", (x) => names.has(x.c.mint), (x) => script(names.get(x.c.mint)!) === "Latin"],
+    ["metadata: a description of any length (vs empty)", "choice", (x) => !!meta(x), (x) => (meta(x)!.descLen ?? 0) > 0],
+    ["metadata: links a tweet (x.com/…/status/…; vs a profile or nothing)", "choice", (x) => !!meta(x), (x) => /\/status\//.test(meta(x)!.twitter ?? "")],
     ["deployer wallet with ≥ 1,000 earlier transactions (vs fewer)", "condition", (x) => x.wTxs !== undefined, (x) => x.wTxs! >= 1000],
     // 2026-12-05: the 1,000–2,999 bucket drew buying on only 54.5% (22), so the split that matters is the count's cap (3,000: "at least 3,000").
     // Cut chosen after seeing the data: the slices below say whether it holds; each wallet's first coin is checked in FINDINGS.
