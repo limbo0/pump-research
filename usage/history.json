@@ -1853,5 +1853,48 @@
     "cycleEnd": "2027-01-05"
    }
   ]
+ },
+ {
+  "at": "2026-12-05T20:00:33.331Z",
+  "usage": [
+   {
+    "host": "mainnet.helius-rpc.com",
+    "provider": "helius",
+    "unit": "credits",
+    "used": 828800,
+    "remaining": 171200,
+    "limit": 1000000,
+    "plan": "free",
+    "cycleEnd": "2026-12-29"
+   },
+   {
+    "host": "solana-mainnet.g.alchemy.com",
+    "provider": "alchemy",
+    "unit": "CU",
+    "used": 15204240,
+    "limit": 30000000,
+    "remaining": 14795760,
+    "cycleEnd": "2027-01-01"
+   },
+   {
+    "host": "solana-mainnet.core.chainstack.com",
+    "provider": "other",
+    "unit": "credits",
+    "used": null,
+    "limit": null,
+    "remaining": null,
+    "error": "no usage API for this provider"
+   },
+   {
+    "host": "beta.helius-rpc.com",
+    "provider": "helius",
+    "unit": "credits",
+    "used": 64106,
+    "remaining": 935894,
+    "limit": 1000000,
+    "plan": "free",
+    "cycleEnd": "2027-01-05"
+   }
+  ]
  }
 ]
