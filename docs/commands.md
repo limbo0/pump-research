@@ -181,7 +181,8 @@ credits). Then `npm run push-data` to share the file, and `npm run early-report`
 `--max-pages 20` (curve signature pages of 1,000), `--no-outcomes`, `--no-gtfa` (don't use Helius `getTransactionsForAddress`), `--mint <address>` (repeatable: only these coins), `--concurrency N`, `--limit N`,
 `--max-minutes M`, `--refetch`, `--out-dir data/early`, **`--estimate`** (run this first: lists only each coin's curve signatures, 1–2 requests
 per coin, and prints what the full fetch would cost; writes nothing), `--history-pages 3`, **`--deployer-history`** (only fill in the deployer wallets'
-history of coins already fetched, no trades refetched: the workflow with args `--deployer-history`).
+history of coins already fetched, no trades refetched: the workflow with args `--deployer-history`), **`--deployer-funding`** (the same for the
+deployer's funding: who last sent it SOL before the create; from 2026-12-05 every new fetch records it).
 
 ### `npm run early-report` (offline): what the early buyers were
 **Does:** joins the early-buyer files with the ledgers: who bought in the window by label (in the create tx, signed/paid by a dev wallet, funded by a dev

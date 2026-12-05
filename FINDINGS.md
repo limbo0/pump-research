@@ -514,6 +514,35 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
   lost broadly on 4 Dec's spec coins (whose devs also made less: mean +38.6% per SOL vs +64.3% on 12-03). One part-day (12:42–17:42 IST); the alarm
   is two days below −2% in a row (SKILL step 4d). If 5 Dec's run repeats it, bots have a reason to cut their buying of round Axiom launches.
 
+### Correction: the deployer's funding makes no clear difference (2026-12-05 05:50 IST, `reports/plan/20261205-0551.md`) `early` facts + estimate
+- **The bug:** early-buyers looked up the deployer's funding only when it had checked some big buyer's funding. Coins with no big buyer had no record
+  (209 of 2,467 coins), so most coins nobody bought fell out of every funding row. Their own group, "funding not checked", drew the buying 0 of 10.
+- **Fixed:**
+  - `early-buyers` now always records the deployer's funding;
+  - the new `--deployer-funding` option filled in the 209 (678 public-RPC requests).
+- **With every coin's funding checked (buying within 5 s, facts):**
+
+  | spec coins | the buying came |
+  |---|---|
+  | funded < 1 h before the create | 95.6% (151 of 158) |
+  | no SOL in within the hour | 94.9% (371 of 391) |
+  | first coins: SOL came in among the last 3 txs | 94.7% (54 of 57) |
+  | first coins: no SOL in among the last 3 txs | 90.7% (88 of 97) |
+
+  The 4 Dec figures (99.2% vs 97.0%; first coins 97.7% vs 93.3%) are replaced.
+- **Risk k = 3, first coins (estimate):**
+
+  | | wins |
+  |---|---|
+  | funded among the last 3 txs | 90.0% (60) |
+  | not | 87.6% (97) |
+  | funded < 1 h before | 89.6% (48; was 93.2% of 44) |
+  | **forward test, funded first coins** | **9 of 13**, no better than first coins overall (24 of 33) |
+
+- **Verdict:** at most a small lean with overlapping CIs; no launch rule. Funding the wallet just before launching is harmless but not an edge. The first
+  launch stays at ≈ 73% (forward) to ≈ 88–90% (all data).
+- **Lesson:** a field that is filled only under some condition is a selection filter. Check how often each split's field is missing, and why.
+
 ### Shadow session 6: a weak night (2026-12-05 01:43–04:13 IST; written 05:40 IST, `reports/shadow/20261205-0533.md`, `reports/plan/20261205-0534.md`) facts + estimate
 - **The live trigger fired on 18 of 29 spec launches (62%; earlier sessions ~90%).** The 11 misses, checked against the early-buyers facts:
   - **Buying came; the live trigger missed it (3):**
@@ -669,7 +698,7 @@ Settled bot positions (the bot bought and sold everything) on spec coins without
   sell (median 0.020–0.025 SOL). So landing fast came from when the sell was sent, not from paying more; our measured detection (~0.3 s after the
   create) is the part that decides it. The second router never landed within 3 slots (0 of 175) at a lower tx fee (0.00002 SOL).
 
-### How the deployer wallet got its SOL: topped up just before launching leans better (2026-12-04 14:29 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
+### How the deployer wallet got its SOL: topped up just before launching leans better (**superseded 2026-12-05 05:50 IST: a selection artefact, see "Correction: the deployer's funding"**) (2026-12-04 14:29 IST, `npm run plan` group rows, `reports/plan/20261204-1429.md`) `early` facts
 early-buyers looks at each deployer's newest 3 transactions before its buy for an incoming SOL transfer (the sender signed and paid it).
 - **Funded < 1 h before the create: buying 99.2% (124 of 125), devs who sold into it 94 of 94**; no SOL in within the hour (none of its last transactions,
   or older): 97.0% (295 of 304). Every coin nobody bought (16) came from a wallet with no SOL in within the hour; 15 of them from wallets whose last

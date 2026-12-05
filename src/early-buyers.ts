@@ -2,7 +2,7 @@
 //   npm run early-buyers -- [run files…] [--min-dev-sol 2] [--max-dev-sol 5] [--sample N] [--window-sec 15] [--max-txs 600] [--max-buyers 12]
 //                           [--min-buy-sol 0.05] [--funding-txs 3] [--max-pages 20] [--no-outcomes] [--concurrency N (default 8 per endpoint)] [--limit N]
 //                           [--max-minutes M] [--out-dir data/early] [--refetch] [--mint <address>]… (only these coins, any dev buy) [--estimate] [--no-gtfa]
-//                           [--history-pages 3] [--deployer-history] (only fill in the deployer wallets' history of coins already fetched)
+//                           [--history-pages 3] [--deployer-history] [--deployer-funding] (only fill in the deployer wallets' history / funding of coins already fetched)
 // --no-gtfa: don't use Helius getTransactionsForAddress (the two-step fetch everywhere; to compare the two).
 // --estimate: only list each coin's curve signatures (1–2 requests per coin) and print what the full fetch would cost; writes nothing.
 //   env: SOLANA_RPC_URL (needs transaction history: Helius works; the public RPC works too, slowly)
@@ -46,7 +46,7 @@ const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: t
   "funding-txs": { type: "string", default: "3" }, "max-pages": { type: "string", default: "20" }, "no-outcomes": { type: "boolean", default: false },
   concurrency: { type: "string" }, limit: { type: "string" }, "max-minutes": { type: "string" },
   "out-dir": { type: "string", default: "data/early" }, refetch: { type: "boolean", default: false }, mint: { type: "string", multiple: true }, "no-budget": { type: "boolean", default: false },
-  "no-gtfa": { type: "boolean", default: false }, "history-pages": { type: "string", default: "3" }, "deployer-history": { type: "boolean", default: false },
+  "no-gtfa": { type: "boolean", default: false }, "history-pages": { type: "string", default: "3" }, "deployer-history": { type: "boolean", default: false }, "deployer-funding": { type: "boolean", default: false },
 } });
 const N = (k: keyof typeof a) => Number(a[k]);
 const MIN = N("min-dev-sol"), MAX = N("max-dev-sol"), WINDOW = N("window-sec"), MAX_TXS = N("max-txs"), MAX_BUYERS = N("max-buyers");
@@ -177,7 +177,9 @@ async function fetchCoin(c: CoinRecord, r0: number): Promise<EarlyCoin> {
     buyers.push(l === "in the create tx" || l === "signed or paid by a dev wallet" ? { wallet } : { wallet, funding: await funding(req, wallet, v.first.sig, createTime + v.first.t) });
   }
   coin.buyers = buyers;
-  if (buyers.some((b) => b.funding)) coin.deployerFunding = await funding(req, deployer, c.sig, createTime);
+  // The deployer's funding, always (2026-12-05: was only when a buyer's funding was checked, so coins nobody bought had none and fell out of every
+  // funding split; a launch of ours is a deployer's funding choice, so it's needed for every coin).
+  coin.deployerFunding = await funding(req, deployer, c.sig, createTime);
   coin.deployerHistory = await deployerHistory(req, deployer, c.sig);
   // 4. What the linked buyers did with their tokens.
   if (!a["no-outcomes"]) {
@@ -212,7 +214,7 @@ function shadowCoins(sf: { coins: { mint: string; sig: string; curve: string; de
 
 async function main() {
   if (!a["no-budget"]) await applyBudgets("early-buyers"); // per-endpoint budget from the providers' usage; the job stops when it's used up
-  if (a["deployer-history"]) return fillDeployerHistory();
+  if (a["deployer-history"] || a["deployer-funding"]) return fillDeployer();
   const runFiles = positionals.length ? positionals : pickFullRuns("data").runs.map((r) => r.file);
   if (!runFiles.length) { console.error("no run files (run `npm run fetch-data`, or pass files)"); process.exit(1); }
   // Candidates across all run files, one per mint (the first run file that has it), minus coins already fetched.
@@ -255,20 +257,28 @@ async function main() {
   console.log(`rpc: ${poolSummary()}`);
   console.log(`${rpcCalls} RPC requests (${picked.length ? (rpcCalls / Math.max(1, n)).toFixed(0) : 0} per coin)`);
 }
-/** --deployer-history: the deployer wallets' history for coins already in OUT_DIR that lack it (the trades aren't refetched). */
-async function fillDeployerHistory() {
+/** --deployer-history / --deployer-funding: the deployer wallets' history / funding for coins already in OUT_DIR that lack it (trades aren't refetched). */
+async function fillDeployer() {
+  const H = !!a["deployer-history"], F = !!a["deployer-funding"];
+  const lacks = (c: EarlyCoin) => (H && !c.deployerHistory) || (F && !c.deployerFunding);
   const ids = [...new Set(files().map((f) => f.replace(/\.json(\.gz)?$/, "")))].sort();
   const todo: { id: string; c: EarlyCoin }[] = [];
   const byRun = new Map(ids.map((id) => [id, load(id)]));
-  for (const [id, m] of byRun) for (const c of m.values()) if (!c.skip && !c.deployerHistory && (!a.mint || a.mint.includes(c.mint))) todo.push({ id, c });
+  for (const [id, m] of byRun) for (const c of m.values()) if (!c.skip && lacks(c) && (!a.mint || a.mint.includes(c.mint))) todo.push({ id, c });
   const list = todo.slice(0, a.limit ? Number(a.limit) : Infinity);
-  console.log(`deployer history: rpc ${rpcHosts()} (${CONC} workers); ${list.length} of ${todo.length} coins without it (≤ ${N("history-pages")} pages of 1,000 each)`);
+  console.log(`deployer ${[H && "history", F && "funding"].filter(Boolean).join(" + ")}: rpc ${rpcHosts()} (${CONC} workers); ${list.length} of ${todo.length} coins without it`
+    + (H ? ` (history: ≤ ${N("history-pages")} pages of 1,000 each)` : ""));
   let n = 0, failed = 0, lastSave = Date.now(), stopped = false;
   const queue = [...list];
   await Promise.all(Array.from({ length: CONC }, async () => {
     for (let x = queue.shift(); x; x = queue.shift()) {
       if (Date.now() > DEADLINE || poolExhausted()) { stopped = true; queue.unshift(x); break; }
-      try { const h = await deployerHistory(rpc, x.c.deployer, x.c.createSig); byRun.get(x.id)!.set(x.c.mint, { ...x.c, deployerHistory: h, checkedAt: h.checkedAt }); }
+      try {
+        const m = byRun.get(x.id)!, c = { ...m.get(x.c.mint)! };
+        if (H && !c.deployerHistory) c.deployerHistory = await deployerHistory(rpc, c.deployer, c.createSig);
+        if (F && !c.deployerFunding) c.deployerFunding = await funding(rpc, c.deployer, c.createSig, c.createTime);
+        m.set(c.mint, { ...c, checkedAt: now() });
+      }
       catch (e) { failed++; console.error(`  ${x.c.mint}: ${(e as Error).message}`); }
       if (++n % 100 === 0 || Date.now() - lastSave > 60_000) { for (const [id, m] of byRun) save(id, m); lastSave = Date.now(); console.log(`  ${n}/${list.length} coins, ${rpcCalls} RPC requests`); }
     }

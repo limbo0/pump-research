@@ -20,8 +20,9 @@ reports: `reports/deployers/20261202-0458.md` (facts), `reports/backtest/2026120
    where +3 pts hadn't come within 5 s, it came within 10 s on none; their real devs held and lost a mean 13% (facts, 10 coins; `reports/plan/20261202-2212.md`).
 4. **One fresh wallet per series; retire it after its first miss** (2026-12-04): a wallet's next coin drew the buying on 99.0% after a coin that drew it
    (294) and 40% after one that didn't (10); dumping within ~2 s cost nothing (next coin 57 of 57), so the buyers don't learn against the plan
-   (facts, `reports/plan/20261204-1424.md`; later coins are survivors). Fund the wallet just before launching: deployer wallets funded within the
-   hour before the create drew the buying on 99.2% (125) vs 97.0% (304); per wallet a lean, 97.7% vs 93.3% of first coins (facts, `reports/plan/20261204-1429.md`).
+   (facts, `reports/plan/20261204-1424.md`; later coins are survivors). How the wallet is funded makes no clear difference (corrected 2026-12-05: the
+   earlier 99.2% vs 97.0% lean was a selection artefact; with every coin's funding checked, funded < 1 h before 95.6% (158) vs 94.9% (391), first coins
+   funded among their last 3 txs 94.7% (57) vs 90.7% (97), CIs overlap; facts, `reports/plan/20261205-0551.md`). Funding just before launching is harmless.
 
 **Expected:** ≈ **96%** wins via Axiom (estimate from two facts: +3 pts of unlinked buying arrive within 5 s on 96.4% of Axiom round launches, and
 Axiom round devs who sold into it within 5 s won 99.5%, 213 of 214, mean +49%; ~65–70% from the pump.fun site). **For a deployer's first

@@ -20,6 +20,10 @@ Both halves are on-chain facts about other deployers; the combined number is an 
 | deployer with earlier coins | – | – | – | – |
 | deployer wallet funded < 1 h before the create | – | – | – | – |
 | deployer wallet: no SOL in within the hour before (none found or older) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| deployer wallet: SOL came in among its last 3 txs before the create | – | – | – | – |
+| … and its first spec coin in our data | – | – | – | – |
+| deployer wallet: no SOL in among its last 3 txs (its own activity) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
+| … and its first spec coin in our data | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | wallet with one launch of the spec here (one-off) | 0.0% (0 of 1; 90% CI 0–73%) | – | – | – |
 | wallet with 2+ launches of the spec | – | – | – | – |
 
@@ -155,6 +159,10 @@ By group, landing 3 slots after the trigger slot (~1.2 s):
 | the wallet's first spec coin in our data | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | deployer wallet funded < 1 h before the create | 0 | – | – | – | – | – | – | – |
 | … and its first spec coin in our data | 0 | – | – | – | – | – | – | – |
+| deployer wallet: SOL came in among its last 3 txs before the create | 0 | – | – | – | – | – | – | – |
+| … and its first spec coin in our data | 0 | – | – | – | – | – | – | – |
+| … and created after the spec was fixed (forward test), first coin | 0 | – | – | – | – | – | – | – |
+| deployer wallet: no SOL in among its last 3 txs, first coin | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -3.5% | -3.5% | -3.5% | -3.5% | -3.5% | – |
 | the wallet's previous spec coin won here | 0 | – | – | – | – | – | – | – |
 | the wallet's previous spec coin lost here | 0 | – | – | – | – | – | – | – |
 | the wallet's 2nd spec coin, its 1st won here (a series of ours) | 0 | – | – | – | – | – | – | – |

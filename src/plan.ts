@@ -138,11 +138,20 @@ if (hist.length) {
 const fundedSoon = (x: Row) => !!x.c.deployerFunding?.funder && (x.c.deployerFunding.secBefore ?? Infinity) < 3600;
 line("deployer wallet funded < 1 h before the create", rows.filter((x) => x.c.deployerFunding && fundedSoon(x)));
 line("deployer wallet: no SOL in within the hour before (none found or older)", rows.filter((x) => x.c.deployerFunding && !fundedSoon(x)));
+// Funded at all among those newest transactions (2026-12-05): "fund a wallet, then launch, nothing in between" vs a wallet busy with its own trades/launches.
+const fundedLast = (x: Row) => !!x.c.deployerFunding?.funder;
+const firstOf = (x: Row) => !rows.some((z) => z.deployer === x.deployer && z.t0 < x.t0);
+line("deployer wallet: SOL came in among its last 3 txs before the create", rows.filter((x) => x.c.deployerFunding && fundedLast(x)));
+line("… and its first spec coin in our data", rows.filter((x) => x.c.deployerFunding && fundedLast(x) && firstOf(x)));
+line("deployer wallet: no SOL in among its last 3 txs (its own activity)", rows.filter((x) => x.c.deployerFunding && !fundedLast(x)));
+line("… and its first spec coin in our data", rows.filter((x) => x.c.deployerFunding && !fundedLast(x) && firstOf(x)));
 // One-off launchers (a single launch of the spec by this wallet in our data) vs wallets that repeat it: ours would be a one-off.
 const nPer = new Map<string, number>(); for (const x of rows) nPer.set(x.deployer, (nPer.get(x.deployer) ?? 0) + 1);
 line("wallet with one launch of the spec here (one-off)", rows.filter((x) => nPer.get(x.deployer) === 1)); line("wallet with 2+ launches of the spec", rows.filter((x) => nPer.get(x.deployer)! > 1));
 const noHist = rows.length - hist.length;
-log(); log(`Deployer wallet rows (facts): ${hist.length} coins with the deployer wallet's history fetched${noHist ? `, ${noHist} without (\`npm run early-buyers -- --deployer-history\`)` : ""}.`);
+const noFund = rows.filter((x) => !x.c.deployerFunding).length;
+log(); log(`Deployer wallet rows (facts): ${hist.length} coins with the deployer wallet's history fetched${noHist ? `, ${noHist} without (\`npm run early-buyers -- --deployer-history\`)` : ""}`
+  + `${noFund ? `; ${noFund} without the deployer's funding checked (\`npm run early-buyers -- --deployer-funding\`)` : ""}.`);
 // Launches aren't independent: one wallet can launch the spec 20+ times. Each wallet counted once, and a 90% interval that resamples wallets.
 { const dep = new Map<string, Row[]>(); for (const x of rows) dep.set(x.deployer, [...(dep.get(x.deployer) ?? []), x]);
   const groups = [...dep.values()], mean = (v: number[]) => v.reduce((s, y) => s + y, 0) / v.length;
@@ -373,6 +382,10 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
     ["the wallet's first spec coin in our data", at3.filter((y) => !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
     ["deployer wallet funded < 1 h before the create", at3.filter((y) => y.x.c.deployerFunding && fundedSoon(y.x))],
     ["… and its first spec coin in our data", at3.filter((y) => y.x.c.deployerFunding && fundedSoon(y.x) && !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
+    ["deployer wallet: SOL came in among its last 3 txs before the create", at3.filter((y) => y.x.c.deployerFunding && fundedLast(y.x))],
+    ["… and its first spec coin in our data", at3.filter((y) => y.x.c.deployerFunding && fundedLast(y.x) && !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
+    ["… and created after the spec was fixed (forward test), first coin", at3.filter((y) => y.x.t0 >= SPEC_FIXED && y.x.c.deployerFunding && fundedLast(y.x) && !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
+    ["deployer wallet: no SOL in among its last 3 txs, first coin", at3.filter((y) => y.x.c.deployerFunding && !fundedLast(y.x) && !at3.some((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0))],
     // A series from one wallet (2026-12-04): the next coin after the wallet's previous spec coin won / lost in this replay (retire a wallet after a loss?).
     ...(() => { const prevOf = (y: R) => at3.filter((z) => z.x.deployer === y.x.deployer && z.x.t0 < y.x.t0).sort((p, q) => q.x.t0 - p.x.t0)[0];
       const w = at3.filter((y) => prevOf(y)); return [["the wallet's previous spec coin won here", w.filter((y) => prevOf(y)!.res > 0)],

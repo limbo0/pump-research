@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 05:55 IST (local session)
+- **Correction (facts):** the deployer's funding was only looked up when a big buyer's funding was checked, so 209 of 2,467 coins (mostly coins nobody
+  bought) had none. Fixed (`early-buyers` always records it; `--deployer-funding` fills it in: 678 public-RPC requests; 17 early files pushed).
+  With all checked, "funded < 1 h before" 95.6% (158) vs 94.9% (391); first coins funded among their last 3 txs 94.7% (57) vs 90.7% (97), forward
+  9 of 13: no edge. The 4 Dec "99.2% vs 97.0%" lean is withdrawn (FINDINGS, owner-needs, playbook). New plan rows (`reports/plan/20261205-0551.md`).
+
 ## 2026-12-05 05:45 IST (local session)
 - **Shadow 6** (01:43–04:13 IST, 29 spec launches, live fired 18) pushed; early facts (run 47440825592: 24 of 29 saved, 5 failed under Alchemy rate
   limits, re-run 47451878412). Live vs facts: 3 live misses with buying (a 3.2 s late first update, a dev selling at 0.4 s, linked sellers), 8 with

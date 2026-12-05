@@ -29,8 +29,8 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Fresh wallet (2026-12-04 18:40 IST, facts):** no penalty once matched: one-off launchers on Axiom drew the buying 87.5% from fresh and from used
      wallets alike (24 each). What a first launch lacks is a track record (series effect), not wallet age. Avoid looking like a spam launcher
      (many coins, same ticker repeated, from a wallet minutes old: one such wallet had 17 dead coins on 4 Dec).
-   - **Wallet:** a fresh wallet, funded with the launch SOL within the hour before launching (deployers funded < 1 h before drew the buying on 99.2% of 125
-     coins vs 97.0%; per wallet a lean, 97.7% vs 93.3% of first coins). Keep it for the next launch while its coins draw the buying; **retire it after its
+   - **Wallet:** a fresh wallet, funded with the launch SOL before launching (when doesn't matter: corrected 2026-12-05, the earlier "funded < 1 h
+     before: 99.2%" lean was an artefact of which coins had their funding checked; with all checked, 95.6% vs 94.9%). Keep it for the next launch while its coins draw the buying; **retire it after its
      first coin that draws none** (a wallet's next coin drew the buying 99.0% after one that did, 40% after one that didn't, 10).
    - **Ticker:** 8 characters or fewer (a lean: 9+ drew the buying 86% of 36 vs 96–98%), and a short description (< 40 characters).
    - **Launch:** from **Axiom** (axiom.trade; pump.fun-site launches won ~56–70%), a round dev buy of **5.00 SOL** (or 4.00; 3.00 drew the buying a
@@ -46,7 +46,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
      doesn't matter (the 5 s no-buyer sell) to measure it. Fast real sells paid no more than slow ones (≈ 0.0001 SOL priority fee, same router fee
      and tips): landing fast is about sending the sell the moment the trigger is seen.
    - **Expected (estimate, `reports/plan/20261204-1431.md`, risk replay on 435 coins):** for a launch like yours **≈ 84–93% wins** (a wallet's first spec coin
-     91.8%; funded < 1 h before and first coin 93.2% (44); wallets new in the later half 83.7%; one-off wallets 87.5%); mean ≈ +27–31% of the dev buy
+     91.8%; funded < 1 h before and first coin 89.6% (48; was 93.2%, see the correction above); wallets new in the later half 83.7%; one-off wallets 87.5%); mean ≈ +27–31% of the dev buy
      (≈ +1.3–1.5 SOL per 5 SOL launch). **Worst launch: −4.8%** (nobody buys: fees + ~1.2% overhead), i.e. ≈ −0.24 SOL on 5 SOL.
    - **Forward test (2026-12-05 05:34 IST, coins after the spec was fixed, `reports/plan/20261205-0534.md`):** risk k = 3 89.4% wins of 189 (estimate);
      after a win 142 of 144; **wallets' first coins 24 of 33 (72.7%, CI 59–83%)**. The first launch is the weak point: honestly, expect ≈ 73% for
