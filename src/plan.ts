@@ -17,7 +17,7 @@ import type { RunFile } from "./types";
 import { Curve, type CurveParamsSnap } from "./curve";
 import { SLOT_SEC, bankroll, failedBeforeSell, overhead, replay, replaySells, sellRace, txOverhead } from "./risk";
 import { istDay, istHour, istTime } from "./time";
-import { tickerMatches } from "./features";
+import { KNOWN_TICKERS, looksSpam, script, theme, tickerMatches } from "./features";
 
 /** 4-hour IST band of a create time, as in the launch features ("16–20 IST"). */
 const band = (t: number) => { const h = Math.floor(istHour(t) / 4) * 4; return `${String(h).padStart(2, "0")}–${String(h + 4).padStart(2, "0")} IST`; };
@@ -226,6 +226,11 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     ["ticker derived from the name: equal, a prefix, the initials (vs not)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => tickerMatches(names.get(x.c.mint)!, sym(x)!)],
     ["new ticker: no coin of any type used it in the 60 min before (vs a copy)", "choice", (x) => sym(x) !== undefined && windows.some(([s0, e]) => x.t0 - 3600 >= s0 && x.t0 <= e),
       (x) => !(tickerTimes.get(sym(x)!.trim().toUpperCase()) ?? []).some((t) => t < x.t0 && t >= x.t0 - 3600)],
+    // Name content (2026-12-05): a known memecoin ticker, a theme keyword, a test-looking name, the script. Facts about the name only.
+    ["ticker of a known memecoin (PEPE, DOGE, TRUMP, …; vs not)", "choice", (x) => sym(x) !== undefined, (x) => KNOWN_TICKERS.has(sym(x)!.trim().toUpperCase())],
+    ["name has a theme keyword (animal, AI, politics, celebrity, money, food; vs none)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => theme(names.get(x.c.mint)!, sym(x)!) !== "no keyword"],
+    ["name looks like a test or keyboard mash (vs not)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => looksSpam(names.get(x.c.mint)!, sym(x)!)],
+    ["name in Latin letters only, no emoji (vs other scripts, emoji)", "choice", (x) => names.has(x.c.mint), (x) => script(names.get(x.c.mint)!) === "Latin"],
     ["deployer wallet with ≥ 1,000 earlier transactions (vs fewer)", "condition", (x) => x.wTxs !== undefined, (x) => x.wTxs! >= 1000],
     ["deployer's first coin in our data, like ours (vs later coins)", "condition", () => true, (x) => x.prior === 0],
   ];

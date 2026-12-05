@@ -53,6 +53,10 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | ticker derived from the name: equal, a prefix, the initials (vs not) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 | new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| ticker of a known memecoin (PEPE, DOGE, TRUMP, …; vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
+| name has a theme keyword (animal, AI, politics, celebrity, money, food; vs none) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
+| name looks like a test or keyboard mash (vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
+| name in Latin letters only, no emoji (vs other scripts, emoji) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer's first coin in our data, like ours (vs later coins) | condition | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 
