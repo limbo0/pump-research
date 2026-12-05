@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-05 10:14 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-05 11:13 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -67,7 +67,11 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Still assumed:** the send-to-land time (this repo never sends: 11% of real devs land within 3 slots of the trigger, so it's achievable, not
      measured for you), and that your launch draws the same buyers as the sample.
 
-   **When (2026-12-05 09:25 IST): keep waiting.** The 5 Dec night (03:20–08:20 IST) was the weakest day on record: the buying came on 71.9% of
+   **When (2026-12-05 11:13 IST): keep waiting; 5 Dec is now a market-wide dip, not only new launchers.** With the night run's early facts:
+   the buying came on 74.6% of 59 spec launches (same hours earlier 95.0%); wallets seen on earlier days 85.7% (30 of 35, chance 0.010: low), new
+   wallets' first coins 11 of 16. Risk replay that day 69.5% wins, mean +15.5% (estimate). It follows the bots' −10.2% on 4 Dec: consistent with
+   bots buying these launches less after losing on them (a hypothesis, not shown). The next collect (Sat 23:00 IST) shows if it lasts.
+   **Earlier note (09:25 IST):** The 5 Dec night (03:20–08:20 IST) was the weakest day on record: the buying came on 71.9% of
    spec launches (23 of 32, facts; wallets new that day: first coins 5 of 9), and the sell plan, replayed on that night's collect run, won 70.3%
    of 229 coins like yours (69.6% of 46 Axiom round launches; simulation) against 92–97% on each of the three days before. Not the hours (the same
    hours on earlier days: 95.4%). 4 Dec was normal, so it is one night so far; if the next run's day is also low, the edge may be fading.

@@ -2,6 +2,12 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 11:13 IST (local session)
+- Early-buyers 47470183485 (run `20261204-2150` + shadow 7) done. **5 Dec, 59 spec launches: buying 74.6%; seen wallets 85.7% (chance 0.010, low)**,
+  new wallets' first coins 11 of 16: a market-wide dip, not only new launchers. Risk 69.5%, mean +15.5%, worst −5.8% (estimate). Forward 221:
+  after a win 159/164. owner-needs "When": keep waiting. Reports: `plan/20261205-1113.md`, `shadow/20261205-1112.md`, `bots/20261205-1113.md`.
+- Moved the repo to the 1.8 TB drive (`/mnt/hdd/pump-research`, old path a symlink; verified by checksum, git fsck, `npm run check`).
+
 ## 2026-12-05 10:14 IST (local session)
 - **Second Helius account live:** `SOLANA_RPC_URL_4` = `beta.helius-rpc.com` (Gatekeeper), `HELIUS_PROJECT_ID_2`; new manual workflow `rpc-check`
   (endpoint test + plan usage, hosts only): 4 endpoints http/history ok, websockets ok except Alchemy's; the new account 999,966 credits left.

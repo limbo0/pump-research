@@ -534,6 +534,26 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### 5 Dec: the dip reaches repeat launchers (2026-12-05 11:13 IST, `reports/plan/20261205-1113.md`, `reports/shadow/20261205-1112.md`) `early` facts + estimate
+- **The full early facts of `20261204-2150` (03:20–08:20 IST) plus shadow sessions 6–7 give 59 spec launches on 5 Dec: the buying came on 74.6% (44)**.
+  The same hour bands on earlier days ran 95.0% (262), so the hours don't explain it.
+- **Drift check:**
+
+  | wallets | the buying came | chance |
+  |---|---|---|
+  | seen on earlier days | 85.7% (30 of 35) | 0.010, low |
+  | new that day, first coin only | 68.8% (11 of 16) | 0.002 |
+
+  At 05:34 IST the seen wallets were still 14 of 15. Unlike 3 Dec, it isn't only new launchers: the buyers came less for everyone.
+- **Risk k = 3 on 5 Dec (estimate):** 69.5% wins (59), mean +15.5% per SOL; the worst −5.8%, a new low (was −4.9%).
+- **Forward test, now 221 coins:**
+  - buying 88.7%;
+  - a wallet's coin after a win 159 of 164 (97.0%; was 130 of 131);
+  - first coins 29 of 41 (70.7%).
+- **Bots:** they lost −10.2% on 4 Dec's spec coins, and the buying fell the next day. That fits a game-theory reading: bots that lose on a pattern
+  buy it less. A hypothesis only: the bots' 5 Dec return isn't in the table yet, and one day is one day.
+- **Live vs facts, 7 sessions (190 spec launches):** they agree except where the live trigger missed buying the facts show (9 of 188). No false fire.
+
 ### Correction: the deployer's funding makes no clear difference (2026-12-05 05:50 IST, `reports/plan/20261205-0551.md`) `early` facts + estimate
 - **The bug:** early-buyers looked up the deployer's funding only when it had checked some big buyer's funding. Coins with no big buyer had no record
   (209 of 2,467 coins), so most coins nobody bought fell out of every funding row. Their own group, "funding not checked", drew the buying 0 of 10.
