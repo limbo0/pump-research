@@ -14,7 +14,7 @@ the later half, the forward test (coins after the spec was fixed) and without th
 
 ## How a launch wins (the chain)
 1. **The buying comes:** wallets not linked to us net-buy ≥ +3 curve points within 5 s. **This is where wins are lost**: devs who sold into it
-   won 99.7% (342 of 343, fact); the buying came on 94.0% of spec coins (581), forward test 88.7% (221).
+   won 99.4% (359 of 361, fact; the 2 losses sold 7 and 16 slots after the trigger, none of 36 within 3 slots lost); the buying came on 94.0% of spec coins (581), forward test 88.7% (221).
 2. **We see it:** live detection (shadow mode).
 3. **Our sell lands** while the buying is still there.
 4. **Costs** (fees, overhead, router) stay below what the buying gives. When the buying doesn't come, the loss is capped at about −3 to −5%.
@@ -57,6 +57,7 @@ So the factors that matter most are the ones that move step 1, and anything that
 | Sell everything at once, not in parts | **rule** | parts 91% vs at once 95% (simulation); one sell 97.9% (fact) | FINDINGS |
 | **Reaction time** (trigger seen → sell lands) | **rule: ≤ ~1 s** | buying still ≥ +2 pts 0 s after the trigger on 99.0%, 1 s 97.3%, 2 s 96.0%, 5 s 94.9% (fact) | plan "Reaction time" |
 | Landing slot | **rule: 1–3 slots after the trigger slot, never in it** | ≥ +2 pts 3 slots (~1.2 s) after on 98.6%; sells landing in the trigger's slot before the buys won 1 of 11 (fact) | plan "Reaction in slots" |
+| The buying fading after the trigger on a weak day | no effect, new 2026-12-05 | still ≥ +2 pts 3 slots after the trigger: 5 Dec 97.7% (44), other days 96.5–100%; a weak day lacks the buying, it doesn't lose it faster (fact) | plan "Reaction in slots" → by IST day |
 | Live detection lag | measured | shadow mode: trigger fires at slot +1, seen ~0.5 s after the create; 7 sessions, 190 spec launches: live fired 84.7%, no false fire (fact about our own detection) | `reports/shadow/` |
 | Send-to-land time of our sell | **assumed** | this repo never sends; the estimate assumes it lands within ~1 s. Only a live launch (token-launch) measures it | `docs/owner-needs.md` |
 

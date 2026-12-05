@@ -355,6 +355,20 @@ for (const k of [1, 2, 3, 5, 8, 13, 25]) {
   const g = firedS.filter(({ x, t }) => x.cov >= t + Math.ceil(k * 0.5)), v = g.map(({ x, s: s0 }) => 100 * netAtPath(x.slots, s0 + k)).sort((p, q) => p - q);
   log(`| ${k} (~${(k * 0.4).toFixed(1)} s) | ${g.length} | ${pc(v.filter((n) => n >= 2).length, g.length)} | ${pc(v.filter((n) => n < 0.5).length, g.length)} | ${g.length ? v[Math.floor(v.length / 2)].toFixed(1) : "–"} |`);
 }
+// The same by IST day (2026-12-05): does the buying fade faster on a weak day? Then reacting fast matters more there. Facts.
+{
+  const ks = [1, 3, 5, 8, 13], days = [...new Set(firedS.map(({ x }) => istDay(x.t0)))].sort();
+  log(); log("By IST day: share of coins still ≥ +2 pts that many slots after the trigger slot. A weak day (less buying) whose buying also fades sooner would need a faster sell.");
+  log(); log(`| day | ${ks.map((k) => `${k} (~${(k * 0.4).toFixed(1)} s)`).join(" | ")} |`); log(`|---|${ks.map(() => "---").join("|")}|`);
+  for (const d of days) {
+    const cells = ks.map((k) => {
+      const g = firedS.filter(({ x, t }) => istDay(x.t0) === d && x.cov >= t + Math.ceil(k * 0.5));
+      const n = g.filter(({ x, s: s0 }) => 100 * netAtPath(x.slots, s0 + k) >= 2).length;
+      return g.length ? `${(100 * n / g.length).toFixed(1)}% (${n} of ${g.length})` : "–";
+    });
+    log(`| ${d} | ${cells.join(" | ")} |`);
+  }
+}
 // How fast real devs' sells landed after the trigger, and what they got: what others already achieve live, send-to-land included. Facts.
 const B: [string, number, number][] = [["0–3 slots (≤ ~1.2 s)", 0, 3], ["4–7 (~1.6–2.8 s)", 4, 7], ["8–12 (~3.2–4.8 s)", 8, 12], ["13–25 (~5–10 s)", 13, 25], ["26+ (> 10 s)", 26, Infinity]];
 const devS = firedS.filter(({ x, s: s0 }) => x.eligible && Number.isFinite(x.sellSlot) && x.sellSlot >= s0);

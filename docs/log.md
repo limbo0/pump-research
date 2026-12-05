@@ -2,6 +2,13 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 17:06 IST (local session)
+- Ledger 47505111057 (run `20261204-2150`, 7,115 coins) done 17:00 IST; the second Helius account (`beta.helius-rpc.com`) took 51,178 requests,
+  33,856 credits of its 65,358 job budget; Helius main 0 (no budget until 29 Dec). 12 ledgers, 52,107 launches (`reports/deployers/20261205-1703.md`).
+- **Spec sellers 359 of 361** (5 Dec 17 of 18; forward test 83 of 84, facts). Both losses sold late (7 and 16 slots after the trigger); within 3 slots 36 of 36 won.
+- `npm run plan` adds "by IST day" to the reaction-in-slots section: 5 Dec's buying, once it came, held as on other days (97.7% still ≥ +2 pts 3 slots
+  after the trigger): a weak day lacks the buying, it doesn't lose it faster (`reports/plan/20261205-1706.md`).
+
 ## 2026-12-05 15:25 IST (local session)
 - **Win-factor register** (owner: "keep every small element which will impact our wins"): `docs/win-factors.md` lists every element (launch choices,
   wallet, trigger and timing, costs, outside conditions) with status, evidence and source; `npm run plan` adds a "Factor register" section that re-scores

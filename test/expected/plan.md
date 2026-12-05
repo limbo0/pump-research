@@ -124,6 +124,11 @@ trigger lands in a later slot, so after those buys; a sell landing in the trigge
 | 13 (~5.2 s) | 0 | – | – | – |
 | 25 (~10.0 s) | 0 | – | – | – |
 
+By IST day: share of coins still ≥ +2 pts that many slots after the trigger slot. A weak day (less buying) whose buying also fades sooner would need a faster sell.
+
+| day | 1 (~0.4 s) | 3 (~1.2 s) | 5 (~2.0 s) | 8 (~3.2 s) | 13 (~5.2 s) |
+|---|---|---|---|---|---|
+
 ## Real devs' first sell, in slots after the trigger slot (0 closed launches, one buy, no co-buyers, no linked buyer)
 How soon after the buying crossed the trigger the real devs' sells landed, and how they did. Facts; they chose their own timing (later sellers may have
 watched the buying grow, so the later rows are not a safe plan for everyone). "Before the buying": the sell landed earlier in the trade order than

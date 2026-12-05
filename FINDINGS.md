@@ -534,6 +534,24 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### 5 Dec ledger: devs who sold into the buying still won 17 of 18; the buying doesn't fade faster on a weak day (2026-12-05 17:06 IST, `reports/plan/20261205-1706.md`, `reports/deployers/20261205-1703.md`) `ledger` + `early` facts
+The ledger of run `20261204-2150` (5 Dec 03:20–08:20 IST; 7,115 coins, job 47505111057, the second Helius account's first job: 51,178 requests within
+its budget) is in: 12 ledgers, 52,107 launches.
+
+| spec, devs who sold into the buying (won) | before (15:24 IST) | now |
+|---|---|---|
+| all | 99.7% (342 of 343) | **99.4% (359 of 361)** |
+| forward test (after the spec was fixed) | 100.0% (66 of 66) | 98.8% (83 of 84) |
+| 5 Dec | – | 94.4% (17 of 18) |
+
+- **The 5 Dec loss sold late:** its dev (36 earlier spec coins) sold 16 slots (~6 s) after the trigger, when the others' net buying had fallen from ~7 pts
+  back to ~2: result −0.8% per SOL. The only other loss in the data (30 Nov) sold 7 slots after, into 1.5 pts. Both were later than our plan's 1–3 slots;
+  no dev whose sell landed within 3 slots of the trigger lost (36 of 36).
+- **New table, "by IST day":** the share of coins still ≥ +2 pts k slots after the trigger. 5 Dec: 100.0% at 1 slot, 97.7% at 3, 95.5% at 5, 97.7% at 13
+  (44 coins), like the other days (96.5–100% at 3 slots). So **a weak day's problem is that the buying doesn't come (74.6%), not that it fades sooner**
+  once it has come: the reaction rule (1–3 slots) needs no change for weak days, and the market gate (wait when the hour's launches don't draw buying) stays the lever.
+- Risk replay 5 Dec 71.2% (was 69.5%: the new ledger adds outcomes, not buying; estimate). Forward test 87.3% (221).
+
 ### Win-factor register: the ticker's length holds, the wallet's history matters (2026-12-05 15:25 IST, `reports/plan/20261205-1524.md`, `docs/win-factors.md`) `early` facts
 Every element that moves a win now has one place: `docs/win-factors.md` (launch choices, wallet, trigger and timing, costs, outside conditions; status,
 evidence, source). `npm run plan` adds a **factor register** that re-scores each pre-launch factor every run, as a split A vs the rest on "the buying comes"
