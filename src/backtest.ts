@@ -14,7 +14,7 @@ import { creatorFeeLowerBound, pollTicks, replay } from "./engine";
 import { allStrategies, FAMILIES } from "./strategies";
 import type { CoinRecord, RunFile, Sample } from "./types";
 import { type Features, computeFeatures, toolOf } from "./features";
-import { istTime } from "./time";
+import { istDay, istTime } from "./time";
 import { writeReport } from "./reports";
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
@@ -239,6 +239,29 @@ log("| strategy | P(profit) (90% CI) | filled 1 poll later | mean SOL back | med
 for (const r of byWin(rows).slice(0, 10)) log(`| ${r.id} | ${pc(pWin(r.vals))} (${wilson(pWin(r.vals), r.vals.length)}) | ${pc(late(r.id))} | ${f3(mean(r.vals))} | ${f3(q(r.vals, 0.5))} | ${f3(q(r.vals, 0.1))} | ${r.sells.toFixed(1)} |`);
 log(); log("### Reference points"); log(); log(head);
 for (const id of ["sell-immediately", "hold-to-end", "all-at 20%", "all-at 50%", "all-at 90%", "ladder 30%/50%/70%/90%"]) { const r = rows.find((x) => x.id === id); if (r) log(rowLine(r)); }
+
+// ---- drift check by IST day (2026-12-05): the top plan by P(profit) and the spec's sell (+3 pts) per day of create, and per day split by whether the
+// deploying wallet had an earlier coin in our data (any type, any run) or this is its first: a launch of ours is a wallet's first coin. The early-buyer
+// facts (npm run plan) cover fewer coins; this covers every coin the collector followed.
+{
+  const top = byWin(rows)[0], spec = rows.find((r) => r.id === "mkt-all-at +3pt");
+  const cols = [top, ...(spec && spec !== top ? [spec] : [])];
+  const idx = new Map(items.map((it, i) => [it, i]));
+  const firstAt = new Map<string, number>();
+  for (const c of allTypes) { const w = c.deployer ?? c.creator; firstAt.set(w, Math.min(firstAt.get(w) ?? Infinity, c.t0)); }
+  const isFirst = (it: Item) => (firstAt.get(it.coin.deployer ?? it.coin.creator) ?? it.coin.t0) >= it.coin.t0;
+  const cell = (r: Row, g: Item[]) => { if (!g.length) return "–"; const v = g.map((it) => r.vals[idx.get(it)!]), p = pWin(v); return `${pc(p)} (${v.filter((x) => x > DEV_BUY).length} of ${v.length}; ${wilson(p, v.length)})`; };
+  const days = [...new Set(items.map((it) => istDay(it.coin.t0)))].sort();
+  log(); log("### By IST day of create (drift check, simulation)"); log();
+  log(`P(profit) per day, for the top plan by P(profit) (${cols.map((r) => r.id).join(", and the spec's sell: ")}); then the top plan split by whether the deploying`);
+  log("wallet had an earlier coin in our data (any type) or this is its first (as a launch of ours would be). Days cover only the hours collected. Groups under 20 are noise.");
+  log(); log(`| IST day | coins | ${cols.map((r) => r.id).join(" | ")} | wallet's first coin | wallet with earlier coins |`);
+  log(`|---|---|${cols.map(() => "---|").join("")}---|---|`);
+  for (const d of days) {
+    const g = items.filter((it) => istDay(it.coin.t0) === d);
+    log(`| ${d} | ${g.length} | ${cols.map((r) => cell(r, g)).join(" | ")} | ${cell(top, g.filter(isFirst))} | ${cell(top, g.filter((it) => !isFirst(it)))} |`);
+  }
+}
 
 // ---- out-of-sample ----
 if (items.length >= 40) {

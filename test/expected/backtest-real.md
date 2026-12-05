@@ -248,6 +248,15 @@ Mean (90% bootstrap CI). Excludes creator fees. A strategy only beats the dev bu
 | all-at 90% | 1.103 | 0.978 | 8% | 0.988 | 1.0 |
 | ladder 30%/50%/70%/90% | 1.154 | 0.978 | 26% | 1.653 | 1.3 |
 
+### By IST day of create (drift check, simulation)
+
+P(profit) per day, for the top plan by P(profit) (mkt-all-at +2pt, and the spec's sell: mkt-all-at +3pt); then the top plan split by whether the deploying
+wallet had an earlier coin in our data (any type) or this is its first (as a launch of ours would be). Days cover only the hours collected. Groups under 20 are noise.
+
+| IST day | coins | mkt-all-at +2pt | mkt-all-at +3pt | wallet's first coin | wallet with earlier coins |
+|---|---|---|---|---|---|
+| 2026-11-29 | 140 | 48.6% (68 of 140; 42%–55%) | 45.0% (63 of 140; 38%–52%) | 46.3% (50 of 108; 39%–54%) | 56.3% (18 of 32; 42%–70%) |
+
 ## Out-of-sample check (rank on the first 70 coins, score on the later 70)
 With hundreds of strategies, the in-sample winner is partly luck. Trust strategies that stay near the top on the later coins.
 
