@@ -39,4 +39,5 @@ jobs:
         run: npm run rpc-check
 
       - name: Plan usage per endpoint
+        if: always()   # also when an endpoint check failed
         run: npm run rpc-usage
