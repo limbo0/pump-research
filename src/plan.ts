@@ -17,6 +17,7 @@ import type { RunFile } from "./types";
 import { Curve, type CurveParamsSnap } from "./curve";
 import { SLOT_SEC, bankroll, failedBeforeSell, overhead, replay, replaySells, sellRace, txOverhead } from "./risk";
 import { istDay, istHour, istTime } from "./time";
+import { tickerMatches } from "./features";
 
 /** 4-hour IST band of a create time, as in the launch features ("16–20 IST"). */
 const band = (t: number) => { const h = Math.floor(istHour(t) / 4) * 4; return `${String(h).padStart(2, "0")}–${String(h + 4).padStart(2, "0")} IST`; };
@@ -52,7 +53,7 @@ const params = new Map<string, CurveParamsSnap>(); // each coin's run parameters
 const runParams: [number, CurveParamsSnap][] = [], recorded = new Set<string>();
 // For the factor register (2026-12-05): each coin's ticker, every recorded create time (market heat) and the spec-like creates (Axiom round 2–5 SOL),
 // and each run's discovery window (heat is only known for coins whose previous 10 minutes a run recorded).
-const symbol = new Map<string, string>(), creates: number[] = [], specCreates: number[] = [], windows: [number, number][] = [];
+const symbol = new Map<string, string>(), names = new Map<string, string>(), tickerTimes = new Map<string, number[]>(), creates: number[] = [], specCreates: number[] = [], windows: [number, number][] = [];
 const depTimes = new Map<string, number[]>(); // every recorded coin's create time per deployer: "first coin in our data" vs repeat
 // The full runs only (finished, ≥ 30 min of discovery; as `refresh`): the same set wherever the data branch is fetched, so a local test run doesn't
 // change "earlier coins" (2026-12-02: two 10-minute local tests made 7 first coins look like repeats here but not in the cloud agent's copy).
@@ -62,7 +63,8 @@ for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
   if (rf.params) runParams.push([rf.run.startedAt, rf.params]);
   windows.push([rf.run.startedAt, rf.run.startedAt + rf.run.collectMin * 60]);
   for (const c of rf.coins) { if (recorded.has(c.mint)) continue;
-    creates.push(c.t0); if (c.symbol !== undefined) symbol.set(c.mint, c.symbol); if (isSpecLaunch(c.devSol0, c.uri, TOOL)) specCreates.push(c.t0); recorded.add(c.mint); if (c.uri !== undefined) uri.set(c.mint, c.uri); if (rf.params) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
+    creates.push(c.t0); if (c.symbol !== undefined) { symbol.set(c.mint, c.symbol); const T = c.symbol.trim().toUpperCase(); tickerTimes.set(T, [...(tickerTimes.get(T) ?? []), c.t0]); }
+    if (c.name !== undefined) names.set(c.mint, c.name); if (isSpecLaunch(c.devSol0, c.uri, TOOL)) specCreates.push(c.t0); recorded.add(c.mint); if (c.uri !== undefined) uri.set(c.mint, c.uri); if (rf.params) params.set(c.mint, rf.params); const d = c.deployer ?? c.creator; depTimes.set(d, [...(depTimes.get(d) ?? []), c.t0]); }
 }
 // Shadow sessions (2026-12-04): their spec coins get early facts too (`early-buyers` on the session file) but are in no run file. The session holds
 // each coin's URI; the curve parameters are the nearest earlier full run's (Global changes rarely; a session doesn't snapshot it).
@@ -221,6 +223,9 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     [`quiet market: < ${heatMed} creates of any type in the 10 min before, the median (vs busier)`, "choice", heatKnown, (x) => heat(x) < heatMed],
     ["no other spec-like launch (Axiom round 2–5 SOL) in the 60 s before (vs one or more)", "choice", heatKnown, (x) => countIn(sortedS, x.t0 - 60, x.t0) === 0],
     ["market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer)", "choice", gateKnown, gateOk],
+    ["ticker derived from the name: equal, a prefix, the initials (vs not)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => tickerMatches(names.get(x.c.mint)!, sym(x)!)],
+    ["new ticker: no coin of any type used it in the 60 min before (vs a copy)", "choice", (x) => sym(x) !== undefined && windows.some(([s0, e]) => x.t0 - 3600 >= s0 && x.t0 <= e),
+      (x) => !(tickerTimes.get(sym(x)!.trim().toUpperCase()) ?? []).some((t) => t < x.t0 && t >= x.t0 - 3600)],
     ["deployer wallet with ≥ 1,000 earlier transactions (vs fewer)", "condition", (x) => x.wTxs !== undefined, (x) => x.wTxs! >= 1000],
     ["deployer's first coin in our data, like ours (vs later coins)", "condition", () => true, (x) => x.prior === 0],
   ];

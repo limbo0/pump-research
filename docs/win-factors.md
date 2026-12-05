@@ -28,6 +28,8 @@ So the factors that matter most are the ones that move step 1, and anything that
 | Dev buy **round (x.00), > 2 and ≤ 5 SOL** | **rule** | the only launch rule that held out of sample: 86.8% of later launches (fact); independent buying ≥ 2 pts within 10 s: 3.00 SOL 94.8%, other 2–5 SOL amounts 61% (fact) | `reports/launch-rules/20261202-0708.md`, `reports/early/20261202-0918.md` |
 | Which round amount: 3, 4 or 5 SOL | no effect *(register)* | 4–5 SOL vs 3: 94.6% vs 93.4%, the halves near 0 (fact) | `reports/plan/` Factor register |
 | **Ticker ≤ 8 characters** | **holds** *(register)*, new 2026-12-05 | 95.9% (517) vs 78.1% (64; incl. shadow sessions' coins, 15:40 IST); each wallet once 95.3% (138) vs 82.4% (37); by length 1–4 95.5%, 5–6 97.6%, 7–8 97.3%, 9–10 82.1% (39), 11+ 68.8% (16); without 5 Dec 97.1% vs 85.7%; first coins 95.2% vs 76.5% (17) (fact) | `reports/plan/20261205-1524.md` |
+| Ticker derived from the name (equal, a prefix, the initials) | flips *(register)* | 94.6% vs 94.3%; earlier half +3.1, later half −3.4 (fact) | Factor register |
+| A new ticker vs copying one used in the hour before | flips *(register)* | 95.8% (67) vs 93.5% (264): copying a trending ticker costs nothing; 80% of spec coins with the hour covered reuse one (fact) | Factor register |
 | Ticker all capitals | flips *(register)* | earlier half −0.3, later half +11.1 (fact) | Factor register |
 | No bundle (no other buyer in the create tx), no linked buyers | **rule** | bundles and operator series ("97–100%" at 3.46/3.49 SOL) hide the operator's own wallets' losses (fact) | `reports/early/20261202-0842.md` |
 | Launch hour (IST) | lean *(register)* | 12–24 IST 97.3% vs 00–12 91.3%, but without 5 Dec only 97.3% vs 95.0% (5 Dec's dip was 03–08 IST) (fact) | Factor register, plan "hour" rows |
@@ -78,4 +80,4 @@ So the factors that matter most are the ones that move step 1, and anything that
 - **Wallet history:** more fresh-wallet coins (only 27). If it holds, the choice is between a fresh wallet (privacy, retire after a miss) and an aged one.
 - **Market gate:** needs a second dip day. Live, shadow mode can compute it for every spec launch.
 - **Bots' P&L as a leading signal** for the next day's buying (`npm run bots` per day vs the plan's per-day rows).
-- Name or ticker content (theme, topical words, a known memecoin ticker) inside the spec: candidate register rows.
+- Name content (theme, topical words, a known memecoin ticker): candidate register rows (ticker from the name and copied tickers: tested 2026-12-05, no effect).

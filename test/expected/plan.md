@@ -51,6 +51,8 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 | quiet market: < 7 creates of any type in the 10 min before, the median (vs busier) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
 | no other spec-like launch (Axiom round 2–5 SOL) in the 60 s before (vs one or more) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| ticker derived from the name: equal, a prefix, the initials (vs not) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+| new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer's first coin in our data, like ours (vs later coins) | condition | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 
