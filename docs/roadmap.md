@@ -42,6 +42,9 @@ the median), serial operators (their own series, e.g. exact 3.46/3.49 SOL), and 
    wallet's first coin vs wallets with earlier coins) covers every collected coin, ~5× the early-buyer facts. First reading: 5 Dec night 70.3% (229) vs
    92–97% on the three days before. Next: does a second day repeat it (the Sat 23:00 IST collect), and on the run's early facts, are the misses
    repeat dead launchers (retired by the series rule) or first coins (what our launch would be)?
+   **2026-12-05 22:40 IST:** backtest "Market gate" (the hour's earlier coins' +3 pts within 20 s, on every collected coin): on 5 Dec it splits the day
+   (2–5 SOL open 78.9% vs closed 54.9%; spec coins 90.5% vs 45.5%), on other days it almost never closes. A lean; next: a gate column in `npm run shadow`
+   (live, per spec launch) and a second dip day to validate.
 6. **Learning method:** keep every choice out of sample (time splits, new deployers), report selection bias. **Built 2026-12-02:** `npm run launch-model`
    (L2 logistic regression; AUC 0.855 out of sample, top decile overconfident by ~10 pts). Next: early-buyer features can't be used at launch, but
    a second-stage model "P(win | launch choices + first 3 s of buying)" would decide hold-or-sell at 3 s; calibrate the top (isotonic) as data grows.

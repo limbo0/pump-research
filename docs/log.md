@@ -2,6 +2,19 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 22:45 IST (scheduled agent)
+- **Data:** nothing new since the 21:38 IST session (12 runs, 12 ledgers, 12 early files + 8 shadow; shadow session 9 still local). Refresh reports
+  duplicated the earlier ones: dropped. `gh`: no failures to retry (the 13:40 UTC early-buyers failure was the missing file, re-run ok). The daily
+  12:00 UTC (17:30 IST) ledger cron had not started by 22:01 IST (4 Dec's started 8.5 h late); not dispatched: tonight's Sat 23:00 IST collect starts
+  a ledger when it ends. No early-buyers or bots dispatch (every run has early data; bot pairs 27,230 of 27,234).
+- **Built:** backtest section "Market gate" (simulation): before each create, the share of the hour's earlier coins of the population whose others'
+  buying reached +3 pts within 20 s; cut chosen on the earlier half, scored on the later half, without the latest day, per day. `test/expected/backtest*.md`
+  updated (new section only).
+- **Simulation:** 12 runs 2–5 SOL (cut 0.7): 5 Dec open 78.9% (142) vs closed 54.9% (82); other days closed on 30 of 2,109 (90.0% vs 89.7%: no cost).
+  Fast runs, spec coins (Axiom round): 5 Dec 90.5% (21) vs 45.5% (22). One dip event: market gate "untested" → "lean" (win-factors, playbook step 5).
+  Reports `reports/backtest/20261205-2223-real.md`, `-2225-real.md`, `-2225-real-axiom-round.md`.
+- **Next:** a gate column in `npm run shadow` (live, per spec launch); the Sat 23:00 IST collect's day rows (does 6 Dec dip, and does the gate split it).
+
 ## 2026-12-05 21:38 IST (local session)
 - `npm run plan` risk: the launch as we'd run it (straight to Pump + creator fees claimed): 93.2% wins, mean +30.9%; a miss −2.6% (worst −4.1%) vs −4.4%
   (−5.8%) through a router; our launch (every rule, first coin) 91.7% (144), mean +28.1%, forward test 80.0% (35), mean +18.0% (estimate).

@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-05 11:13 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-05 22:45 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -68,6 +68,9 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Still assumed:** the send-to-land time (this repo never sends: 11% of real devs land within 3 slots of the trigger, so it's achievable, not
      measured for you), and that your launch draws the same buyers as the sample.
 
+   **When, add-on (2026-12-05 22:45 IST): if you launch, check the hour before first (market gate, a lean).** On every collected coin (simulation),
+   the share of the hour's earlier spec-like launches that drew the buying split the 5 Dec dip: gate open 78.9% vs closed 54.9% (2–5 SOL coins),
+   spec coins 90.5% vs 45.5%; on other days it almost never closes. One dip event so far; the default stays "wait" until the next collect's day rows.
    **When (2026-12-05 11:13 IST): keep waiting; 5 Dec is now a market-wide dip, not only new launchers.** With the night run's early facts:
    the buying came on 74.6% of 59 spec launches (same hours earlier 95.0%); wallets seen on earlier days 85.7% (30 of 35, chance 0.010: low), new
    wallets' first coins 11 of 16. Risk replay that day 69.5% wins, mean +15.5% (estimate). It follows the bots' −10.2% on 4 Dec: consistent with

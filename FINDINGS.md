@@ -534,6 +534,26 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### Market gate on every collected coin: a dip detector, it splits 5 Dec and almost never closes otherwise (2026-12-05 22:40 IST, `reports/backtest/20261205-2223-real.md`, `-2225-real.md`, `-2225-real-axiom-round.md`) simulation
+The facts' market gate (`npm run plan`: the buying came on ≥ 80% of the hour's earlier spec launches) rested on 36 closed-gate coins, 35 of them 5 Dec.
+The backtest now scores the same idea on every coin the collector followed (like for like, 2–5 SOL): before each create, the share of the hour's earlier
+coins of the population whose others' buying reached +3 pts within 20 s (observable live then); gate open = share ≥ a cut chosen on the earlier half.
+Outcome: the top plan's P(profit) (`mkt-all-at +2pt`, simulation).
+
+| population (cut chosen on the earlier half) | gate open | gate closed | without 5 Dec: open / closed | 5 Dec: open / closed |
+|---|---|---|---|---|
+| all 12 runs, 2–5 SOL (cut 0.7) | 89.0% (2,251) | 64.3% (112) | 89.7% / 90.0% (30) | **78.9% (142) / 54.9% (82)** |
+| fast-sampled runs, 2–5 SOL (cut 0.9) | 94.5% (546) | 83.1% (596) | 94.5% / 90.9% (372) | – / 70.1% (224) |
+| fast-sampled runs, Axiom round (the spec; cut 0.9) | 96.9% (194) | 74.5% (55) | 97.7% / 93.9% (33) | **90.5% (21) / 45.5% (22)** |
+
+- **What held:** on 5 Dec the gate separates *within* the day (78.9% vs 54.9% on 224 coins; on the spec 90.5% vs 45.5%, groups of ~20): the dip came
+  and went by the hour, and the hour before told. On the other six days the gate (cut 0.7) closed on 30 of 2,109 coins and those did as well (90.0%):
+  on a normal day it costs almost nothing.
+- **What didn't:** the earlier half (where the cut is chosen) has no dip, so the cut choice is nearly arbitrary (open − closed +3 pts at 0.9, 5 closed coins at 0.7);
+  the whole gap comes from one night. It is one dip event seen from three angles, not three confirmations.
+- **Status:** lean (was "untested"): "don't launch when fewer than ~70–80% of the hour's earlier spec-like launches drew +3 pts" is free to follow
+  and shadow mode can compute it live. It becomes a rule after a second dip day splits the same way. `docs/win-factors.md` updated.
+
 ### The launch as we'd run it: a miss costs −2.6%, not −4.4% (2026-12-05 21:38 IST, `npm run plan` risk) estimate from facts
 Two cost levers are ours: we are the creator (the creator fee on our own buy and sell, and on the others' trades before our sell, lands in our vault),
 and we send our own sell (straight to Pump, skipping the router fee real devs pay, ~1.4% of each sell). Both together, replayed on the 590 spec coins
