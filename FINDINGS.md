@@ -534,7 +534,7 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
-### Win-factor register: the ticker's length holds, the wallet's history matters (2026-12-05 15:25 IST, `reports/plan/20261205-1518.md`, `docs/win-factors.md`) `early` facts
+### Win-factor register: the ticker's length holds, the wallet's history matters (2026-12-05 15:25 IST, `reports/plan/20261205-1524.md`, `docs/win-factors.md`) `early` facts
 Every element that moves a win now has one place: `docs/win-factors.md` (launch choices, wallet, trigger and timing, costs, outside conditions; status,
 evidence, source). `npm run plan` adds a **factor register** that re-scores each pre-launch factor every run, as a split A vs the rest on "the buying comes"
 (devs who sold into it won 99.7%, so this is what moves the win rate), in the earlier half, the later half, the forward test and without the latest day.
@@ -542,7 +542,7 @@ evidence, source). `npm run plan` adds a **factor register** that re-scores each
 
 | factor (A vs the rest) | Δ earlier half | Δ later half | Δ forward test | Δ without 5 Dec | all | status |
 |---|---|---|---|---|---|---|
-| **ticker ≤ 8 characters** | +4.7 | +31.2 | +39.2 | +11.4 | 96.6% (439) vs 78.2% (55) | **holds** |
+| **ticker ≤ 8 characters** | +4.7 | +26.9 | +31.9 | +10.4 | 95.9% (517) vs 78.1% (64; incl. shadow sessions' coins, 15:40 IST) | **holds** |
 | **deployer wallet ≥ 1,000 earlier txs** (condition) | +4.2 | +30.9 | +32.1 | +15.0 | 94.8% (554) vs 77.8% (27) | **holds** (small) |
 | launch hour 12–24 IST | +2.5 | +15.1 | +13.9 | +2.3 | 97.3% vs 91.3% | lean (mostly 5 Dec) |
 | ticker all capitals | −0.3 | +11.1 | +17.7 | +3.1 | 96.2% vs 91.6% | flips |

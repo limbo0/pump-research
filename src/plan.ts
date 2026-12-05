@@ -68,11 +68,11 @@ for (const f of pickFullRuns(a.runs!).runs.map((r) => r.file)) {
 // each coin's URI; the curve parameters are the nearest earlier full run's (Global changes rarely; a session doesn't snapshot it).
 runParams.sort((p, q) => p[0] - q[0]);
 for (const f of existsSync(a.shadow!) ? walk(a.shadow!).sort() : []) {
-  let sf: { kind?: string; coins?: { mint: string; uri?: string; deployer: string; createMs: number }[] }; try { sf = readJson(f); } catch { continue; }
+  let sf: { kind?: string; coins?: { mint: string; uri?: string; symbol?: string; deployer: string; createMs: number }[] }; try { sf = readJson(f); } catch { continue; }
   if (sf?.kind !== "shadow" || !Array.isArray(sf.coins)) continue;
   for (const c of sf.coins) {
     if (recorded.has(c.mint)) continue; recorded.add(c.mint); const t0 = c.createMs / 1000;
-    if (c.uri !== undefined) uri.set(c.mint, c.uri);
+    if (c.uri !== undefined) uri.set(c.mint, c.uri); if (c.symbol !== undefined) symbol.set(c.mint, c.symbol); // shadow keeps the first 16 characters: enough for "≤ 8"
     const p = [...runParams].reverse().find(([t]) => t <= t0) ?? runParams[runParams.length - 1]; if (p) params.set(c.mint, p[1]);
     depTimes.set(c.deployer, [...(depTimes.get(c.deployer) ?? []), t0]);
   }
@@ -252,7 +252,7 @@ log("and from bots or the tool's traders changing their habits: watch the later-
       : e && e === l && p < 0.2 ? `lean (${e > 0 ? "A helps" : "A hurts"})` : "no clear difference";
     log(`| ${name} | ${kind} | ${parts.map((q) => pts(q.v, q.a1.length, q.b1.length)).join(" | ")} | ${na ? `${(100 * ka / na).toFixed(1)}%` : "–"} vs ${nb ? `${(100 * kb / nb).toFixed(1)}%` : "–"} | ${Number.isFinite(p) ? p.toFixed(3) : "–"} | ${status} |`);
   }
-  log(); log(`Ticker known for ${r.filter((x) => sym(x) !== undefined).length} coins (run files); market heat for ${hk.length} (a run recorded the 10 minutes before; shadow-only coins have neither).`); }
+  log(); log(`Ticker known for ${r.filter((x) => sym(x) !== undefined).length} coins (run files and shadow sessions); market heat for ${hk.length} (a run recorded the 10 minutes before; shadow-only coins lack it).`); }
 
 // One wallet, many launches (2026-12-04): does the buying fade for a wallet that keeps launching and selling fast (do the buyers learn), and does a
 // wallet's previous coin tell how its next one goes? Each wallet's spec coins in create order; scored on coins without a linked buyer. Facts.

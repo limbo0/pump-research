@@ -54,7 +54,7 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer's first coin in our data, like ours (vs later coins) | condition | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 
-Ticker known for 1 coins (run files); market heat for 1 (a run recorded the 10 minutes before; shadow-only coins have neither).
+Ticker known for 1 coins (run files and shadow sessions); market heat for 1 (a run recorded the 10 minutes before; shadow-only coins lack it).
 
 ## One wallet, many launches: does the buying fade? (1 coins without a linked buyer, 2 deployer wallets)
 Facts: each wallet's spec coins in create order. Do the buyers learn to avoid a wallet that keeps dumping on them, and does its previous coin tell

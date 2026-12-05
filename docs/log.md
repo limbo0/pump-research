@@ -5,8 +5,8 @@ What each run of the scheduled research agent did, newest first. Short and factu
 ## 2026-12-05 15:25 IST (local session)
 - **Win-factor register** (owner: "keep every small element which will impact our wins"): `docs/win-factors.md` lists every element (launch choices,
   wallet, trigger and timing, costs, outside conditions) with status, evidence and source; `npm run plan` adds a "Factor register" section that re-scores
-  each pre-launch factor every run (earlier half, later half, forward test, without the latest day). `reports/plan/20261205-1518.md`.
-- **New: ticker ≤ 8 characters holds** (facts): 96.6% (439) vs 78.2% (55); each wallet once 95.3% vs 82.4% (37 wallets); 9–10 chars 82.1%, 11+ 68.8%;
+  each pre-launch factor every run (earlier half, later half, forward test, without the latest day). `reports/plan/20261205-1524.md`.
+- **New: ticker ≤ 8 characters holds** (facts): 95.9% (517) vs 78.1% (64; incl. shadow sessions' coins, 15:40 IST); each wallet once 95.3% vs 82.4% (37 wallets); 9–10 chars 82.1%, 11+ 68.8%;
   without 5 Dec 97.1% vs 85.7%. **Deployer wallet < 1,000 earlier txs: 77.8% (27)** vs 94.8% (a condition; a fresh wallet like ours may draw less; small).
   Launch hour drops to a lean (it was 5 Dec). Market gate (the hour's earlier spec launches ≥ 80%): closed 80.0% vs open 94.8%, but only on 5 Dec: untested.
 - Ledger run 47469918219 hit its 270-min cap re-checking old coins (Alchemy 9,895 of 14,357 rate-limited; started before the second Helius account),
