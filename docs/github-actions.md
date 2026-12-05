@@ -22,6 +22,10 @@ flowchart LR
 
 - GitHub runs scheduled workflows from the **default branch (`main`) as pushed to GitHub**. Local commits and edits have no effect until they're pushed.
 - Scheduled runs often start a few minutes late, and GitHub may skip them when it's overloaded.
+  Seen: Fri 4 Dec's 19:30 IST run started 03:19 IST (~8 h late); Sat 5 Dec's 23:00 IST hadn't started by 23:14 IST, so the owner started it by hand.
+  **If a scheduled run hasn't started ~15 min after its time, start it by hand** (Actions → collect → Run workflow). A late scheduled run then can't
+  overlap it: the `collect` concurrency group queues it until the first finishes, so it records the ~5 h after (other hours, not duplicates).
+  Cancel it only to save RPC credits.
 - GitHub disables scheduled workflows in a public repo after 60 days without repository activity.
 - **Only one run at a time** (`concurrency: collect`, `cancel-in-progress: false`). A run that starts while another is going waits, and the
   running one is never cancelled. GitHub keeps only one waiting run: if a third arrives, the older waiting one is cancelled.
