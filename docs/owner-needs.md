@@ -98,7 +98,7 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
 
 ## Good to know (no action)
 - GitHub sometimes skips a scheduled run (the 2026-12-02 12:30 IST collect never fired). The sessions start missed runs by hand.
-- `HELIUS_PROJECT_ID` is a repository variable (2026-12-02); the workflows read the secret or the variable.
+- `HELIUS_PROJECT_ID` is a repository variable (2026-12-02); the workflows read the secret or the variable. **2026-12-05:** variables print in the public job logs: both project ids (`HELIUS_PROJECT_ID`, `_2`) are readable in the ledger job's log. A project id alone grants no access (the usage API also needs the key in the RPC URL), so this is optional: to keep logs clean, set them as secrets only (`gh secret set HELIUS_PROJECT_ID_2`) and delete the variables (`gh variable delete HELIUS_PROJECT_ID HELIUS_PROJECT_ID_2`); the workflows already prefer the secret.
 
 ## Done (newest first)
 - 2026-12-02 19:20 IST: faster sampling (1 s first 2 min, 5 s plain SOL coins to 30 min, 15 s the rest); ~50% more RPC calls per run, kept within the credit budgets.
