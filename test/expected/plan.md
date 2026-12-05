@@ -58,6 +58,8 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 | name looks like a test or keyboard mash (vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
 | name in Latin letters only, no emoji (vs other scripts, emoji) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| deployer wallet at the history count's cap, ≥ 3,000 earlier transactions (vs fewer; cut chosen after seeing the data) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| … among one-off launchers only (like ours) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer's first coin in our data, like ours (vs later coins) | condition | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 
 Ticker known for 1 coins (run files and shadow sessions); market heat for 1 (a run recorded the 10 minutes before; shadow-only coins lack it).

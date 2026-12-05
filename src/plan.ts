@@ -232,6 +232,11 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     ["name looks like a test or keyboard mash (vs not)", "choice", (x) => names.has(x.c.mint) && sym(x) !== undefined, (x) => looksSpam(names.get(x.c.mint)!, sym(x)!)],
     ["name in Latin letters only, no emoji (vs other scripts, emoji)", "choice", (x) => names.has(x.c.mint), (x) => script(names.get(x.c.mint)!) === "Latin"],
     ["deployer wallet with ≥ 1,000 earlier transactions (vs fewer)", "condition", (x) => x.wTxs !== undefined, (x) => x.wTxs! >= 1000],
+    // 2026-12-05: the 1,000–2,999 bucket drew buying on only 54.5% (22), so the split that matters is the count's cap (3,000: "at least 3,000").
+    // Cut chosen after seeing the data: the slices below say whether it holds; each wallet's first coin is checked in FINDINGS.
+    ["deployer wallet at the history count's cap, ≥ 3,000 earlier transactions (vs fewer; cut chosen after seeing the data)", "condition", (x) => x.wTxs !== undefined, (x) => x.wTxs! >= 3000],
+    // The same among one-off launchers (one spec coin in our data), the group a launch of ours resembles (2026-12-05: no gap there).
+    ["… among one-off launchers only (like ours)", "condition", (x) => x.wTxs !== undefined && nPer.get(x.deployer) === 1, (x) => x.wTxs! >= 3000],
     ["deployer's first coin in our data, like ours (vs later coins)", "condition", () => true, (x) => x.prior === 0],
   ];
   const rate = (g: Row[]) => (g.length ? g.filter((x) => x.reach).length / g.length : NaN);

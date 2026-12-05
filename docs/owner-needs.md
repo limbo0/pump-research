@@ -34,10 +34,11 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Fresh wallet (2026-12-04 18:40 IST, facts):** no penalty once matched: one-off launchers on Axiom drew the buying 87.5% from fresh and from used
      wallets alike (24 each). What a first launch lacks is a track record (series effect), not wallet age. Avoid looking like a spam launcher
      (many coins, same ticker repeated, from a wallet minutes old: one such wallet had 17 dead coins on 4 Dec).
+     Rechecked 2026-12-05 17:40 IST by transaction count: one-off launchers 88.9% (27, < 3,000 earlier txs) vs 87.8% (41, ≥ 3,000): still no gap.
    - **Wallet:** a fresh wallet, funded with the launch SOL before launching (when doesn't matter: corrected 2026-12-05, the earlier "funded < 1 h
      before: 99.2%" lean was an artefact of which coins had their funding checked; with all checked, 95.6% vs 94.9%). Keep it for the next launch while its coins draw the buying; **retire it after its
      first coin that draws none** (a wallet's next coin drew the buying 99.0% after one that did, 40% after one that didn't, 10).
-   - **Ticker:** 8 characters or fewer (a lean: 9+ drew the buying 86% of 36 vs 96–98%), and a short description (< 40 characters).
+   - **Ticker:** 8 characters or fewer (holds in every slice since 2026-12-05: 95.9% of 517 vs 78.1% of 64 longer), and a short description (< 40 characters).
    - **Launch:** from **Axiom** (axiom.trade; pump.fun-site launches won ~56–70%), a round dev buy of **5.00 SOL** (or 4.00; 3.00 drew the buying a
      little less often), no bundle (no other buyer in the create tx).
    - **Trigger:** other wallets' net buying reaches **+3 curve points** (≈ 0.8 SOL after a 3.00 SOL buy) within **5 s**. Live, read it from the bonding

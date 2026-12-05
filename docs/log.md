@@ -2,6 +2,13 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 17:40 IST (local session)
+- Factor register: name content (theme keyword no effect; memecoin ticker, test-looking, non-Latin too few among spec coins); bots' spec return the day
+  before vs the next day's buying: 5 pairs, no signal (12-01 −4.9% → 96.4%; 12-04 −10.2% → 74.6%).
+- **Wallet history:** < 3,000 earlier txs 67.3% (49) vs 96.4% (532), but one-off launchers 88.9% (27) vs 87.8% (41): no gap for a launch like ours;
+  the gap is light wallets launching on after misses (retire rule). Register rows added (the 3,000 cut, and the one-off check).
+- Shadow session 8 running 17:08–19:08 IST (public RPC): today's evening buying, more market-gate data.
+
 ## 2026-12-05 17:06 IST (local session)
 - Ledger 47505111057 (run `20261204-2150`, 7,115 coins) done 17:00 IST; the second Helius account (`beta.helius-rpc.com`) took 51,178 requests,
   33,856 credits of its 65,358 job budget; Helius main 0 (no budget until 29 Dec). 12 ledgers, 52,107 launches (`reports/deployers/20261205-1703.md`).

@@ -45,7 +45,7 @@ So the factors that matter most are the ones that move step 1, and anything that
 ## 2. The deployer wallet
 | factor | status | evidence (latest) | source |
 |---|---|---|---|
-| **Wallet with ≥ 1,000 earlier transactions** (an active trading wallet) | **holds** *(register)* as a condition, new 2026-12-05; small group | 94.8% (554) vs 77.8% (27 coins, 22 wallets; declining by day: 100% on 11-30/12-01, 50–67% on 12-03…12-05) (fact). A fresh wallet, as ours would be, may draw less. Whether launching from an aged wallet *causes* more buying is unknown (bots may check the dev's history) | Factor register |
+| Wallet history: ≥ 3,000 earlier transactions (the count's cap) vs fewer | **no effect for a launch like ours** *(register)*, 2026-12-05 17:40 IST | all coins: 96.4% (532, 130 wallets) vs 67.3% (49, 36 wallets), every slice (the cut chosen after seeing the 1,000–2,999 bucket at 54.5%); each wallet's first coin 93.8% vs 83.3%; but **one-off launchers 87.8% (41) vs 88.9% (27): no gap** (flips in the register). The gap is light wallets launching on after misses (two wallets, 8 misses in 9 coins), which the retire rule stops. Ticker ≤ 8 helps within heavy wallets too (96.2% vs 82.8%): independent (fact) | Factor register |
 | The deployer's first coin in our data (like ours) | no effect *(register)* | 92.2% (51) vs 94.2% (fact) | Factor register |
 | **Retire a wallet after its first miss** | **rule** | next coin drew the buying 99.0% after a coin that did (294), 40% after one that didn't (10) (fact) | `reports/plan/20261204-1424.md` |
 | Dumping fast doesn't burn the wallet | holds | after a coin whose dev sold within ~2 s, the next drew buying 57 of 57 (fact) | `reports/plan/20261204-1424.md` |
@@ -75,12 +75,12 @@ So the factors that matter most are the ones that move step 1, and anything that
 | factor | status | evidence (latest) | source |
 |---|---|---|---|
 | **Day-to-day drift** | **watch** | 5 Dec: the buying came on 74.6% (59) vs 96.2% before (chance 0.000), on repeat wallets too (85.7%, chance 0.010): market-wide, not the hours (fact) | plan "Drift check" |
-| Bots' recent profit on the spec | watch | bots' spec return 4 Dec −10.2% (first day below −2%); hypothesis: bots buy less after losing (fact; hypothesis untested) | `reports/bots/` |
+| Bots' recent profit on the spec (the day before) | watch: no signal yet, checked 2026-12-05 | bots' spec return on day d → the buying on d+1: 11-30 −0.6% → 100%, 12-01 −4.9% → 96.4%, 12-02 +0.7% → 93.5%, 12-03 +3.7% → 94.3%, **12-04 −10.2% → 74.6%** (5 Dec). Of the two days below −2%, one came before the dip, one before a normal day: 5 pairs, no signal (fact) | `reports/bots/20261205-1113.md`, plan per-day rows |
 | Bots adapting to the plan | watch | no sign yet (dumping fast doesn't burn the wallet); the edge can vanish if bots change (risk: every launch becomes a −4.4% no-buyer launch) | plan "Risk" |
 
 ## Next to test
 - **Ticker ≤ 8** into the spec (shadow mode should filter on it too) once the forward test keeps it; the register re-checks it each run.
-- **Wallet history:** more fresh-wallet coins (only 27). If it holds, the choice is between a fresh wallet (privacy, retire after a miss) and an aged one.
+- **Wallet history:** settled for one-off launchers (no gap, 2026-12-05); the register re-checks it. Only 6 spec coins came from wallets with < 20 txs (4 drew buying).
 - **Market gate:** needs a second dip day. Live, shadow mode can compute it for every spec launch.
-- **Bots' P&L as a leading signal** for the next day's buying (`npm run bots` per day vs the plan's per-day rows).
+- **Bots' P&L as a leading signal:** 5 day pairs so far, no signal (2026-12-05); re-check as days come in. The same-day market gate is the better candidate.
 - Name content: tested 2026-12-05 (theme, known memecoin ticker, test-looking name, script, ticker from the name, copied ticker): no effect or too few. Left: topical words of the hour (a trend other coins already ride).

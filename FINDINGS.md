@@ -534,6 +534,23 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### Wallet history: no gap for one-off launchers like ours (2026-12-05 17:40 IST, `reports/plan/20261205-1715.md` factor register) `early` facts
+The register's "≥ 1,000 earlier transactions" row (94.8% vs 77.8%) hid a non-monotonic split: by the deployer wallet's earlier transactions
+(counted up to 3,000), < 20: 66.7% (6), 20–99: 66.7% (6), 100–999: 86.7% (15), **1,000–2,999: 54.5% (22)**, at the cap (≥ 3,000): 96.4% (532).
+
+| the buying comes | < 3,000 earlier txs | ≥ 3,000 |
+|---|---|---|
+| all spec coins | 67.3% (49 coins, 36 wallets) | 96.4% (532, 130 wallets) |
+| without 5 Dec | 73.7% (38) | 97.9% (484) |
+| each wallet's first coin | 83.3% (36) | 93.8% (129) |
+| **one-off launchers (one spec coin in our data: like ours)** | **88.9% (27)** | **87.8% (41)** |
+| with a ticker ≤ 8 / longer | 90.5% (21) / 33.3% (6) | 96.2% (496) / 82.8% (58) |
+
+- The gap is light wallets that keep launching after misses: one missed 5 of 6 (2–3 Dec), another 3 of 3 (5 Dec). The retire rule (a fresh wallet
+  per series, retired at its first miss) already stops that. For a single launch, the wallet's history makes no difference: a fresh wallet is fine.
+- The ticker effect holds inside the heavy wallets (96.2% vs 82.8%): the two aren't the same coins.
+- The 3,000 cut was chosen after seeing the data; the register prints it with that label, and the one-off row (flips: no effect) re-checks it each run.
+
 ### 5 Dec ledger: devs who sold into the buying still won 17 of 18; the buying doesn't fade faster on a weak day (2026-12-05 17:06 IST, `reports/plan/20261205-1706.md`, `reports/deployers/20261205-1703.md`) `ledger` + `early` facts
 The ledger of run `20261204-2150` (5 Dec 03:20–08:20 IST; 7,115 coins, job 47505111057, the second Helius account's first job: 51,178 requests within
 its budget) is in: 12 ledgers, 52,107 launches.
