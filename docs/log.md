@@ -2,6 +2,11 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 21:38 IST (local session)
+- `npm run plan` risk: the launch as we'd run it (straight to Pump + creator fees claimed): 93.2% wins, mean +30.9%; a miss −2.6% (worst −4.1%) vs −4.4%
+  (−5.8%) through a router; our launch (every rule, first coin) 91.7% (144), mean +28.1%, forward test 80.0% (35), mean +18.0% (estimate).
+- Shadow session 9 running 20:10–22:10 IST (public RPC).
+
 ## 2026-12-05 20:04 IST (local session)
 - Shadow session 8 (17:08–19:08 IST, public RPC): 9 spec launches (4.5 an hour, the fewest of 8 sessions), live trigger 8 of 9; joined with its facts
   (`early-buyers` run 47528871035): live and fact triggers agree 9 of 9. 5 Dec evening 8 of 9 vs the night's 44 of 59. `reports/shadow/20261205-2004.md`.

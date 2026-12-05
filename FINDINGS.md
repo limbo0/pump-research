@@ -534,6 +534,22 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### The launch as we'd run it: a miss costs −2.6%, not −4.4% (2026-12-05 21:38 IST, `npm run plan` risk) estimate from facts
+Two cost levers are ours: we are the creator (the creator fee on our own buy and sell, and on the others' trades before our sell, lands in our vault),
+and we send our own sell (straight to Pump, skipping the router fee real devs pay, ~1.4% of each sell). Both together, replayed on the 590 spec coins
+(sell 3 slots after the trigger, 0.01 SOL tip assumed):
+
+| | wins | mean per SOL | mean when losing | worst |
+|---|---|---|---|---|
+| through a router, fees unclaimed (as before) | 92.4% | +28.1% | −4.2% | −5.8% |
+| straight to Pump + creator fees claimed | 93.2% | +30.9% | −2.7% | −4.1% |
+| … misses only (the trigger didn't fire, 36) | – | −2.6% | – | −4.1% |
+| … every rule, the wallet's first spec coin (our launch, 144) | 91.7% | +28.1% | −2.5% | −3.1% |
+| … the same, forward test (35) | 80.0% | +18.0% | −2.5% | −3.1% |
+
+The first launch stays the weak point by count, but a miss now costs ~1/10 of a typical win. Unmeasured: whether a direct sell with a 0.01 SOL tip
+lands within 3 slots as reliably as the routers' (the real devs' fast sells all went through one router).
+
 ### The first launch: no factor beyond the ticker explains its misses (2026-12-05 19:20 IST, `npm run plan` register, first coins) `early` facts
 Our launch is always a wallet's first spec coin, the weak point (risk replay 90.1%, estimate). The factor register now also scores every pre-launch factor on
 the 162 first spec coins without a linked buyer (the buying came on ~92%):

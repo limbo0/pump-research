@@ -498,7 +498,15 @@ log(); log(`Share of these devs whose sell landed within 3 slots of the trigger:
     log(); log(`Where the overhead is paid (facts, the same ${ohl.length} launches' transactions): the create + buy tx ${pct(cr.med)} of its SOL (median, ${cr.n} txs; create rent included),`
       + ` each sell ${pct(sr.med)} of its SOL (${sr.n} txs; ${direct.length} sent straight to Pump, the rest through routers that take their own fee, plus tips).`);
     log(`A sell sent straight to Pump skips the router's fee (scenario, estimate: the create tx's rate on our buy, a ${TIP} SOL tip on the sell, assumed):`);
-    log(); log(statRow(`${K} slots, sell straight to Pump (${TIP} SOL tip)`, dir)); }
+    log(); log(statRow(`${K} slots, sell straight to Pump (${TIP} SOL tip)`, dir));
+    // 2026-12-05: both levers are ours (we are the creator; we send our own sell), so the launch as we'd run it combines them. The misses alone
+    // (the trigger didn't fire, sold at --sec) show what a miss costs then.
+    const both = dir.map((y) => { const res = y.res + sol(y.r.creatorFees); return { ...y, res, perSol: res / sol(y.r.cost) }; });
+    log(statRow(`${K} slots, straight to Pump + creator fees claimed (the launch as we'd run it)`, both));
+    log(statRow(`… where the trigger didn't fire (a miss, sold at ${SEC} s)`, both.filter((y) => !y.r.fired)));
+    const firstRule = (y: R) => symbol.has(y.x.c.mint) && [...symbol.get(y.x.c.mint)!].length <= 8 && !rows.some((z) => z.deployer === y.x.deployer && z.t0 < y.x.t0);
+    log(statRow("… following every rule, the wallet's first spec coin (our launch)", both.filter(firstRule)));
+    log(statRow("… the same, forward test (created after the spec was fixed)", both.filter((y) => firstRule(y) && y.x.t0 >= SPEC_FIXED))); }
   const sorted3 = [...at3].sort((p, q) => p.x.t0 - q.x.t0), mid3 = sorted3.length ? sorted3[Math.floor(sorted3.length / 2)].x.t0 : 0;
   const nPer3 = new Map<string, number>(); for (const x of rows) nPer3.set(x.deployer, (nPer3.get(x.deployer) ?? 0) + 1);
   log(); log(`By group, landing ${K} slots after the trigger slot (~${(K * SLOT_SEC).toFixed(1)} s):`);

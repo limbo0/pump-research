@@ -188,6 +188,10 @@ Where the overhead is paid (facts, the same 1 launches' transactions): the creat
 A sell sent straight to Pump skips the router's fee (scenario, estimate: the create tx's rate on our buy, a 0.01 SOL tip on the sell, assumed):
 
 | 3 slots, sell straight to Pump (0.01 SOL tip) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -2.4% | -2.4% | -2.4% | -2.4% | -2.4% | – |
+| 3 slots, straight to Pump + creator fees claimed (the launch as we'd run it) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
+| … where the trigger didn't fire (a miss, sold at 5 s) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
+| … following every rule, the wallet's first spec coin (our launch) | 1 | 0.0% (0 of 1; 90% CI 0–73%) | -1.8% | -1.8% | -1.8% | -1.8% | -1.8% | – |
+| … the same, forward test (created after the spec was fixed) | 0 | – | – | – | – | – | – | – |
 
 By group, landing 3 slots after the trigger slot (~1.2 s):
 
