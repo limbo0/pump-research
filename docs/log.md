@@ -2,6 +2,13 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 09:52 IST (local session)
+- **Built:** a 4th RPC endpoint (`SOLANA_RPC_URL_4`) in the collect, ledger and early-buyers workflows, and several Helius accounts:
+  `HELIUS_PROJECT_ID_2`, … (each key tries the project ids until its own answers). Budgets are now per endpoint, not per host, so two accounts on
+  one host no longer share one. Test added (`test/rpc-pool.ts`). The owner has a second Helius account with unused credits: owner-needs lists the
+  two secrets to add (its Gatekeeper URL `beta.helius-rpc.com`, its project id).
+- My 08:42 refresh reports duplicated the agent's 09:08 ones: dropped.
+
 ## 2026-12-05 09:25 IST (scheduled agent)
 - **Data:** new collect run `20261204-2150` (GitHub 47432388706, 5 Dec 03:20–08:20 IST, 7,115 coins, ok) → 12 full runs; shadow session 7
   (`shadow/20261205-0022`, 05:52–08:22 IST, 14 spec launches) on `data`. Still running at 09:25 IST: its ledger (47469918219) and early-buyers

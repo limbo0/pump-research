@@ -3,7 +3,7 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-05 09:25 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-05 09:52 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
@@ -14,6 +14,15 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    reserve, so from now on no job uses Helius until the cycle resets. Alchemy (30M CU, 38.5% used) and Chainstack carry everything; it works, only
    slower (Alchemy rate-limits; 5 of 29 coins failed in the last early-buyers run and are being re-run). An upgrade would only speed up history jobs;
    it isn't needed for the findings. Default: stay on the free plan.
+
+   **Your second Helius account (2026-12-05 09:52 IST): ready for it, two secrets to add** (repo Settings → Secrets and variables → Actions → New
+   repository secret; never paste them in chat or a file):
+   - `SOLANA_RPC_URL_4` = that account's **Gatekeeper** URL (`https://beta.helius-rpc.com/?api-key=…`, from its dashboard). Same key, credits and
+     methods as the normal URL, slightly faster; its different host keeps the two accounts apart in the logs.
+   - `HELIUS_PROJECT_ID_2` = that account's project id (dashboard → project), so its usage is read and every job keeps within its share (20% kept
+     back, ≤ 2 days' even pace per job). Without it the endpoint still works but runs without a budget.
+
+   The collect, ledger and early-buyers workflows already pass both. The next run picks them up and its log lists `beta.helius-rpc.com` with its budget.
 2. **Which tool to launch with (new, 2026-12-02 19:57 IST).** In the facts, coins launched from **Axiom** win far more than coins from pump.fun's own
    site: 2–5 SOL round amounts 91.7% (300) vs 56% (25); buying arrives within 10 s on 97% vs 72%. Your `token-launch` script uploads its own metadata, so
    its coins would look like the pump.fun-site group. The research can't launch for you; if you test live, launching through Axiom is the evidence-backed
