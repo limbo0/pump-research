@@ -135,6 +135,16 @@ const dropTitle = (out: string, title: string) => out.split("\n").filter((l) => 
   const r = run("node_modules/.bin/tsx", ["test/rpc-pool.ts"]);
   results.push(["RPC endpoint pool", r.status === 0, r.status === 0 ? "load shared, failover and retries work (test/rpc-pool.ts)" : (r.stdout + r.stderr).trim().split("\n").filter((l) => !l.startsWith("ok")).join("\n")]);
 }
+// 10. `npm run json` (2026-12-05): a .json.gz fixture through jq with a filter; skipped where jq isn't installed.
+{
+  const hasJq = run("jq", ["--version"]).status === 0;
+  if (!hasJq) results.push(["json viewer (jq)", true, "skipped (no jq on PATH)"]);
+  else {
+    const r = run("node_modules/.bin/tsx", ["src/json.ts", "test/fixtures/early/coins/plain-sample.json.gz", ".coins | length"]);
+    const ok = r.status === 0 && /^\d+$/.test(r.stdout.trim());
+    results.push(["json viewer (jq)", ok, ok ? `test/fixtures/early/coins/plain-sample.json.gz '.coins | length' → ${r.stdout.trim()}` : (r.stdout + r.stderr).trim()]);
+  }
+}
 
 let failed = 0;
 for (const [name, ok, detail] of results) {

@@ -19,6 +19,7 @@
     "metadata": "tsx src/metadata.ts",
     "plan": "tsx src/plan.ts",
     "shadow": "tsx src/shadow.ts",
+    "json": "tsx src/json.ts",
     "shadow-report": "tsx src/shadow-report.ts",
     "early-buyers": "tsx src/early-buyers.ts",
     "early-report": "tsx src/early-report.ts",

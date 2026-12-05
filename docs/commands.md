@@ -235,6 +235,17 @@ Example: `npm run backtest -- data/20261129-0540.json.gz --dev-buy 2`.
 **Does:** compares `src/curve.ts` with the Pump SDK on fresh mainnet fee parameters (5 buys, 196 sells must match to the lamport), then prints the bag-value table.
 **When:** if Pump changes its fees or curve, or results look off. `check` does the same on the saved snapshot.
 
+### `npm run json` (offline): read any data file, formatted
+**Does:** opens a `.json` or `.json.gz` file and pipes it through jq: `npm run json -- <file> [jq filter, default .] [jq flags]`. Read-only: the
+stored files stay compact (formatting them would grow `data/` 17–45% and slow the collector's 60 s saves). Without jq, only the default filter works.
+```
+npm run json -- data/shadow/20261205-1436.json | less -R
+npm run json -- data/early/20261204-2150.json.gz '.coins[0]'
+npm run json -- data/deployers.json '.deployers | length'
+npm run json -- data/20261204-2150.json.gz '.coins[] | select(.symbol=="NEVER") | .mint' -r
+```
+**When:** to look inside a run, ledger, early-buyer, shadow or bots file. `check` runs it once on a fixture (skipped without jq).
+
 ### `npm run typecheck` (offline)
 **Does:** `tsc` only. **When:** quick check while editing (`check` includes it; the Claude Code hook runs it after every edit to `src/`).
 
