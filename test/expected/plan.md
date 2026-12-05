@@ -48,6 +48,7 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 
 | factor | kind | Δ earlier half | Δ later half | Δ forward test | Δ without the latest day | all: A vs rest | chance | status |
 |---|---|---|---|---|---|---|---|---|
+| launch tool Axiom (metadata on j7m.io; vs every other tool) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/1 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/3 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
@@ -68,6 +69,7 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 
 | factor | kind | Δ earlier half | Δ later half | Δ forward test | Δ without the latest day | all: A vs rest | chance | status |
 |---|---|---|---|---|---|---|---|---|
+| launch tool Axiom (metadata on j7m.io; vs every other tool) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/1 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | Bayesian market gate: posterior P(buying) ≥ 0.85, recent spec coins weighted exp(−age/3 h) (vs below) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |

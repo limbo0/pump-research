@@ -33,6 +33,7 @@ what we know before launching: base risk, each capped at about −4.8% (estimate
 | factor | status | evidence (latest) | source |
 |---|---|---|---|
 | Launch tool: **Axiom** (j7m.io) | **rule** | Axiom round launches won 91.7% (300) vs the pump.fun site's 56% (25); out of sample "2.5–5 SOL + Axiom" 90.8% (262), new deployers 87.1% (fact) | `reports/launch-rules/20261202-1957.md` |
+| … why Axiom (2026-12-06 00:06 IST) | open | round 2–5 SOL, no linked buyer: Axiom 94.1% (609) vs pump.fun site 69.7% (33); the known bots buy both (84% vs 78% of coins within 2 s, 4.5 vs 3.5 per coin): not a host filter. A script launch with Pinata metadata is an untested "other host" (1–3 coins) (facts) | plan `--tool any` register, FINDINGS |
 | Dev buy **round (x.00), > 2 and ≤ 5 SOL** | **rule** | the only launch rule that held out of sample: 86.8% of later launches (fact); independent buying ≥ 2 pts within 10 s: 3.00 SOL 94.8%, other 2–5 SOL amounts 61% (fact) | `reports/launch-rules/20261202-0708.md`, `reports/early/20261202-0918.md` |
 | Which round amount: 3, 4 or 5 SOL | no effect *(register)* | 4–5 SOL vs 3: 94.6% vs 93.4%, the halves near 0 (fact) | `reports/plan/` Factor register |
 | **Ticker ≤ 8 characters** | **holds** *(register)*, new 2026-12-05 | 95.9% (517) vs 78.1% (64; incl. shadow sessions' coins, 15:40 IST); each wallet once 95.3% (138) vs 82.4% (37); by length 1–4 95.5%, 5–6 97.6%, 7–8 97.3%, 9–10 82.1% (39), 11+ 68.8% (16); without 5 Dec 97.1% vs 85.7%; first coins 95.2% vs 76.5% (17) (fact) | `reports/plan/20261205-1524.md` |

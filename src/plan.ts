@@ -17,7 +17,7 @@ import type { RunFile } from "./types";
 import { Curve, type CurveParamsSnap } from "./curve";
 import { SLOT_SEC, bankroll, failedBeforeSell, overhead, replay, replaySells, sellRace, txOverhead } from "./risk";
 import { istDay, istHour, istTime } from "./time";
-import { KNOWN_TICKERS, looksSpam, script, theme, tickerMatches } from "./features";
+import { KNOWN_TICKERS, looksSpam, script, theme, tickerMatches, toolOf } from "./features";
 
 /** 4-hour IST band of a create time, as in the launch features ("16–20 IST"). */
 const band = (t: number) => { const h = Math.floor(istHour(t) / 4) * 4; return `${String(h).padStart(2, "0")}–${String(h + 4).padStart(2, "0")} IST`; };
@@ -247,6 +247,8 @@ log("and from bots or the tool's traders changing their habits: watch the later-
   // [name, kind, applies to (the coins where the factor is known), A]
   const F: [string, string, (x: Row) => boolean, (x: Row) => boolean][] = [
     ["dev buy 4.00–5.00 SOL (vs 3.00)", "choice", () => true, (x) => x.dev >= 3.5],
+    // Launch tool (2026-12-06): one-sided (left out) under the default --tool filter; with --tool any it asks whether Axiom launches draw more buying.
+    ["launch tool Axiom (metadata on j7m.io; vs every other tool)", "choice", (x) => uri.has(x.c.mint), (x) => toolOf(uri.get(x.c.mint)) === "Axiom (j7m.io)"],
     ["deployer wallet funded < 1 h before (vs not)", "choice", (x) => !!x.c.deployerFunding, fundedSoon],
     ["ticker ≤ 8 characters (vs longer)", "choice", (x) => sym(x) !== undefined, (x) => [...sym(x)!].length <= 8],
     ["ticker all capitals (vs any lower case)", "choice", (x) => sym(x) !== undefined, (x) => sym(x) === sym(x)!.toUpperCase()],

@@ -534,6 +534,22 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### Launch tool inside the spec band: Axiom 94.1% vs the pump.fun site 69.7%, and the bots buy both (2026-12-06 00:06 IST, `npm run plan -- --tool any`) `early` facts
+Round 2–5 SOL launches without a linked buyer, the early buying (+3 pts within 5 s) by launch tool (from the metadata host):
+
+| tool | coins | the buying came | buyers in the first 5 s (mean) | a known bot bought within 2 s | known bots per coin |
+|---|---|---|---|---|---|
+| Axiom (j7m.io) | 609 | 94.1% | 13.5 | 84.3% | 4.5 |
+| pump.fun site (ipfs.io) | 33 | 69.7% | 9.8 | 77.8% | 3.5 |
+| other hosts (e.g. Pinata) | 1–3 | – | – | – | – |
+
+- The register (with `--tool any`) marks Axiom vs the rest "holds" (94.1% vs 70.6%), but the gap sits mostly in the earlier half (+32.8 points;
+  later half +2.9 on only 9 non-Axiom coins): few round 2–5 SOL launches come from other tools.
+- **The bots don't filter on the metadata host:** they bought 78% of the pump.fun-site launches within 2 s (Axiom 84%). The gap is about one bot and
+  ~4 buyers per coin: who launches there, or Axiom's own traders, not a hard filter. (The bot list was built from mostly Axiom coins, which flatters Axiom.)
+- **For token-launch:** a launch from the script with Pinata metadata is an "other host" launch, a group with 1–3 coins in the band: its rate is
+  unknown, not 71%. Launching through Axiom stays the measured path.
+
 ### Market gate as a model: a Bayesian gate adds nothing over the simple one; when the gate is closed, a launch still pays on average (2026-12-06 00:02 IST, `reports/plan/20261206-0002.md`) facts + estimate
 - **Bayesian gate** (beta-binomial, the recent spec coins weighted exp(−age/τ), a prior worth 10 coins at the earlier half's rate; parameters fixed
   before looking: τ 1 h / 3 h, gate 0.85): τ 3 h closes on 28 coins, buying 82.1% vs 94.6% open; the simple gate (≥ 80% of the hour's ≥ 3) closes

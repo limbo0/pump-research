@@ -2,6 +2,10 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-06 00:06 IST (local session)
+- Factor register: launch tool row (shown with `--tool any`): Axiom 94.1% (609) vs pump.fun site 69.7% (33); known bots buy both (84% vs 78% within 2 s).
+  A token-launch script launch with Pinata metadata is untested ("other host", 1–3 coins): decision for 6 Dec.
+
 ## 2026-12-06 00:02 IST (local session)
 - Factor register: Bayesian market gate (beta-binomial, exponential forgetting): no gain over the simple gate (both close only in the 5 Dec dip).
   Risk: gate closed, launching anyway 83.8% / +18.0% vs open 93.9% / +32.1% (estimate). `reports/plan/20261206-0002.md`.
