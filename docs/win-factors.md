@@ -24,6 +24,10 @@ So the factors that matter most are the ones that move step 1, and anything that
 **Following every rule** (spec + ticker ≤ 8 + a fresh wallet per series, retired at its first miss; `npm run plan`, 2026-12-05 17:25 IST):
 the buying came 97.1% (482), risk replay 95.2% (estimate); a wallet's first coin (our launch) 93.7% / 90.1%, later coins of a series 98.5% / 97.4%;
 forward test first coins 75.8% (33, estimate). The first launch is the weak point.
+On first coins alone (the register's second table, 162 wallets' first spec coins, 2026-12-05 19:20 IST) only **ticker ≤ 8** keeps its sign in every
+slice (93.7% vs 75.0%, chance 0.005); a heavy wallet (≥ 3,000 txs) leans the same way (93.7% vs 83.3%) but flips among one-off launchers; every
+other factor (market heat, funding, hour, size, name, metadata) flips or shows nothing. The rest of the first-coin misses are not predictable from
+what we know before launching: base risk, each capped at about −4.8% (estimate).
 
 ## 1. Launch choices (known before launching)
 | factor | status | evidence (latest) | source |

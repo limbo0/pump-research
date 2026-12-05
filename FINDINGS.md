@@ -534,6 +534,22 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
 - **What it means:** 4 Dec looked normal (96.5%), so this is one bad night, not yet a trend. But it is the first time the simulation, the facts and
   the drift check all say the same thing on one day. The default stays "wait"; the next runs' day rows decide.
 
+### The first launch: no factor beyond the ticker explains its misses (2026-12-05 19:20 IST, `npm run plan` register, first coins) `early` facts
+Our launch is always a wallet's first spec coin, the weak point (risk replay 90.1%, estimate). The factor register now also scores every pre-launch factor on
+the 162 first spec coins without a linked buyer (the buying came on ~92%):
+
+| factor | earlier / later half / forward / without 5 Dec (Δ pts) | A vs rest | status |
+|---|---|---|---|
+| ticker ≤ 8 characters | +8.3 / +26.4 / +42.0 / +7.1 | 93.7% (142) vs 75.0% (20) | lean (the longer side has 9 coins in the earlier half) |
+| wallet ≥ 3,000 earlier txs | +4.8 / +11.4 / +6.7 / +9.5 | 93.7% (126) vs 83.3% (36) | lean; flips among one-off launchers (87.2% vs 88.9%) |
+| quiet market, hour 12–24 IST, funded < 1 h, 4–5 SOL, name, metadata | mixed signs | – | flips / no clear difference |
+
+So beyond the ticker rule we already follow, a first coin's miss can't be foreseen from these facts: it stays a base risk of ~6–8%, each miss capped at
+about −4.8% of the dev buy (estimate). Correlations from other deployers' coins, not causes.
+
+**Shadow session 8 (5 Dec 17:08–19:08 IST, live, public RPC):** 9 spec launches in 2 h (4.5 an hour, the fewest of 8 sessions; 17.7 creates a minute, also
+the fewest); the live trigger fired on 8 of 9, back to the usual ~90% after the 5 Dec night (18 of 29, 11 of 14). Facts for its coins: early-buyers run pending.
+
 ### Following every rule: 97.1% buying, our first launch 93.7%; risk replay 95.2% / 90.1% (2026-12-05 17:25 IST, `reports/plan/20261205-1724.md`) `early` facts + estimate
 New rows in `npm run plan`: the spec plus every rule we'd follow: a ticker of ≤ 8 characters, and the wallet's first spec coin or all its earlier
 ones drew the buying (a fresh wallet per series, retired at its first miss). The ticker rule was found on these coins (in-sample).

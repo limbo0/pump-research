@@ -48,26 +48,30 @@ of one wallet aren't independent, so it is optimistic). Correlations, not causes
 
 | factor | kind | Δ earlier half | Δ later half | Δ forward test | Δ without the latest day | all: A vs rest | chance | status |
 |---|---|---|---|---|---|---|---|---|
-| dev buy 4.00–5.00 SOL (vs 3.00) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
-| deployer wallet funded < 1 h before (vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
-| ticker ≤ 8 characters (vs longer) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
-| ticker all capitals (vs any lower case) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
-| launch hour 12–24 IST (vs 00–12) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
-| quiet market: < 7 creates of any type in the 10 min before, the median (vs busier) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
-| no other spec-like launch (Axiom round 2–5 SOL) in the 60 s before (vs one or more) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 | market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
-| ticker derived from the name: equal, a prefix, the initials (vs not) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 | new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
-| ticker of a known memecoin (PEPE, DOGE, TRUMP, …; vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
-| name has a theme keyword (animal, AI, politics, celebrity, money, food; vs none) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
-| name looks like a test or keyboard mash (vs not) | choice | – (0/0) | – (0/1) | – (0/0) | – (0/0) | – vs 0.0% | – | too few |
-| name in Latin letters only, no emoji (vs other scripts, emoji) | choice | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
 | metadata: a description of any length (vs empty) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | metadata: links a tweet (x.com/…/status/…; vs a profile or nothing) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | deployer wallet at the history count's cap, ≥ 3,000 earlier transactions (vs fewer; cut chosen after seeing the data) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 | … among one-off launchers only (like ours) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
-| deployer's first coin in our data, like ours (vs later coins) | condition | – (0/0) | – (1/0) | – (0/0) | – (0/0) | 0.0% vs – | – | too few |
+
+### The same on each wallet's first spec coin only (1 coins): the launch ours would be, and its weak point
+A fresh wallet launches only first coins, so what moves the buying there is what matters for our launch. Halves and slices are
+re-cut on these coins; the rest as above. Factors that are one-sided here are left out.
+Status: **holds** = same sign in the earlier half, the later half, the forward test and without the latest day, and chance < 0.05 on all coins and without the latest day; **lean** = same sign in both halves,
+chance < 0.2; **flips** = the halves disagree (no stable effect); otherwise no clear difference. Chance = two-sided, two-proportion test (launches
+of one wallet aren't independent, so it is optimistic). Correlations, not causes. The full list with costs and timing: `docs/win-factors.md`.
+
+| factor | kind | Δ earlier half | Δ later half | Δ forward test | Δ without the latest day | all: A vs rest | chance | status |
+|---|---|---|---|---|---|---|---|---|
+| market gate: the buying came on ≥ 80% of the spec launches in the hour before (≥ 3 of them; vs fewer) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| new ticker: no coin of any type used it in the 60 min before (vs a copy) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| metadata: a description of any length (vs empty) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| metadata: links a tweet (x.com/…/status/…; vs a profile or nothing) | choice | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| deployer wallet with ≥ 1,000 earlier transactions (vs fewer) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| deployer wallet at the history count's cap, ≥ 3,000 earlier transactions (vs fewer; cut chosen after seeing the data) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
+| … among one-off launchers only (like ours) | condition | – (0/0) | – (0/0) | – (0/0) | – (0/0) | – vs – | – | too few |
 
 Ticker known for 1 coins (run files and shadow sessions); market heat for 1 (a run recorded the 10 minutes before; shadow-only coins lack it).
 

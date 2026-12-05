@@ -264,6 +264,8 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
   const pTwo = (k1: number, n1: number, k2: number, n2: number) => { const p = (k1 + k2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
     return se > 0 ? 2 * (1 - Phi(Math.abs(k1 / n1 - k2 / n2) / se)) : 1; };
+  // Printed twice (2026-12-05): on every coin, then on each wallet's first spec coin only, the launch ours would be and its weak point (risk 90.1%).
+  const register = (r: Row[], title: string, intro: string[]) => {
   const sorted2 = [...r].sort((u, v) => u.t0 - v.t0), mid2 = sorted2.length ? sorted2[Math.floor(sorted2.length / 2)].t0 : 0;
   // "without the latest day" (2026-12-05): a single bad day (5 Dec) made launch hour look like a factor; a factor must hold without it too.
   const lastDay = r.length ? istDay(Math.max(...r.map((x) => x.t0))) : "";
@@ -271,14 +273,15 @@ log("and from bots or the tool's traders changing their habits: watch the later-
     ["without the latest day", (x) => istDay(x.t0) !== lastDay]];
   const d = (g: Row[], A: (x: Row) => boolean) => { const a1 = g.filter(A), b1 = g.filter((x) => !A(x)); return { a1, b1, v: rate(a1) - rate(b1) }; };
   const pts = (v: number, na: number, nb: number) => (Number.isFinite(v) && na >= 5 && nb >= 5 ? `${v >= 0 ? "+" : "−"}${Math.abs(100 * v).toFixed(1)} (${na}/${nb})` : `– (${na}/${nb})`);
-  log(); log(`## Factor register: what known before the launch moves "the buying comes" (${r.length} coins without a linked buyer)`);
-  log("Facts about other deployers' coins, each factor a split: A (named) vs the rest. Δ = A's rate − the rest's, in points (coins A/rest).");
+  log(); log(title); for (const t of intro) log(t);
   log("Status: **holds** = same sign in the earlier half, the later half, the forward test and without the latest day, and chance < 0.05 on all coins and without the latest day; **lean** = same sign in both halves,");
   log("chance < 0.2; **flips** = the halves disagree (no stable effect); otherwise no clear difference. Chance = two-sided, two-proportion test (launches");
   log("of one wallet aren't independent, so it is optimistic). Correlations, not causes. The full list with costs and timing: `docs/win-factors.md`.");
   log(); log(`| factor | kind | ${slices.map(([n]) => `Δ ${n}`).join(" | ")} | all: A vs rest | chance | status |`); log(`|---|---|${slices.map(() => "---|").join("")}---|---|---|`);
   for (const [name, kind, known, A] of F) {
-    const g = r.filter(known), all1 = d(g, A), parts = slices.map(([, s]) => d(g.filter(s), A));
+    const g = r.filter(known);
+    if (g.length && g.every((x) => A(x) === A(g[0]))) continue; // one-sided here (e.g. "first coin" among first coins)
+    const all1 = d(g, A), parts = slices.map(([, s]) => d(g.filter(s), A));
     const ka = all1.a1.filter((x) => x.reach).length, kb = all1.b1.filter((x) => x.reach).length, na = all1.a1.length, nb = all1.b1.length;
     const p = na && nb ? pTwo(ka, na, kb, nb) : NaN, sgn = (v: number) => (Number.isFinite(v) ? Math.sign(v) : 0);
     const [e, l, f, w] = parts.map((q) => (q.a1.length >= 5 && q.b1.length >= 5 ? sgn(q.v) : 0));
@@ -287,6 +290,13 @@ log("and from bots or the tool's traders changing their habits: watch the later-
       : e && e === l && p < 0.2 ? `lean (${e > 0 ? "A helps" : "A hurts"})` : "no clear difference";
     log(`| ${name} | ${kind} | ${parts.map((q) => pts(q.v, q.a1.length, q.b1.length)).join(" | ")} | ${na ? `${(100 * ka / na).toFixed(1)}%` : "–"} vs ${nb ? `${(100 * kb / nb).toFixed(1)}%` : "–"} | ${Number.isFinite(p) ? p.toFixed(3) : "–"} | ${status} |`);
   }
+  };
+  register(r, `## Factor register: what known before the launch moves "the buying comes" (${r.length} coins without a linked buyer)`,
+    ["Facts about other deployers' coins, each factor a split: A (named) vs the rest. Δ = A's rate − the rest's, in points (coins A/rest)."]);
+  const firsts = r.filter((x) => !rows.some((z) => z.deployer === x.deployer && z.t0 < x.t0));
+  register(firsts, `### The same on each wallet's first spec coin only (${firsts.length} coins): the launch ours would be, and its weak point`,
+    ["A fresh wallet launches only first coins, so what moves the buying there is what matters for our launch. Halves and slices are",
+     "re-cut on these coins; the rest as above. Factors that are one-sided here are left out."]);
   log(); log(`Ticker known for ${r.filter((x) => sym(x) !== undefined).length} coins (run files and shadow sessions); market heat for ${hk.length} (a run recorded the 10 minutes before; shadow-only coins lack it).`); }
 
 // One wallet, many launches (2026-12-04): does the buying fade for a wallet that keeps launching and selling fast (do the buyers learn), and does a
