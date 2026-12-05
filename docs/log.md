@@ -2,6 +2,14 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 20:04 IST (local session)
+- Shadow session 8 (17:08–19:08 IST, public RPC): 9 spec launches (4.5 an hour, the fewest of 8 sessions), live trigger 8 of 9; joined with its facts
+  (`early-buyers` run 47528871035): live and fact triggers agree 9 of 9. 5 Dec evening 8 of 9 vs the night's 44 of 59. `reports/shadow/20261205-2004.md`.
+- Factor register also scored on wallets' first spec coins (our launch, 162): only ticker ≤ 8 keeps its sign (93.7% vs 75.0%); new factor "topical name"
+  (a word ≥ 3 other deployers' coins used in the hour before): no effect overall, lean on first coins (95.8% vs 88.4%). `reports/plan/20261205-2004.md`.
+- Fixes: `push-data` from Claude's shell needs `--remote gh` (SSH hangs; the first early-buyers run failed on the missing file); `early-buyers` refuses
+  run files with `--deployer-history` (that run fetched nothing and still succeeded).
+
 ## 2026-12-05 17:25 IST (local session)
 - `npm run plan` adds "following every rule" rows (spec + ticker ≤ 8 + series rule), facts and risk replay: buying 97.1% (482), replay 95.2%;
   first coins 93.7% / 90.1%, series coins 98.5% / 97.4%, forward-test first coins 75.8% (33). Launch 12–24 IST 226 of 228 (lean). `reports/plan/20261205-1724.md`.

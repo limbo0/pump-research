@@ -551,7 +551,10 @@ So beyond the ticker rule we already follow, a first coin's miss can't be forese
 about −4.8% of the dev buy (estimate). Correlations from other deployers' coins, not causes.
 
 **Shadow session 8 (5 Dec 17:08–19:08 IST, live, public RPC):** 9 spec launches in 2 h (4.5 an hour, the fewest of 8 sessions; 17.7 creates a minute, also
-the fewest); the live trigger fired on 8 of 9, back to the usual ~90% after the 5 Dec night (18 of 29, 11 of 14). Facts for its coins: early-buyers run pending.
+the fewest); the live trigger fired on 8 of 9, back to the usual ~90% after the 5 Dec night (18 of 29, 11 of 14). **Facts (20:04 IST):** live and fact
+triggers agree on all 9 (8 fired, 1 neither, no false fire; all sessions 188 of 197, `reports/shadow/20261205-2004.md`). 5 Dec evening 8 of 9 drew the buying
+vs 44 of 59 in the night: the dip was the night, not the whole day. 5 Dec now 76.5% (68); forward test 88.7% (230); following every rule 97.1% (486),
+risk replay 95.3%, first coins 90.3% (144), forward-test first coins 77.1% (35, estimate; `reports/plan/20261205-2004.md`).
 
 ### Following every rule: 97.1% buying, our first launch 93.7%; risk replay 95.2% / 90.1% (2026-12-05 17:25 IST, `reports/plan/20261205-1724.md`) `early` facts + estimate
 New rows in `npm run plan`: the spec plus every rule we'd follow: a ticker of ≤ 8 characters, and the wallet's first spec coin or all its earlier
