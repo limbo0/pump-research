@@ -2,6 +2,16 @@
 
 What each run of the scheduled research agent did, newest first. Short and factual; facts (ledger, early, bots) and simulation (backtest) labelled.
 
+## 2026-12-05 05:45 IST (local session)
+- **Shadow 6** (01:43–04:13 IST, 29 spec launches, live fired 18) pushed; early facts (run 47440825592: 24 of 29 saved, 5 failed under Alchemy rate
+  limits, re-run 47451878412). Live vs facts: 3 live misses with buying (a 3.2 s late first update, a dev selling at 0.4 s, linked sellers), 8 with
+  none (one wallet's Cancercoin ×3, a TEST token, Artex, rope, AI, DINGER) (`reports/shadow/20261205-0533.md`).
+- **Facts:** 5 Dec 00–08 IST buying 74.1% (20 of 27) vs 95.4% same hours earlier; seen wallets 14/15, new wallets 6/12 (first coins 5/8): the 3 Dec
+  pattern again (`reports/plan/20261205-0534.md`). **Estimate:** forward test 189: risk k = 3 89.4%, after a win 142/144, first coins 24/33 (72.7%).
+- Bots report refreshed (`reports/bots/20261205-0535.md`; no 5 Dec spec row: session coins aren't in a run file). **Helius 81.1% used**: no job
+  gets Helius credits until 29 Dec (20% reserve); Alchemy + Chainstack carry on. owner-needs updated.
+- **Next:** collect run in progress (since 03:19 IST) → early-buyers on it, refresh; is 5 Dec's dip new wallets only once the day is complete?
+
 ## 2026-12-05 01:42 IST (local session)
 - **Shadow 5** (22:05–00:35 IST, 24 spec launches, live fired 21) pushed, early facts fetched; 5 sessions: live vs facts disagree 5 of 147, no false fire
   (`reports/shadow/20261205-0142.md`). 4 Dec: 50 of 53 drew buying; forward test 165: risk 92.7%, after a win 130/131 (`reports/plan/20261205-0142.md`).

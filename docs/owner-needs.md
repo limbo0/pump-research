@@ -3,16 +3,17 @@
 The one place to check. Kept current by every session and by the scheduled research agent (`docs/log.md` has the details of each run).
 Blocking items first; everything else runs without you.
 
-**Last updated:** 2026-12-04 22:16 IST (all times here are India Standard Time, UTC+05:30)
+**Last updated:** 2026-12-05 05:45 IST (all times here are India Standard Time, UTC+05:30)
 
 ## Blocking
 Nothing. The research runs on its own: collector, ledger, early-buyers and bots jobs on GitHub Actions; the research agent twice a day (09:00 and
 22:00 IST); local sessions when you open one.
 
 ## Decisions only you can make (not blocking; the default holds until you say otherwise)
-1. **Helius plan.** Free plan: 1,000,000 credits a month; 42% was used in the first 4 days of the cycle (to 2026-12-29), mostly by this week's
-   one-off bulk jobs. Default: every bulk job keeps within 2 days' even share and leaves 20% for the collector; Alchemy (30M CU, 15.5% used) and
-   Chainstack carry the rest. An upgrade would only speed up history jobs; it isn't needed for the findings.
+1. **Helius plan.** Free plan: 1,000,000 credits a month; **81.1% used by 2026-12-05** (cycle to 2026-12-29). Every job keeps 20% of the plan in
+   reserve, so from now on no job uses Helius until the cycle resets. Alchemy (30M CU, 38.5% used) and Chainstack carry everything; it works, only
+   slower (Alchemy rate-limits; 5 of 29 coins failed in the last early-buyers run and are being re-run). An upgrade would only speed up history jobs;
+   it isn't needed for the findings. Default: stay on the free plan.
 2. **Which tool to launch with (new, 2026-12-02 19:57 IST).** In the facts, coins launched from **Axiom** win far more than coins from pump.fun's own
    site: 2–5 SOL round amounts 91.7% (300) vs 56% (25); buying arrives within 10 s on 97% vs 72%. Your `token-launch` script uploads its own metadata, so
    its coins would look like the pump.fun-site group. The research can't launch for you; if you test live, launching through Axiom is the evidence-backed
@@ -47,9 +48,14 @@ Nothing. The research runs on its own: collector, ledger, early-buyers and bots 
    - **Expected (estimate, `reports/plan/20261204-1431.md`, risk replay on 435 coins):** for a launch like yours **≈ 84–93% wins** (a wallet's first spec coin
      91.8%; funded < 1 h before and first coin 93.2% (44); wallets new in the later half 83.7%; one-off wallets 87.5%); mean ≈ +27–31% of the dev buy
      (≈ +1.3–1.5 SOL per 5 SOL launch). **Worst launch: −4.8%** (nobody buys: fees + ~1.2% overhead), i.e. ≈ −0.24 SOL on 5 SOL.
-   - **Forward test (2026-12-05 01:42 IST, coins after the spec was fixed, `reports/plan/20261205-0142.md`):** risk k = 3 92.7% wins of 165 (estimate);
-     after a win 130 of 131; wallets' first coins 21 of 27 (77.8%): the first launch is the weak point (no launch choice found that lifts it beyond the
-     ticker ≤ 8 lean). Real devs who sold into the buying: 66 of 66 (facts).
+   - **Forward test (2026-12-05 05:34 IST, coins after the spec was fixed, `reports/plan/20261205-0534.md`):** risk k = 3 89.4% wins of 189 (estimate);
+     after a win 142 of 144; **wallets' first coins 24 of 33 (72.7%, CI 59–83%)**. The first launch is the weak point: honestly, expect ≈ 73% for
+     a first launch (not the 84–93% above, which mixes in older data); the series lifts it from the 2nd launch on. No launch choice found that lifts
+     it beyond the ticker ≤ 8 lean. Real devs who sold into the buying: 66 of 66 (facts).
+   - **5 Dec night (2026-12-05 05:40 IST, facts):** 00–08 IST launches drew the buying 74.1% (20 of 27; the same hours on earlier days 95.4%).
+     Wallets seen before 14 of 15; wallets new that day 6 of 12 (first coins 5 of 8). Half of those misses were repeat dead launches (one wallet's
+     Cancercoin ×3, a "TEST" token). The same pattern as 3 Dec: the market didn't stop buying repeat launchers; new launchers' first coins are what
+     dip. Even that night, the mean per launch stayed positive (risk replay +14%, estimate) because a miss costs ≤ ~4.9%.
    - **Watch (2026-12-04 22:14 IST, facts):** the bots lost −10.2% on 4 Dec's spec coins (−10.0% without the worst coin; 24 launches), the first day
      below −2% (earlier days −4.9% to +3.7%). Still 20 of 20 4 Dec sellers won. If the next run's day is also below −2%, the bots have a reason to stop
      buying these launches, and the default becomes "wait" until the buying is seen to hold.

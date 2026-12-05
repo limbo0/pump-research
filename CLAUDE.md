@@ -72,6 +72,8 @@ This repo never signs or sends a transaction and has no keypairs. Selling for re
   +0.4% overall). Leans: fund the wallet < 1 h before, ticker ≤ 8 chars. No gain: 2+ buyer trigger, market-heat timing, launch hour (`reports/plan/20261204-1508.md`).
 - 2026-12-04 22:14 IST: 11 runs / 11 ledgers (44,992 launches; today's `20261204-0712` added). Spec sellers 342 of 343 (4 Dec 20 of 20); forward test 142:
   buying 93.0%, risk k = 3 92.3% (estimate, `reports/plan/20261204-2200.md`). Bots' spec return 4 Dec −10.2% (−10.0% without the worst coin, a new column in `npm run bots`): first day below −2%, watch.
+- 2026-12-05 05:45 IST: 6 shadow sessions (176 spec launches; live and facts disagree on 8 of 170, no false fire). 5 Dec night 74.1% buying (27):
+  repeat wallets 14 of 15, new wallets 6 of 12, as 3 Dec. Forward test 189: risk k = 3 89.4%, first coins 72.7% (33) (`reports/plan/20261205-0534.md`). Helius 81% used: jobs run on Alchemy + Chainstack until 29 Dec.
 - In progress: daily scheduled runs for a week → `/new-run` (runs `npm run refresh`, then updates FINDINGS.md).
 - Schedule (IST): Mon 08:00, Tue 09:00, Wed 12:30, Thu 16:00, Fri 19:30, Sat 23:00, Mon 02:30 (the Sun 21:00 UTC run); each ~5 h. The crons themselves are UTC (GitHub).
 

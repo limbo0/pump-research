@@ -514,6 +514,41 @@ Data: 10 full runs (new: `20261203-0834`, 16:00 IST collect; its ledger was stil
   lost broadly on 4 Dec's spec coins (whose devs also made less: mean +38.6% per SOL vs +64.3% on 12-03). One part-day (12:42–17:42 IST); the alarm
   is two days below −2% in a row (SKILL step 4d). If 5 Dec's run repeats it, bots have a reason to cut their buying of round Axiom launches.
 
+### Shadow session 6: a weak night (2026-12-05 01:43–04:13 IST; written 05:40 IST, `reports/shadow/20261205-0533.md`, `reports/plan/20261205-0534.md`) facts + estimate
+- **The live trigger fired on 18 of 29 spec launches (62%; earlier sessions ~90%).** The 11 misses, checked against the early-buyers facts:
+  - **Buying came; the live trigger missed it (3):**
+    - CI: the first curve update arrived 3.2 s after the create, together with the dev's sell (slow subscription on the public RPC).
+    - FIFI: the dev sold at 0.4 s, and the live trigger stops counting once the dev sells.
+    - TUNA: +5.1 pts in the facts but +2.4 live, because linked sellers can't be told apart live.
+
+    None of these would hit our launch (we don't sell before the trigger), except a slow first update like CI's.
+  - **No buying (8):**
+    - Cancercoin three times from one wallet in 11 minutes, all dead;
+    - TUNATESTTOKEN, the same wallet's coin after TUNA;
+    - Artex, rope;
+    - AI and DINGER (no early facts; live net buying peaked at +1.1 and +2.5 pts). AI had 127 trades in 15 s but no net buying.
+- **5 Dec so far (27 coins with facts, all from 00–08 IST): buying 74.1% (20 of 27); risk k = 3 66.7%, mean +14.0% per SOL (estimate).**
+  - **The hours don't explain it:** the same bands on earlier days ran 95.4% (174).
+  - **Drift check, the same split as 3 Dec's dip:**
+
+    | wallets | the buying came | chance |
+    |---|---|---|
+    | seen on earlier days | 14 of 15 | 0.44, ok |
+    | new that day, all their coins | 6 of 12 | 0.000 |
+    | new that day, first coin only | 5 of 8 | 0.010 |
+
+  - Half of the new wallets' misses are repeat dead launches (Cancercoin ×3, TUNATESTTOKEN). The rest (Artex, rope) are single coins that drew nothing.
+- **Forward test (coins after the spec was fixed), now 189:**
+  - buying 91.0%;
+  - risk k = 3 89.4% (estimate);
+  - after a win 142 of 144;
+  - **wallets' first coins 24 of 33 (72.7%; was 21 of 27).**
+  - The series holds. The first launch keeps slipping as new wallets are added, and a launch of ours is a first launch. Honest first-launch number,
+    forward: ≈ 73% (CI 59–83%), not the 88–93% of the full sample.
+  - A loss still costs at most ~4.9%. Even on this night the mean per launch stayed positive (estimate).
+- **Bots' spec return:** no 5 Dec row yet. The bots table counts coins from run files only, and 5 Dec's coins are from the shadow session.
+- **Early facts missing for 5 of 29 session coins:** early-buyers saved 24. The 5 without are AI, CLANKER, DINGER, KFC and the third FIFI.
+
 ### Shadow session 5 (2026-12-04 22:05 – 12-05 00:35 IST; written 2026-12-05 01:42 IST, `reports/shadow/20261205-0142.md`, `reports/plan/20261205-0142.md`) facts + estimate
 - 24 spec launches watched (evening hours), live trigger fired on 21. All 5 sessions: 147 spec launches, live fired 132 (89.8%); live and facts
   disagree on 5 (live missed buying the facts show), never a false fire.
